@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
-import { Figure } from './Figure';
 import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
 import { Quote } from './Quote';
 import { PATHS, Shell } from './Shell';
+import { Stage } from './Stage';
 import { TestFlow } from './TestFlow';
 
+const NO_ANSWERS = {};
 const byRate = (a: AskedQuestion, b: AskedQuestion) => b.tried / b.total - a.tried / a.total;
 
 export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
@@ -36,7 +37,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <TestFlow key={itemKey} item={item} />
       ) : (
         <div className="stage">
-          <Figure item={itemKey} activeId={null} answers={{}} />
+          <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} />
           <div>
             <h2 className="question">지금은 해 볼 단계가 없어요</h2>
             <p className="empty">

@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
-import { Figure } from '@/components/Figure';
 import { DATA } from '@/lib/data';
 import { formatDay } from '@/lib/day';
 import { BRAND, questionLine, tryVerb } from '@/lib/meta';
@@ -27,16 +26,10 @@ async function loadFont(letters: string): Promise<ArrayBuffer> {
   return font.arrayBuffer();
 }
 
-/** 화면의 그림을 그대로 쓴다. 그림 안에서는 CSS 변수를 읽지 못해 값으로 바꿔 넣는다. */
-async function figureUrl(item: ItemKey): Promise<string> {
-  const { renderToStaticMarkup } = await import('react-dom/server');
-  const css = await readFile(join(process.cwd(), 'app/globals.css'), 'utf8');
-  const colors = new Map([...css.matchAll(/(--[\w-]+): (#\w+);/g)].map(([, name = '', value = '']) => [name, value]));
-  const style = css.replace(/var\((--[\w-]+)\)/g, (whole, name: string) => colors.get(name) ?? whole);
-  const markup = renderToStaticMarkup(<Figure item={item} activeId={null} answers={{}} />)
-    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="580" ')
-    .replace('>', `><style>${style}</style>`);
-  return `data:image/svg+xml;base64,${Buffer.from(markup).toString('base64')}`;
+/** 3D 모형을 미리 그린 그림(og-art/). 공유 그림은 빌드 때 그려 WebGL을 쓸 수 없다. */
+async function artUrl(item: ItemKey): Promise<string> {
+  const art = await readFile(join(process.cwd(), 'og-art', `${item}.jpg`));
+  return `data:image/jpeg;base64,${art.toString('base64')}`;
 }
 
 function Dots({ question: { tried, total } }: { question: AskedQuestion }) {
@@ -49,8 +42,8 @@ function Dots({ question: { tried, total } }: { question: AskedQuestion }) {
             width: 64,
             height: 64,
             borderRadius: 32,
-            border: '6px solid #12352d',
-            background: index < tried ? '#12352d' : '#ffffff',
+            border: '6px solid #17191a',
+            background: index < tried ? '#17191a' : '#ffffff',
           }}
         />
       ))}
@@ -67,7 +60,7 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
     const { contrast } = DATA;
     headline = `AI가 직접 ${tryVerb(item.key)} 보라길래`;
     detail = `${item.name} 답변 ${item.total}편 중 ${item.tried}편. ${contrast.name}은 ${contrast.total}편 중 ${contrast.tried}편.`;
-    picture = <img src={await figureUrl(item.key)} width={508} height={460} alt="" />;
+    picture = <img src={await artUrl(item.key)} width={508} height={460} style={{ borderRadius: 32 }} alt="" />;
   } else if (question) {
     headline = `“${question.text}”`;
     detail = questionLine(question);
@@ -83,8 +76,8 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
         width: '100%',
         height: '100%',
         padding: '56px 72px 48px',
-        background: '#f3c9c4',
-        color: '#12352d',
+        background: '#dde1e2',
+        color: '#17191a',
         fontFamily: 'Do Hyeon',
         wordBreak: 'keep-all',
       }}

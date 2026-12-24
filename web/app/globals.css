@@ -1,10 +1,11 @@
 :root {
-  --blush: #f3c9c4;
-  --blush-deep: #dfa49d;
-  --bottle: #12352d;
-  --moss: #1f5e4c;
+  --floor: #dde1e2;
+  --floor-deep: #b9c0c2;
+  --ink: #17191a;
+  --graphite: #2b2f32;
+  --steel: #4f575b;
   --paper: #ffffff;
-  --tangerine: #ff5a1f;
+  --yellow: #ecc000;
   --sign: var(--font-sign), sans-serif;
   --text: var(--font-text), sans-serif;
 }
@@ -15,8 +16,8 @@
 }
 
 body {
-  background: var(--blush);
-  color: var(--bottle);
+  background: var(--floor);
+  color: var(--ink);
   font: 400 1rem/1.55 var(--text);
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -38,7 +39,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--bottle);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -85,7 +86,7 @@ main > .finding,
 }
 
 .top nav a[aria-current] {
-  background: var(--bottle);
+  background: var(--ink);
   color: var(--paper);
 }
 
@@ -106,8 +107,68 @@ main > .finding,
   height: 8.5rem;
 }
 
+.model {
+  position: relative;
+  height: clamp(13rem, 36svh, 19rem);
+  margin-block: 0.25rem 0.5rem;
+}
+
+.done .model {
+  height: 13rem;
+}
+
+.model canvas {
+  display: block;
+  width: 100%;
+  height: calc(100% - 3rem);
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.model canvas[hidden] {
+  display: none;
+}
+
+.model .figure {
+  height: calc(100% - 3rem);
+  margin: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 45% 0 auto;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.kinds {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  white-space: nowrap;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.875rem;
+}
+
+.kinds button {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+}
+
+.kinds button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .floor {
-  stroke: var(--blush-deep);
+  stroke: var(--floor-deep);
   stroke-width: 6;
   stroke-linecap: round;
 }
@@ -124,36 +185,36 @@ main > .finding,
 }
 
 .seat-line {
-  stroke: var(--moss);
+  stroke: var(--steel);
   stroke-width: 20;
 }
 
 .leg-line {
-  stroke: var(--bottle);
+  stroke: var(--ink);
   stroke-width: 9;
 }
 
 .arm-rest {
-  stroke: var(--bottle);
+  stroke: var(--ink);
   stroke-width: 10;
 }
 
 .wheel {
-  fill: var(--bottle);
+  fill: var(--ink);
 }
 
 .seat-fill {
-  fill: var(--moss);
+  fill: var(--steel);
 }
 
 .quilt {
-  stroke: var(--blush);
+  stroke: var(--floor);
   stroke-width: 3;
   stroke-dasharray: 2 12;
 }
 
 .pillow {
-  fill: var(--blush-deep);
+  fill: var(--floor-deep);
 }
 
 .body-fill {
@@ -171,12 +232,12 @@ main > .finding,
 }
 
 .touch {
-  fill: var(--tangerine);
+  fill: var(--ink);
 }
 
 .adjust {
   fill: none;
-  stroke: var(--tangerine);
+  stroke: var(--ink);
   stroke-width: 9;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -184,7 +245,7 @@ main > .finding,
 
 .touch-wave {
   fill: none;
-  stroke: var(--tangerine);
+  stroke: var(--ink);
   stroke-width: 4;
   transform-box: fill-box;
   transform-origin: center;
@@ -204,12 +265,12 @@ main > .finding,
 
 .mark-ring {
   fill: var(--paper);
-  stroke: var(--bottle);
+  stroke: var(--ink);
   stroke-width: 2.5;
 }
 
 .mark-fill {
-  fill: var(--bottle);
+  fill: var(--ink);
 }
 
 .target {
@@ -256,12 +317,11 @@ main > .finding,
 
 .answer:hover,
 .answer[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px var(--bottle);
+  box-shadow: inset 0 0 0 3px var(--ink);
 }
 
 .answer:active {
-  background: var(--bottle);
-  color: var(--paper);
+  background: var(--yellow);
 }
 
 .basis {
@@ -304,10 +364,10 @@ main > .finding,
 .button {
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
-  border: 2px solid var(--bottle);
+  border: 2px solid var(--yellow);
   border-radius: 0.875rem;
-  background: var(--bottle);
-  color: var(--paper);
+  background: var(--yellow);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -318,8 +378,9 @@ a.button {
 }
 
 .button.quiet {
+  border-color: var(--ink);
   background: none;
-  color: var(--bottle);
+  color: var(--ink);
 }
 
 .timer {
@@ -365,7 +426,7 @@ a.button {
 .results th,
 .results td {
   padding: 0.5rem 0.5rem 0.5rem 0;
-  border-bottom: 1px solid var(--blush-deep);
+  border-bottom: 1px solid var(--floor-deep);
   vertical-align: top;
 }
 
@@ -415,13 +476,13 @@ a.button {
   min-width: 0;
   min-height: 3rem;
   padding: 0.5rem 0.875rem;
-  border: 2px solid var(--bottle);
+  border: 2px solid var(--ink);
   border-radius: 0.875rem;
   background: var(--paper);
 }
 
 .next input::placeholder {
-  color: #5d736d;
+  color: #5f686c;
 }
 
 .next .button {
@@ -451,12 +512,12 @@ a.button {
 .proof {
   margin-top: 2.5rem;
   padding-block: 2.5rem;
-  background: var(--bottle);
+  background: var(--graphite);
   color: var(--paper);
 }
 
 .proof :focus-visible {
-  outline-color: var(--blush);
+  outline-color: var(--yellow);
 }
 
 .proof h2 {
@@ -498,7 +559,7 @@ a.button {
 
 .proof footer,
 .count {
-  color: var(--blush);
+  color: var(--floor-deep);
   font-size: 0.875rem;
 }
 
@@ -524,7 +585,7 @@ a.button {
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  border-bottom: 1px solid var(--moss);
+  border-bottom: 1px solid var(--steel);
 }
 
 .asks a {
@@ -534,7 +595,7 @@ a.button {
 
 .asks a + a {
   flex: none;
-  color: var(--blush);
+  color: var(--yellow);
 }
 
 .lead {
@@ -595,9 +656,31 @@ a.button {
     margin-top: 1.5rem;
   }
 
+  .stage:not(.ask) {
+    width: min(100% - 2.5rem, 72rem);
+    grid-template-columns: 1.3fr 1fr;
+  }
+
   .figure,
   .done .figure {
     height: min(60svh, 30rem);
+  }
+
+  .model,
+  .done .model {
+    height: min(68svh, 36rem);
+  }
+
+  .done .model {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+  }
+
+  .stage:not(.ask) > :last-child {
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--paper) 55%, var(--floor));
   }
 
   .proof ol {

@@ -8,7 +8,7 @@ const sign = Do_Hyeon({ weight: '400', preload: false, variable: '--font-sign' }
 const text = IBM_Plex_Sans_KR({ weight: ['400', '600'], preload: false, variable: '--font-text' });
 
 export const metadata: Metadata = { metadataBase: new URL(SITE), applicationName: BRAND };
-export const viewport: Viewport = { themeColor: '#f3c9c4' };
+export const viewport: Viewport = { themeColor: '#dde1e2' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

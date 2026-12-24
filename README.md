@@ -75,6 +75,18 @@ GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까�
 
 레포 Settings의 Secrets and variables > Actions에 `GENRANK_API_KEY`를 등록해야 실행됩니다.
 
+## 3D 모형
+
+화면의 의자(메시, 패드, 척추 뼈대)와 매트리스(스프링, 메모리폼, 라텍스)는 `web/public/models/`의 GLB를 three.js로 그립니다. 고치는 단계에서는 해당 부품이 움직이고, 3D를 그릴 수 없으면 선 그림으로 대신합니다. 보기용 모형이며 눌림은 하중 계산이 아닙니다.
+
+원본 GLB는 저장소에 없습니다. 바뀐 원본은 아래처럼 줄여 넣습니다. 부품 이름으로 움직이므로 `join`과 `flatten`은 꺼야 합니다.
+
+```
+npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --compress meshopt --texture-compress webp --texture-size 512 --join false --flatten false --palette false --instance false --simplify-ratio 0.15 --simplify-error 0.0008
+```
+
+공유 그림의 의자·매트리스는 `web/og-art/`의 렌더 그림입니다.
+
 ## 단계를 고르는 기준
 
 - 최근 4주 답변 가운데 2편 이상이 말한 단계만 보여 줍니다.
@@ -108,5 +120,5 @@ GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까�
 ## 쓴 도구
 
 - Claude Code: 데이터 수집·추출 스크립트, 화면 코드와 그림, 문서 초안 작성
-- Next.js, React, TypeScript, Python 표준 라이브러리
+- Next.js, React, TypeScript, three.js, Python 표준 라이브러리
 - 글꼴: Do Hyeon, IBM Plex Sans KR (Google Fonts)

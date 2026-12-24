@@ -5,7 +5,8 @@ import { compare, fromHash, headline, improved, needs, shareMine, shareSentence,
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { EMPTY, FIRST_RUN, load, save, type Run, type Saved } from '@/lib/storage';
 import type { Answer, Answers, TestItem } from '@/lib/types';
-import { Figure, Mark } from './Figure';
+import { Mark } from './Figure';
+import { Stage } from './Stage';
 import { Timer } from './Timer';
 
 type Action =
@@ -156,7 +157,7 @@ export function TestFlow({ item }: { item: TestItem }) {
     const retrying = first !== undefined && run.answers[step.id] === undefined;
     return (
       <div className="stage">
-        <Figure item={item.key} activeId={step.id} answers={run.answers} arrow={fix?.arrow} />
+        <Stage item={item.key} activeId={step.id} answers={run.answers} fixing={fix !== undefined} />
         <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
           <p className="target">
             <span>{run.name ?? words.mine}</span>
@@ -259,7 +260,7 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   return (
     <div className="stage done">
-      <Figure item={item.key} activeId={null} answers={trial?.answers ?? mine} />
+      <Stage item={item.key} activeId={null} answers={trial?.answers ?? mine} />
       <section className="panel" aria-label="결과">
         {incoming && (
           <div className="incoming">
