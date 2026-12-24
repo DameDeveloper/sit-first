@@ -2,10 +2,9 @@ import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
-import { Figure } from './Figure';
 import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
-import { Quote } from './Quote';
+import { Evidence } from './Quote';
 import { PATHS, Shell } from './Shell';
 import { TestFlow } from './TestFlow';
 
@@ -21,38 +20,39 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const least = asked.at(-1);
   return (
     <Shell current={itemKey}>
-      <h1 className="finding">
-        {item.name}를 물으면 AI 답변{' '}
-        <a href="#asks">
-          {item.total}편 중 {item.tried}편
-        </a>
-        이 직접 {words.act} 보라고 해요. {contrast.name}은{' '}
-        <a href="#asks">
-          {contrast.total}편 중 {contrast.tried}편
-        </a>
-        이에요.
-      </h1>
-      {item.steps.length > 0 ? (
-        <TestFlow key={itemKey} item={item} />
-      ) : (
-        <div className="stage">
-          <Figure item={itemKey} activeId={null} answers={{}} />
-          <div>
-            <h2 className="question">지금은 해 볼 단계가 없어요</h2>
-            <p className="empty">
-              최근 4주 {item.name} 답변에서 2편 이상이 함께 말한 단계를 찾지 못했어요. 다음 측정 주에 답변이 더해지면
-              다시 나옵니다.
-            </p>
-            {DATA.items
-              .filter((other) => other.key !== itemKey && other.steps.length > 0)
-              .map((other) => (
-                <Link key={other.key} href={PATHS[other.key]} className="button">
-                  {other.name} 테스트 해 보기
-                </Link>
-              ))}
+      <div className={itemKey === 'chair' ? 'first tall' : 'first'}>
+        <h1 className="finding">
+          {item.name}를 물으면 AI 답변{' '}
+          <a href="#asks">
+            {item.total}편 중 {item.tried}편
+          </a>
+          이 직접 {words.act} 보라고 해요. {contrast.name}은{' '}
+          <a href="#asks">
+            {contrast.total}편 중 {contrast.tried}편
+          </a>
+          이에요.
+        </h1>
+        {item.steps.length > 0 ? (
+          <TestFlow key={itemKey} item={item} weekTo={DATA.weekTo} />
+        ) : (
+          <div className="stage">
+            <div>
+              <h2 className="question">지금은 해 볼 단계가 없어요</h2>
+              <p className="empty">
+                최근 4주 {item.name} 답변에서 2편 이상이 함께 말한 단계를 찾지 못했어요. 다음 측정 주에 답변이 더해지면
+                다시 나옵니다.
+              </p>
+              {DATA.items
+                .filter((other) => other.key !== itemKey && other.steps.length > 0)
+                .map((other) => (
+                  <Link key={other.key} href={PATHS[other.key]} className="button">
+                    {other.name} 테스트 해 보기
+                  </Link>
+                ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
       <Freshness weekTo={DATA.weekTo} />
       <section className="proof" aria-labelledby="proof-title">
         <h2 id="proof-title">AI가 해 보라고 한 것</h2>
@@ -62,24 +62,24 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <ol>
           {item.steps.map((step) => (
             <li key={step.id}>
-              <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
-              <p className="count">
-                {step.answerTotal}편 중 {step.answerCount}편
-                {step.minMinutes !== null && `, 말한 시간은 ${step.minMinutes}~${step.maxMinutes}분`}
-              </p>
-              {step.sources.map((source) => (
-                <Quote key={source.excerpt} source={source} />
-              ))}
+              <Evidence
+                heading="h3"
+                title={PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}
+                count={
+                  <>
+                    {step.answerTotal}편 중 {step.answerCount}편
+                    {step.minMinutes !== null && `, 말한 시간은 ${step.minMinutes}~${step.maxMinutes}분`}
+                  </>
+                }
+                sources={step.sources}
+              />
               {step.fix && (
-                <>
-                  <h4>안 맞으면 {PROMPTS[step.id]?.fix?.action}</h4>
-                  <p className="count">
-                    {step.answerTotal}편 중 {step.fix.answerCount}편
-                  </p>
-                  {step.fix.sources.map((source) => (
-                    <Quote key={source.excerpt} source={source} />
-                  ))}
-                </>
+                <Evidence
+                  heading="h4"
+                  title={`안 맞으면 ${PROMPTS[step.id]?.fix?.action}`}
+                  count={`${step.answerTotal}편 중 ${step.fix.answerCount}편`}
+                  sources={step.fix.sources}
+                />
               )}
             </li>
           ))}
@@ -91,6 +91,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             보라고 했고, “{least.text}”에는 {least.total}편 중 {least.tried}편이었어요.
           </p>
         )}
+        <p>눈금 하나가 답변 한 편이에요. 긴 눈금은 직접 해 보라고 한 답변입니다.</p>
         <h3>
           직접 {words.act} 보라고 한 {item.name} 답변
         </h3>

@@ -33,7 +33,7 @@ async function figureUrl(item: ItemKey): Promise<string> {
   const css = await readFile(join(process.cwd(), 'app/globals.css'), 'utf8');
   const colors = new Map([...css.matchAll(/(--[\w-]+): (#\w+);/g)].map(([, name = '', value = '']) => [name, value]));
   const style = css.replace(/var\((--[\w-]+)\)/g, (whole, name: string) => colors.get(name) ?? whole);
-  const markup = renderToStaticMarkup(<Figure item={item} activeId={null} answers={{}} />)
+  const markup = renderToStaticMarkup(<Figure item={item} />)
     .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="580" ')
     .replace('>', `><style>${style}</style>`);
   return `data:image/svg+xml;base64,${Buffer.from(markup).toString('base64')}`;

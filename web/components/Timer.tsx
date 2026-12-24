@@ -67,31 +67,32 @@ export function Timer({ minutes, startedAt, onChange }: TimerProps) {
     }
   }, [left]);
 
-  if (left === null) {
-    return (
-      <button
-        type="button"
-        className="button quiet"
-        onClick={() => {
-          if ('AudioContext' in window) audio.current = new AudioContext();
-          setNow(Date.now());
-          onChange(Date.now());
-        }}
-      >
-        {minutes}분 재기
-      </button>
-    );
-  }
+  const shown = left ?? minutes * 60;
+  const pad = (value: number) => String(value).padStart(2, '0');
   return (
     <div className="timer">
       <p role="timer" className="timer-left">
-        {left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${minutes}분 지났어요`}
+        {pad(Math.floor(shown / 60))}:{pad(shown % 60)}
       </p>
-      {left > 0 && (
+      {left === null && (
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            if ('AudioContext' in window) audio.current = new AudioContext();
+            setNow(Date.now());
+            onChange(Date.now());
+          }}
+        >
+          {minutes}분 재기
+        </button>
+      )}
+      {running && (
         <button type="button" className="link" onClick={() => onChange(null)}>
           그만 재기
         </button>
       )}
+      {left === 0 && <p>{minutes}분 지났어요</p>}
     </div>
   );
 }

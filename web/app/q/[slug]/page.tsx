@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Freshness } from '@/components/Freshness';
-import { Mark } from '@/components/Figure';
+import { Ticks } from '@/components/Figure';
 import { QuestionList } from '@/components/QuestionList';
-import { Quote } from '@/components/Quote';
+import { Evidence, Quote } from '@/components/Quote';
 import { PATHS, Shell } from '@/components/Shell';
 import { DATA, getItem } from '@/lib/data';
 import { formatDay } from '@/lib/day';
@@ -39,7 +39,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 function Tally({ weeks, item }: Pick<AskedQuestion, 'weeks' | 'item'>) {
-  // 답변 수가 다른 주도 원의 크기가 같도록 가장 많은 주에 맞춘다.
+  // 답변 수가 다른 주도 눈금의 간격이 같도록 가장 많은 주에 맞춘다.
   const widest = Math.max(...weeks.map(({ total }) => total));
   return (
     <div className="tally">
@@ -47,18 +47,14 @@ function Tally({ weeks, item }: Pick<AskedQuestion, 'weeks' | 'item'>) {
         {weeks.map(({ weekStart, tried, total }) => (
           <li key={weekStart}>
             <span>{formatDay(weekStart)} 주</span>
-            <svg viewBox={`0 0 ${widest * 26} 26`} style={{ width: `${widest * 1.625}rem` }} aria-hidden="true">
-              {Array.from({ length: total }, (_, index) => (
-                <Mark key={index} answer={index < tried ? 2 : 0} x={13 + index * 26} y={13} r={10} />
-              ))}
-            </svg>
+            <Ticks tried={tried} total={total} widest={widest} />
             <span>
               {total}편 중 {tried}편
             </span>
           </li>
         ))}
       </ol>
-      <p>원 하나가 답변 한 편이에요. 채운 원은 직접 {tryVerb(item)} 보라고 한 답변입니다.</p>
+      <p>눈금 하나가 답변 한 편이에요. 긴 눈금은 직접 {tryVerb(item)} 보라고 한 답변입니다.</p>
     </div>
   );
 }
@@ -74,11 +70,12 @@ function Said({ question }: { question: AskedQuestion }) {
         <ol>
           {steps.map((step) => (
             <li key={step.id}>
-              <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
-              <p className="count">
-                {total}편 중 {step.answerCount}편
-              </p>
-              <Quote source={step.source} />
+              <Evidence
+                heading="h3"
+                title={PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}
+                count={`${total}편 중 ${step.answerCount}편`}
+                sources={[step.source]}
+              />
             </li>
           ))}
         </ol>

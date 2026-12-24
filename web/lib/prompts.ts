@@ -1,3 +1,4 @@
+import type { ChairPart } from '@/components/chair/parts';
 import type { ItemKey } from './types';
 
 export interface Point {
@@ -24,6 +25,8 @@ export interface Prompt {
   labels: [string, string, string];
   /** 그림에서 몸이 닿는 자리 */
   points: Point[];
+  /** 3D 의자에서 강조할 부위. 없으면 의자 전체를 보여 준다. */
+  part?: ChairPart;
   fix?: FixPrompt;
 }
 
@@ -34,6 +37,7 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '엉덩이를 끝까지 넣고 기대 보세요.',
     labels: ['잘 닿아요', '애매해요', '안 닿아요'],
     points: [{ x: 128, y: 164 }],
+    part: 'lumbar',
     fix: {
       action: '허리받침 높이를 맞춰 보세요',
       fit: '허리에서 가장 움푹한 곳에 받침이 오면 맞는 자리예요.',
@@ -47,6 +51,7 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '좌판 끝과 무릎 뒤 사이에 손가락을 넣어 보세요.',
     labels: ['틈이 있어요', '애매해요', '눌려요'],
     points: [{ x: 226, y: 214 }],
+    part: 'seat',
     fix: {
       action: '좌판 깊이를 맞춰 보세요',
       fit: '등을 붙이고 앉아 무릎 뒤가 눌리지 않으면 맞는 깊이예요.',
@@ -60,6 +65,7 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '지금 앉은 높이 그대로 봐 주세요.',
     labels: ['다 닿아요', '애매해요', '떠 있어요'],
     points: [{ x: 252, y: 284 }],
+    part: 'column',
     fix: {
       action: '의자 높이나 발받침을 맞춰 보세요',
       fit: '발바닥이 바닥에 다 닿으면 맞는 높이예요. 더 낮출 수 없으면 발받침을 놓아도 됩니다.',
@@ -73,6 +79,7 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '키보드를 치듯 팔걸이에 팔을 올려 보세요.',
     labels: ['편해요', '애매해요', '어깨가 들려요'],
     points: [{ x: 186, y: 158 }],
+    part: 'arms',
     fix: {
       action: '팔걸이 높이를 맞춰 보세요',
       fit: '팔을 올렸을 때 어깨가 들리지 않으면 맞는 높이예요.',

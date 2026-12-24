@@ -1,14 +1,40 @@
-import { PROMPTS, type FixPrompt } from '@/lib/prompts';
-import type { Answer, Answers, ItemKey } from '@/lib/types';
+import type { Answer, ItemKey } from '@/lib/types';
 
-/** 답을 색이 아니라 채운 정도로 나타낸다. 꽉 참 = 좋다, 반 = 애매하다, 빔 = 불편하다. */
-export function Mark({ answer, x = 12, y = 12, r = 9 }: { answer: Answer; x?: number; y?: number; r?: number }) {
+const MARKS: Record<Answer, { name: string; path: string }> = {
+  2: { name: 'good', path: 'M 9 1.75 A 7.25 7.25 0 1 1 9 16.25 A 7.25 7.25 0 1 1 9 1.75 Z' },
+  1: { name: 'unsure', path: 'M 9 2.25 L 16.5 15.5 H 1.5 Z' },
+  0: { name: 'bad', path: 'M 3 3 L 15 15 M 15 3 L 3 15' },
+};
+
+/** 답은 색이 없어도 모양으로 구분한다. ○ = 좋다, △ = 애매하다, × = 불편하다. */
+export function Mark({ answer }: { answer: Answer }) {
+  const { name, path } = MARKS[answer];
   return (
-    <g>
-      <circle cx={x} cy={y} r={r} className="mark-ring" />
-      {answer === 2 && <circle cx={x} cy={y} r={r} className="mark-fill" />}
-      {answer === 1 && <path d={`M ${x} ${y - r} A ${r} ${r} 0 0 0 ${x} ${y + r} Z`} className="mark-fill" />}
-    </g>
+    <svg viewBox="0 0 18 18" className={`mark ${name}`} aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+interface TicksProps {
+  tried: number;
+  total: number;
+  /** 여러 줄을 나란히 놓을 때 눈금의 간격이 같도록 맞출 눈금의 수 */
+  widest: number;
+}
+
+/** 눈금 하나가 답변 한 편이다. 긴 눈금은 직접 해 보라고 한 답변이다. */
+export function Ticks({ tried, total, widest }: TicksProps) {
+  return (
+    <svg viewBox={`0 0 ${widest * 8} 16`} style={{ width: `${widest * 0.5}rem` }} className="ticks" aria-hidden="true">
+      {Array.from({ length: total }, (_, index) => (
+        <path
+          key={index}
+          d={`M ${index * 8 + 2} ${index < tried ? 0 : 10} V 16`}
+          className={index < tried ? 'tall' : undefined}
+        />
+      ))}
+    </svg>
   );
 }
 
@@ -22,10 +48,14 @@ function ChairScene() {
       <circle cx="112" cy="289" r="7" className="wheel" />
       <circle cx="162" cy="289" r="7" className="wheel" />
       <circle cx="212" cy="289" r="7" className="wheel" />
-      <circle cx="152" cy="52" r="23" className="body-fill" />
-      <path d="M 150 104 C 152 134 140 158 144 196 L 236 196 L 242 278 L 262 282" className="body-line" />
+      <g>
+        <circle cx="152" cy="52" r="23" className="body-fill" />
+        <path d="M 150 104 C 152 134 140 158 144 196 L 236 196 L 242 278 L 262 282" className="body-line" />
+      </g>
       <path d="M 146 170 H 208 M 158 172 V 220" className="arm-rest" />
-      <path d="M 152 112 L 172 152 L 224 150" className="arm-line" />
+      <g>
+        <path d="M 152 112 L 172 152 L 224 150" className="arm-line" />
+      </g>
     </>
   );
 }
@@ -38,46 +68,20 @@ function MattressScene() {
       <rect x="26" y="214" width="308" height="60" rx="16" className="seat-fill" />
       <path d="M 38 244 H 322" className="quilt" />
       <rect x="40" y="186" width="70" height="26" rx="13" className="pillow" />
-      <circle cx="78" cy="162" r="23" className="body-fill" />
-      <path d="M 122 192 C 150 180 172 186 200 194 L 262 192 L 306 198" className="body-line" />
-      <path d="M 130 176 L 172 164 L 208 178" className="arm-line" />
+      <g>
+        <circle cx="78" cy="162" r="23" className="body-fill" />
+        <path d="M 122 192 C 150 180 172 186 200 194 L 262 192 L 306 198" className="body-line" />
+        <path d="M 130 176 L 172 164 L 208 178" className="arm-line" />
+      </g>
     </>
   );
 }
 
-interface FigureProps {
-  item: ItemKey;
-  activeId: string | null;
-  answers: Answers;
-  /** 고치는 중이면 움직일 부품을 가리킨다. */
-  arrow?: FixPrompt['arrow'];
-}
-
-export function Figure({ item, activeId, answers, arrow }: FigureProps) {
-  const active = activeId && !arrow ? (PROMPTS[activeId]?.points ?? []) : [];
+/** 공유 그림에 쓰는 품목 그림 */
+export function Figure({ item }: { item: ItemKey }) {
   return (
     <svg viewBox="20 20 320 290" className="figure" aria-hidden="true">
       {item === 'chair' ? <ChairScene /> : <MattressScene />}
-      {Object.entries(answers)
-        .filter(([id]) => id !== activeId)
-        .flatMap(([id, answer]) =>
-          (PROMPTS[id]?.points ?? []).map((point) => (
-            <Mark key={`${id}-${point.x}`} answer={answer} x={point.x} y={point.y} r={8} />
-          )),
-        )}
-      {active.map((point) => (
-        <g key={`${activeId}-${point.x}`}>
-          <circle cx={point.x} cy={point.y} r="15" className="touch-wave" />
-          <circle cx={point.x} cy={point.y} r="12" className="touch" />
-        </g>
-      ))}
-      {arrow && (
-        <path
-          d="M 0 -30 V 30 M -13 -18 L 0 -32 L 13 -18 M -13 18 L 0 32 L 13 18"
-          transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.axis === 'x' ? 90 : 0})`}
-          className="adjust"
-        />
-      )}
     </svg>
   );
 }
