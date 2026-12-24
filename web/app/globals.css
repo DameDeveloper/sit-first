@@ -66,6 +66,12 @@ main > .finding,
   font: 1.25rem/1 var(--sign);
 }
 
+.brand a {
+  display: block;
+  padding-block: 0.75rem;
+  text-decoration: none;
+}
+
 .top nav {
   display: flex;
   gap: 0.25rem;
@@ -295,6 +301,12 @@ main > .finding,
   font-weight: 600;
 }
 
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .button.quiet {
   background: none;
   color: var(--bottle);
@@ -460,8 +472,18 @@ main > .finding,
 
 .proof blockquote {
   margin-top: 0.625rem;
-  padding-left: 0.875rem;
-  border-left: 3px solid var(--tangerine);
+}
+
+.proof blockquote p {
+  text-indent: -0.45em;
+}
+
+.proof blockquote p::before {
+  content: '“';
+}
+
+.proof blockquote p::after {
+  content: '”';
 }
 
 .proof footer,
@@ -470,8 +492,79 @@ main > .finding,
   font-size: 0.875rem;
 }
 
-.proof ul {
-  padding-left: 1.5rem;
+.proof > h2:not(:first-child) {
+  margin-top: 2.5rem;
+}
+
+.proof > h3 {
+  margin-top: 1.5rem;
+}
+
+#asks {
+  scroll-margin-top: 1.5rem;
+}
+
+.asks {
+  padding: 0;
+  list-style: none;
+}
+
+.asks li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--moss);
+}
+
+.asks a {
+  padding-block: 0.625rem;
+  text-wrap: balance;
+}
+
+.asks a + a {
+  flex: none;
+  color: var(--blush);
+}
+
+.lead {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-block: 0.25rem 1rem;
+}
+
+.ask {
+  padding-top: 1rem;
+}
+
+.ask .basis {
+  margin-top: 0.75rem;
+}
+
+.tally {
+  margin-top: 1.5rem;
+}
+
+.tally ol {
+  padding: 0;
+  list-style: none;
+}
+
+.tally li {
+  display: grid;
+  grid-template-columns: 6rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
+.tally svg {
+  max-width: 100%;
+}
+
+.tally p {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
 }
 
 .foot {

@@ -13,13 +13,6 @@
       "name": "의자",
       "tried": 20,
       "total": 26,
-      "questions": [
-        {
-          "slug": "home-furniture-best-office-chair",
-          "text": "허리에 좋은 사무용 의자 추천해 줘",
-          "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair"
-        }
-      ],
       "steps": [
         {
           "id": "chair.check.lumbar",
@@ -181,40 +174,8 @@
     {
       "key": "mattress",
       "name": "매트리스",
-      "tried": 77,
+      "tried": 73,
       "total": 155,
-      "questions": [
-        {
-          "slug": "mattresses-overall-ko",
-          "text": "가장 좋은 매트리스는?",
-          "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko"
-        },
-        {
-          "slug": "affordable-mattresses-ko",
-          "text": "가성비 좋은 매트리스는?",
-          "url": "https://www.genrank.com/ko-kr/q/affordable-mattresses-ko"
-        },
-        {
-          "slug": "mattress-brands-back-pain",
-          "text": "허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?",
-          "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain"
-        },
-        {
-          "slug": "home-mattresses-best-latex",
-          "text": "라텍스 매트리스 추천해 줘",
-          "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex"
-        },
-        {
-          "slug": "home-mattresses-transactional-memory-foam",
-          "text": "50만원 이하 퀸사이즈 매트리스 추천해 줘",
-          "url": "https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam"
-        },
-        {
-          "slug": "home-mattresses-best-spring",
-          "text": "스프링 매트리스 좋은 브랜드 추천해 줘",
-          "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring"
-        }
-      ],
       "steps": [
         {
           "id": "mattress.posture.usual",
@@ -332,6 +293,671 @@
           "fix": null
         }
       ]
+    }
+  ],
+  "questions": [
+    {
+      "slug": "home-furniture-best-office-chair",
+      "text": "허리에 좋은 사무용 의자 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+      "item": "chair",
+      "itemName": "의자",
+      "tried": 20,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 5,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 5,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 4,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 6,
+          "total": 6
+        }
+      ],
+      "steps": [
+        {
+          "id": "chair.check.lumbar",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 12,
+          "source": {
+            "questionSlug": "home-furniture-best-office-chair",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+            "excerpt": "허리받침 위치가 맞는지 확인하세요."
+          }
+        },
+        {
+          "id": "chair.check.knee-back",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 10,
+          "source": {
+            "questionSlug": "home-furniture-best-office-chair",
+            "weekStart": "2026-12-06",
+            "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+            "excerpt": "좌판이 무릎 뒤를 누르지 않는지도 중요합니다."
+          }
+        },
+        {
+          "id": "chair.check.feet",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 7,
+          "source": {
+            "questionSlug": "home-furniture-best-office-chair",
+            "weekStart": "2026-12-06",
+            "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+            "excerpt": "발바닥이 바닥이나 발받침에 편히 닿고, 허리 받침이 허리의 오목한 부분을 자연스럽게 받치는지 확인하세요."
+          }
+        },
+        {
+          "id": "chair.check.armrest",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 4,
+          "source": {
+            "questionSlug": "home-furniture-best-office-chair",
+            "weekStart": "2026-12-06",
+            "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+            "excerpt": "팔걸이 높이를 조절할 수 있는 모델이라면, 어깨가 들리지 않고 팔꿈치가 편하게 놓이는지 살펴보세요."
+          }
+        },
+        {
+          "id": "chair.duration.stay",
+          "minMinutes": 10,
+          "maxMinutes": 30,
+          "answerCount": 4,
+          "source": {
+            "questionSlug": "home-furniture-best-office-chair",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+            "excerpt": "구매 전엔 가능하면 매장에서 10분 이상 앉아보세요."
+          }
+        }
+      ],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "mattresses-overall-ko",
+      "text": "가장 좋은 매트리스는?",
+      "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+      "item": "mattress",
+      "itemName": "매트리스",
+      "tried": 18,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 4,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 4,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 5,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 5,
+          "total": 6
+        }
+      ],
+      "steps": [
+        {
+          "id": "mattress.posture.usual",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 7,
+          "source": {
+            "questionSlug": "mattresses-overall-ko",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+            "excerpt": "매장에서는 평소 자세로 최소 10~15분 누워보고, 체험·반품 조건도 확인하세요."
+          }
+        },
+        {
+          "id": "mattress.move.turn-side",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 2,
+          "source": {
+            "questionSlug": "mattresses-overall-ko",
+            "weekStart": "2026-12-20",
+            "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+            "excerpt": "직접 누워보기: 매장에서 최소 10~15분씩 평소 자는 자세(정자세·옆으로 누운 자세)로 누워 허리가 뜨거나 과하게 꺼지지 않는지 확인하는 게 가장 정확합니다."
+          }
+        },
+        {
+          "id": "mattress.check.back-gap",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 5,
+          "source": {
+            "questionSlug": "mattresses-overall-ko",
+            "weekStart": "2026-12-13",
+            "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+            "excerpt": "구매 전에는 평소 쓰는 자세로 누워보고, 허리가 뜨거나 과하게 눌리지 않는지 확인해 보세요."
+          }
+        },
+        {
+          "id": "mattress.check.pressure",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 4,
+          "source": {
+            "questionSlug": "mattresses-overall-ko",
+            "weekStart": "2026-12-20",
+            "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+            "excerpt": "매장에서는 평소 자는 자세로 10분 정도 누워보고, 어깨나 엉덩이가 눌리거나 허리가 뜨는 느낌이 없는지 확인하세요."
+          }
+        },
+        {
+          "id": "mattress.duration.stay",
+          "minMinutes": 10,
+          "maxMinutes": 20,
+          "answerCount": 8,
+          "source": {
+            "questionSlug": "mattresses-overall-ko",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+            "excerpt": "매장에서는 평소 자세로 최소 10~15분 누워보고, 체험·반품 조건도 확인하세요."
+          }
+        }
+      ],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "affordable-mattresses-ko",
+      "text": "가성비 좋은 매트리스는?",
+      "url": "https://www.genrank.com/ko-kr/q/affordable-mattresses-ko",
+      "item": "mattress",
+      "itemName": "매트리스",
+      "tried": 5,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 1,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 2,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 2,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": {
+        "questionSlug": "affordable-mattresses-ko",
+        "weekStart": "2026-12-13",
+        "url": "https://www.genrank.com/ko-kr/q/affordable-mattresses-ko",
+        "excerpt": "매트리스는 단단함 취향이 중요하니 가능하면 매장에서 직접 누워보고 고르는 걸 추천합니다."
+      }
+    },
+    {
+      "slug": "mattress-brands-back-pain",
+      "text": "허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?",
+      "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+      "item": "mattress",
+      "itemName": "매트리스",
+      "tried": 24,
+      "total": 25,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 7,
+          "total": 7
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 5,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 6,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 6,
+          "total": 6
+        }
+      ],
+      "steps": [
+        {
+          "id": "mattress.posture.usual",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 10,
+          "source": {
+            "questionSlug": "mattress-brands-back-pain",
+            "weekStart": "2026-12-06",
+            "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+            "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+          }
+        },
+        {
+          "id": "mattress.move.turn-side",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 2,
+          "source": {
+            "questionSlug": "mattress-brands-back-pain",
+            "weekStart": "2026-12-06",
+            "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+            "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
+          }
+        },
+        {
+          "id": "mattress.check.back-gap",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 8,
+          "source": {
+            "questionSlug": "mattress-brands-back-pain",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+            "excerpt": "누웠을 때 허리가 아래로 꺼지거나 압박되는 느낌이 없는지 확인하기"
+          }
+        },
+        {
+          "id": "mattress.check.pressure",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 5,
+          "source": {
+            "questionSlug": "mattress-brands-back-pain",
+            "weekStart": "2026-12-20",
+            "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+            "excerpt": "특히 옆으로 자면 어깨와 골반이 과하게 눌리지 않는지도 확인하는 게 좋아요."
+          }
+        },
+        {
+          "id": "mattress.duration.stay",
+          "minMinutes": 10,
+          "maxMinutes": 20,
+          "answerCount": 12,
+          "source": {
+            "questionSlug": "mattress-brands-back-pain",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+            "excerpt": "최소 15~20분 이상 편안한자세로 누워보세요."
+          }
+        }
+      ],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "home-mattresses-best-latex",
+      "text": "라텍스 매트리스 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
+      "item": "mattress",
+      "itemName": "매트리스",
+      "tried": 5,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 1,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 1,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 1,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 2,
+          "total": 6
+        }
+      ],
+      "steps": [
+        {
+          "id": "mattress.posture.usual",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 2,
+          "source": {
+            "questionSlug": "home-mattresses-best-latex",
+            "weekStart": "2026-12-20",
+            "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
+            "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요."
+          }
+        },
+        {
+          "id": "mattress.check.pressure",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 2,
+          "source": {
+            "questionSlug": "home-mattresses-best-latex",
+            "weekStart": "2026-12-20",
+            "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
+            "excerpt": "쿠션감은 ‘부드러움’만으로 고르기보다 허리나 어깨가 눌리는 느낌이 불편하지 않은지를 기준으로 살펴보세요."
+          }
+        },
+        {
+          "id": "mattress.duration.stay",
+          "minMinutes": 10,
+          "maxMinutes": 10,
+          "answerCount": 2,
+          "source": {
+            "questionSlug": "home-mattresses-best-latex",
+            "weekStart": "2026-12-20",
+            "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
+            "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요."
+          }
+        }
+      ],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "home-mattresses-transactional-memory-foam",
+      "text": "50만원 이하 퀸사이즈 매트리스 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam",
+      "item": "mattress",
+      "itemName": "매트리스",
+      "tried": 3,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 0,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 1,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 2,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": {
+        "questionSlug": "home-mattresses-transactional-memory-foam",
+        "weekStart": "2026-12-20",
+        "url": "https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam",
+        "excerpt": "실제 사용감은 개인차가 크므로, 가까운 쇼룸을 방문하여 직접 누워보고 결정하는 것이 권장됩니다."
+      }
+    },
+    {
+      "slug": "home-mattresses-best-spring",
+      "text": "스프링 매트리스 좋은 브랜드 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
+      "item": "mattress",
+      "itemName": "매트리스",
+      "tried": 18,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 4,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 6,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 4,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 4,
+          "total": 6
+        }
+      ],
+      "steps": [
+        {
+          "id": "mattress.posture.usual",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 3,
+          "source": {
+            "questionSlug": "home-mattresses-best-spring",
+            "weekStart": "2026-12-06",
+            "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
+            "excerpt": "매트리스는 브랜드보다 몸에 맞는 경도가 중요하니, 가능하면 평소 자는 자세로 매장에서 충분히 누워보세요."
+          }
+        },
+        {
+          "id": "mattress.check.pressure",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 3,
+          "source": {
+            "questionSlug": "home-mattresses-best-spring",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
+            "excerpt": "매장에선 평소 자는 자세로 10분 정도 누워 보고, 어깨·골반이 눌리거나 허리가 뜨는 느낌이 없는지 확인하면 좋습니다."
+          }
+        },
+        {
+          "id": "mattress.duration.stay",
+          "minMinutes": 10,
+          "maxMinutes": 15,
+          "answerCount": 7,
+          "source": {
+            "questionSlug": "home-mattresses-best-spring",
+            "weekStart": "2026-11-29",
+            "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
+            "excerpt": "브랜드별 쇼룸이나 체험 매장에 방문해 최소 10~15분 이상 직접 누워보고 결정하시는 것을 강력히 추천합니다."
+          }
+        }
+      ],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "electronics-computers-best-general",
+      "text": "대학생 노트북 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/electronics-computers-best-general",
+      "item": "laptop",
+      "itemName": "노트북",
+      "tried": 0,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 0,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 0,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "budget-laptops-strong-performance-ko",
+      "text": "가성비 좋은 고성능 노트북은?",
+      "url": "https://www.genrank.com/ko-kr/q/budget-laptops-strong-performance-ko",
+      "item": "laptop",
+      "itemName": "노트북",
+      "tried": 0,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 0,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 0,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "electronics-computers-best-general-2",
+      "text": "게이밍 노트북 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/electronics-computers-best-general-2",
+      "item": "laptop",
+      "itemName": "노트북",
+      "tried": 0,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 0,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 0,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "laptops-everyday-productivity-ko",
+      "text": "일상 업무에 가장 좋은 노트북은?",
+      "url": "https://www.genrank.com/ko-kr/q/laptops-everyday-productivity-ko",
+      "item": "laptop",
+      "itemName": "노트북",
+      "tried": 0,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 0,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 0,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": null
+    },
+    {
+      "slug": "laptops-software-development-ko",
+      "text": "소프트웨어 개발에 가장 좋은 노트북은?",
+      "url": "https://www.genrank.com/ko-kr/q/laptops-software-development-ko",
+      "item": "laptop",
+      "itemName": "노트북",
+      "tried": 0,
+      "total": 26,
+      "weeks": [
+        {
+          "weekStart": "2026-11-29",
+          "tried": 0,
+          "total": 8
+        },
+        {
+          "weekStart": "2026-12-06",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-13",
+          "tried": 0,
+          "total": 6
+        },
+        {
+          "weekStart": "2026-12-20",
+          "tried": 0,
+          "total": 6
+        }
+      ],
+      "steps": [],
+      "tryExcerpt": null
     }
   ]
 }

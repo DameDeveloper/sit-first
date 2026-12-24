@@ -29,8 +29,23 @@ export interface TryCount {
 
 export interface TestItem extends TryCount {
   key: ItemKey;
-  questions: { slug: string; text: string; url: string }[];
   steps: TestStep[];
+}
+
+/** AI에게 물은 말 하나와 그 답변을 센 결과 */
+export interface AskedQuestion {
+  slug: string;
+  text: string;
+  /** GenRank 질문 페이지 */
+  url: string;
+  item: ItemKey | 'laptop';
+  itemName: string;
+  tried: number;
+  total: number;
+  weeks: { weekStart: string; tried: number; total: number }[];
+  steps: (Pick<TestStep, 'id' | 'minMinutes' | 'maxMinutes' | 'answerCount'> & { source: StepSource })[];
+  /** 해 보라고만 하고 무엇을 확인할지는 말하지 않은 질문에 보여 줄 문장 */
+  tryExcerpt: StepSource | null;
 }
 
 export interface StepsFile {
@@ -38,6 +53,7 @@ export interface StepsFile {
   weekTo: string;
   contrast: TryCount;
   items: TestItem[];
+  questions: AskedQuestion[];
 }
 
 /** 2 = 좋다, 1 = 애매하다, 0 = 불편하다 */

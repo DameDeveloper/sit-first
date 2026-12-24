@@ -15,6 +15,12 @@ for (const item of DATA.items) {
   }
 }
 
+for (const question of DATA.questions) {
+  for (const { id, source } of question.steps) {
+    if (!source || !PROMPTS[id]) throw new Error(`출처나 문구가 없는 단계입니다: ${question.slug} ${id}`);
+  }
+}
+
 export function getItem(key: ItemKey): TestItem {
   const item = DATA.items.find((candidate) => candidate.key === key);
   if (!item) throw new Error(`자료에 없는 품목입니다: ${key}`);

@@ -15,6 +15,8 @@ NOT_BODY = re.compile(
 ADVICE = re.compile(
     r"세요|좋(습니다|아요|은 방법|고)|권(해|합|하|장)|추천|중요|필수|정확|안전|편이|해야|도움|확실|확인|방법|낮추|줄이|야 (합|돼|해)|맞춥"
 )
+# 해 보라는 말이 아니라 제품이나 매장을 설명하는 말. "추천 이유: 누워보고 살 수 있다는 장점", 후기 제목이 여기에 든다.
+DESCRIBES = re.compile(r"추천 (대상|이유)|장점이|(구매|비교)하기 좋|후기$")
 LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)|https?://\S+")
 MINUTES = re.compile(r"(\d{1,2})\s*(?:[~∼–-]\s*(\d{1,2}))?\s*분")
 
@@ -62,7 +64,7 @@ def sentences(text: str) -> list[str]:
 
 def is_try(sentence: str) -> bool:
     """몸으로 해 보라고 권하는 문장인지 본다."""
-    if not ADVICE.search(sentence):
+    if not ADVICE.search(sentence) or DESCRIBES.search(sentence):
         return False
     if NOT_BODY.search(sentence) and not re.search(r"직접|매장", sentence):
         return False

@@ -56,7 +56,7 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
 ## 단계를 고르는 기준
 
 - 최근 4주 답변 가운데 2편 이상이 말한 단계만 보여 줍니다.
-- "요추 지지대 높이를 조절할 수 있습니다" 같은 제품 설명은 세지 않고, "허리받침이 허리에 맞는지 확인하세요"처럼 몸으로 확인하라는 문장만 셉니다.
+- "요추 지지대 높이를 조절할 수 있습니다" 같은 제품 설명은 세지 않고, "허리받침이 허리에 맞는지 확인하세요"처럼 몸으로 확인하라는 문장만 셉니다. "추천 이유: 매장에서 누워보고 살 수 있다는 장점" 같은 매장 설명과 후기 제목도 세지 않습니다.
 - 단계 후보는 `pipeline/extract.py`에 규칙으로 적어 두었고, 답변에서 확인된 것만 남습니다. 답변 수, 시간, 발췌문은 API 답변에서 나옵니다. 화면에서 묻는 말은 `web/lib/prompts.ts`에 적은 틀입니다.
 - 고치는 법은 조절할 부위와 몸에 맞는 기준을 함께 말한 답변이 2편 이상일 때만 보여 줍니다. "높이 조절이 가능한 제품이 좋습니다"처럼 제품을 고르라는 문장은 세지 않습니다.
 - 출처가 없는 단계나 고치는 법이 있으면 빌드가 멈춥니다.
@@ -65,7 +65,11 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
 
 - 의자: [허리에 좋은 사무용 의자 추천해 줘](https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair)
 - 노트북(비교용): [대학생 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general), [가성비 좋은 고성능 노트북은?](https://www.genrank.com/ko-kr/q/budget-laptops-strong-performance-ko), [게이밍 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general-2), [일상 업무에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-everyday-productivity-ko), [소프트웨어 개발에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-software-development-ko)
-- 매트리스: 질문 목록은 `web/data/steps.json`의 `questions`에 있습니다.
+- 매트리스: [가장 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/mattresses-overall-ko), [가성비 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/affordable-mattresses-ko), [허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?](https://www.genrank.com/ko-kr/q/mattress-brands-back-pain), [라텍스 매트리스 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-latex), [50만원 이하 퀸사이즈 매트리스 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam), [스프링 매트리스 좋은 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-spring)
+
+질문 12개는 `/q/{질문 이름}` 주소에 페이지가 하나씩 있습니다. 주별 답변 수, 그 질문의 답변이 확인하라고 한 것, 다르게 물었을 때의 차이를 보여 줍니다. 같은 매트리스라도 허리를 물으면 25편 중 24편이, 50만원 이하를 물으면 26편 중 3편이 누워 보라고 했습니다.
+
+공유 그림(`/og/*.png`)은 빌드할 때 같은 자료로 그립니다. 글꼴을 Google Fonts에서 받으므로 빌드에는 인터넷 연결이 필요합니다.
 
 ## 쓰는 GenRank.com API v2
 

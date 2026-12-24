@@ -13,6 +13,7 @@ KIND_ORDER = ["gear", "posture", "move", "check", "duration"]
 # 건강 효과를 말한 문장은 발췌문으로 쓰지 않는다.
 HEALTH = re.compile(r"통증|혈액순환|디스크|협착|환자|예방")
 ASKS = re.compile(r"확인|살펴|보세요|누워보|앉아보|체험|중요")
+URGES = re.compile(r"보세요|권(장|해|합)|추천(합|해|드)")
 FITS = re.compile(r"맞추|맞춥|맞아|여유|높낮이를|닿는 높이")
 
 
@@ -21,7 +22,7 @@ def clean(sentence: str) -> str:
     return re.sub(r"^[\s*•\-–]+", "", text).strip()
 
 
-def excerpts(answers: list[dict], group: str, key: str, wanted: re.Pattern[str]) -> list[dict]:
+def excerpts(pairs: list[tuple[dict, str]], wanted: re.Pattern[str]) -> list[dict]:
     """근거 문장을 쓰기 좋은 순서로 늘어놓는다. 건강 효과가 없고, 뜻이 뚜렷하고, 짧은 것이 앞이다."""
     found = [
         {
@@ -30,8 +31,7 @@ def excerpts(answers: list[dict], group: str, key: str, wanted: re.Pattern[str])
             "url": f"https://www.genrank.com/ko-kr/q/{answer['slug']}",
             "excerpt": clean(sentence),
         }
-        for answer in answers
-        for sentence in answer[group].get(key, [])
+        for answer, sentence in pairs
     ]
     found.sort(key=lambda s: (bool(HEALTH.search(s["excerpt"])), not wanted.search(s["excerpt"]), len(s["excerpt"])))
     unique = {source["excerpt"]: source for source in reversed(found)}
@@ -44,7 +44,7 @@ def build_fix(answers: list[dict], key: str, shown: list[dict]) -> dict | None:
     if len(having) < MIN_ANSWERS:
         return None
     used = {source["excerpt"] for source in shown}
-    found = excerpts(having, "fixes", key, FITS)
+    found = excerpts([(answer, s) for answer in having for s in answer["fixes"][key]], FITS)
     # 단계에서 이미 보여 준 문장은 되도록 되풀이하지 않는다.
     best = next((source for source in found if source["excerpt"] not in used), found[0])
     return {"answerCount": len(having), "sources": [best]}
@@ -56,7 +56,7 @@ def build_steps(item: dict, answers: list[dict]) -> list[dict]:
         having = [answer for answer in answers if key in answer["steps"]]
         if len(having) < MIN_ANSWERS:
             continue
-        sources = excerpts(having, "steps", key, ASKS)[:MAX_EXCERPTS]
+        sources = excerpts([(answer, s) for answer in having for s in answer["steps"][key]], ASKS)[:MAX_EXCERPTS]
         spans = [answer["minutes"] for answer in having if answer["minutes"]] if key == "duration.stay" else []
         steps.append(
             {
@@ -73,15 +73,44 @@ def build_steps(item: dict, answers: list[dict]) -> list[dict]:
     return sorted(steps, key=lambda step: (KIND_ORDER.index(step["kind"]), -step["answerCount"], step["id"]))
 
 
+def build_question(item: dict, question: dict, answers: list[dict]) -> dict:
+    """질문 하나의 답변만 따로 센다. 단계마다 발췌는 하나만 싣는다."""
+    steps = build_steps(item, answers)
+    tried = [(answer, s) for answer in answers for s in answer["tries"]]
+    weeks = [[answer for answer in answers if answer["week"] == week] for week in sorted({a["week"] for a in answers})]
+    return {
+        "slug": question["slug"],
+        "text": question["text"],
+        "url": f"https://www.genrank.com/ko-kr/q/{question['slug']}",
+        "item": item["key"],
+        "itemName": item["name"],
+        "tried": sum(bool(answer["tries"]) for answer in answers),
+        "total": len(answers),
+        "weeks": [
+            {"weekStart": week[0]["week"], "tried": sum(bool(a["tries"]) for a in week), "total": len(week)} for week in weeks
+        ],
+        "steps": [
+            {key: step[key] for key in ("id", "minMinutes", "maxMinutes", "answerCount")} | {"source": step["sources"][0]}
+            for step in steps
+        ],
+        # 무엇을 확인하라는지까지 말한 답변이 모자란 질문에는, 해 보라고 한 문장을 하나 보여 준다.
+        "tryExcerpt": excerpts(tried, URGES)[0] if tried and not steps else None,
+    }
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    result: dict = {"weekFrom": None, "weekTo": None, "contrast": None, "items": []}
+    result: dict = {"weekFrom": None, "weekTo": None, "contrast": None, "items": [], "questions": []}
     weeks: set[str] = set()
     for item in load_items():
         answers = load_answers(item)
         if not answers:
             sys.exit(f"{item['name']} 답변이 없습니다. python pipeline/collect.py를 먼저 실행해 주세요.")
         weeks |= {answer["week"] for answer in answers}
+        result["questions"] += [
+            build_question(item, question, [answer for answer in answers if answer["slug"] == question["slug"]])
+            for question in item["chosen"]
+        ]
         summary = {
             "key": item["key"],
             "name": item["name"],
@@ -91,8 +120,7 @@ def main() -> None:
         if item["role"] == "contrast":
             result["contrast"] = summary
             continue
-        questions = [{**q, "url": f"https://www.genrank.com/ko-kr/q/{q['slug']}"} for q in item["chosen"]]
-        result["items"].append({**summary, "questions": questions, "steps": build_steps(item, answers)})
+        result["items"].append({**summary, "steps": build_steps(item, answers)})
     result["weekFrom"], result["weekTo"] = min(weeks), max(weeks)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

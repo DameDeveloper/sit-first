@@ -1,0 +1,140 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Mark } from '@/components/Figure';
+import { QuestionList } from '@/components/QuestionList';
+import { Quote } from '@/components/Quote';
+import { PATHS, Shell } from '@/components/Shell';
+import { DATA, formatDay, getItem } from '@/lib/data';
+import { pageMeta, questionLine, tryVerb } from '@/lib/meta';
+import { PROMPTS, WORDS } from '@/lib/prompts';
+import type { AskedQuestion } from '@/lib/types';
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return DATA.questions.map(({ slug }) => ({ slug }));
+}
+
+async function findQuestion({ params }: Props): Promise<AskedQuestion> {
+  const { slug } = await params;
+  return DATA.questions.find((question) => question.slug === slug) ?? notFound();
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const question = await findQuestion(props);
+  const { slug, text, steps, tried, total, item } = question;
+  const parts = steps.map(({ id, answerCount }) => `${PROMPTS[id]?.short} ${answerCount}편`).join(', ');
+  const description =
+    steps.length > 0
+      ? `“${text}”라고 물었을 때 AI가 직접 확인하라고 한 것은 ${parts}. 답변에서 옮긴 문장과 출처를 함께 봅니다.`
+      : `“${text}”라고 물으면 ${tried > 0 ? `${total}편 중 ${tried}편만 직접 ${tryVerb(item)} 보라고 하고, 무엇을 확인할지는 잘 말하지 않습니다` : '직접 해 보라는 답변이 없습니다'}. 다르게 물으면 답이 어떻게 달라지는지 견줍니다.`;
+  return pageMeta(`/q/${slug}`, `“${text}” ${questionLine(question)}`, description, slug);
+}
+
+function Tally({ weeks, item }: Pick<AskedQuestion, 'weeks' | 'item'>) {
+  // 답변 수가 다른 주도 원의 크기가 같도록 가장 많은 주에 맞춘다.
+  const widest = Math.max(...weeks.map(({ total }) => total));
+  return (
+    <div className="tally">
+      <ol>
+        {weeks.map(({ weekStart, tried, total }) => (
+          <li key={weekStart}>
+            <span>{formatDay(weekStart)} 주</span>
+            <svg viewBox={`0 0 ${widest * 26} 26`} style={{ width: `${widest * 1.625}rem` }} aria-hidden="true">
+              {Array.from({ length: total }, (_, index) => (
+                <Mark key={index} answer={index < tried ? 2 : 0} x={13 + index * 26} y={13} r={10} />
+              ))}
+            </svg>
+            <span>
+              {total}편 중 {tried}편
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p>원 하나가 답변 한 편이에요. 채운 원은 직접 {tryVerb(item)} 보라고 한 답변입니다.</p>
+    </div>
+  );
+}
+
+function Said({ question }: { question: AskedQuestion }) {
+  const { steps, tryExcerpt, tried, total, item } = question;
+  const verb = tryVerb(item);
+  if (steps.length > 0) {
+    return (
+      <>
+        <h2>{verb} 보고 확인하라고 한 것</h2>
+        <p>이 질문의 답변 가운데 2편 이상이 말한 것만 뽑았어요.</p>
+        <ol>
+          {steps.map((step) => (
+            <li key={step.id}>
+              <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
+              <p className="count">
+                {total}편 중 {step.answerCount}편
+              </p>
+              <Quote source={step.source} />
+            </li>
+          ))}
+        </ol>
+      </>
+    );
+  }
+  if (tryExcerpt) {
+    return (
+      <>
+        <h2>무엇을 확인할지는 잘 말하지 않아요</h2>
+        <p>
+          {verb} 보라고 한 답변은 {total}편 중 {tried}편이고, 어디를 확인할지까지 같은 말을 한 답변은 2편이 안 돼요.
+        </p>
+        <Quote source={tryExcerpt} />
+      </>
+    );
+  }
+  const chair = getItem('chair');
+  return (
+    <>
+      <h2>직접 해 보라는 답변이 없어요</h2>
+      <p>
+        써 보거나 들어 보라는 답변도 찾지 못했어요. 의자를 물으면 {chair.total}편 중 {chair.tried}편이 앉아 보라고 하는
+        것과 다릅니다.
+      </p>
+    </>
+  );
+}
+
+export default async function QuestionPage(props: Props) {
+  const question = await findQuestion(props);
+  const testKey = question.item === 'laptop' ? 'chair' : question.item;
+  const others = DATA.questions
+    .filter(({ slug }) => slug !== question.slug)
+    .sort((a, b) => b.tried / b.total - a.tried / a.total);
+  return (
+    <Shell>
+      <div className="stage ask">
+        <div>
+          <p>AI에게 이렇게 물으면</p>
+          <h1 className="question">“{question.text}”</h1>
+          <p className="lead">{questionLine(question)}.</p>
+          <Link href={PATHS[testKey]} className="button">
+            {question.item === 'laptop' && '대신 '}
+            {WORDS[testKey].mine}로 해 보기
+          </Link>
+          <p className="basis">
+            <a href={question.url}>GenRank.com에서 이 질문의 답변 보기</a>
+          </p>
+        </div>
+        <Tally weeks={question.weeks} item={question.item} />
+      </div>
+      <section className="proof">
+        <Said question={question} />
+        <h2>다르게 물으면</h2>
+        <p>직접 해 보라고 한 답변이 많은 순서예요.</p>
+        <QuestionList questions={others} />
+      </section>
+    </Shell>
+  );
+}
