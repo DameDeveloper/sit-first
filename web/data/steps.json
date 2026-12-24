@@ -41,7 +41,18 @@
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
               "excerpt": "실제 구매 전에는 가능하면 매장에서 직접 앉아 보고, 요추받침 높이가 본인 허리에 맞는지 확인하세요."
             }
-          ]
+          ],
+          "fix": {
+            "answerCount": 5,
+            "sources": [
+              {
+                "questionSlug": "home-furniture-best-office-chair",
+                "weekStart": "2026-11-29",
+                "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+                "excerpt": "요추 지지대(Lumbar Support) 높낮이 조절 여부: 내 허리 곡선 위치에 지지대가 딱 맞아야 합니다."
+              }
+            ]
+          }
         },
         {
           "id": "chair.check.knee-back",
@@ -63,7 +74,18 @@
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
               "excerpt": "좌판 깊이가 내 다리 길이에 맞는지 확인하세요."
             }
-          ]
+          ],
+          "fix": {
+            "answerCount": 5,
+            "sources": [
+              {
+                "questionSlug": "home-furniture-best-office-chair",
+                "weekStart": "2026-12-13",
+                "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+                "excerpt": "좌판과 팔걸이: 발바닥이 바닥에 편하게 닿는 높이와 무릎 뒤쪽이 눌리지 않는 좌판 깊이, 키보드 작업 시 어깨가 들썩이지 않는 팔걸이 높이가 중요합니다."
+              }
+            ]
+          }
         },
         {
           "id": "chair.check.feet",
@@ -85,7 +107,18 @@
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
               "excerpt": "엉덩이를 의자 깊숙이 넣고 발바닥이 바닥에 완전히 닿은 상태(또는 발받침대 사용)를 유지하는 것이 중요합니다."
             }
-          ]
+          ],
+          "fix": {
+            "answerCount": 5,
+            "sources": [
+              {
+                "questionSlug": "home-furniture-best-office-chair",
+                "weekStart": "2026-12-20",
+                "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+                "excerpt": "기본 세팅: 발바닥이 바닥에 고루 닿게 높이를 맞추고, 무릎 뒤쪽과 좌판 끝 사이에 여유를 두며, 팔걸이는 어깨가 들썩이지 않을 높이로 맞춥니다."
+              }
+            ]
+          }
         },
         {
           "id": "chair.check.armrest",
@@ -107,7 +140,18 @@
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
               "excerpt": "팔걸이 조절 범위: 타이핑할 때 어깨가 들리거나 팔꿈치가 떠 있지 않도록 높이와 각도 조절 범위를 살펴보세요."
             }
-          ]
+          ],
+          "fix": {
+            "answerCount": 4,
+            "sources": [
+              {
+                "questionSlug": "home-furniture-best-office-chair",
+                "weekStart": "2026-12-20",
+                "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+                "excerpt": "기본 세팅: 발바닥이 바닥에 고루 닿게 높이를 맞추고, 무릎 뒤쪽과 좌판 끝 사이에 여유를 두며, 팔걸이는 어깨가 들썩이지 않을 높이로 맞춥니다."
+              }
+            ]
+          }
         },
         {
           "id": "chair.duration.stay",
@@ -129,7 +173,8 @@
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
               "excerpt": "가능하다면 근처 매장(시디즈 플래그십 스토어, 백화점 등)에 방문해 직접 20~30분 이상 앉아보고 구매하시는 것을 강력히 권장합니다."
             }
-          ]
+          ],
+          "fix": null
         }
       ]
     },
@@ -191,7 +236,8 @@
               "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
               "excerpt": "매장에서는 평소 자세로 최소 10~15분 누워보고, 체험·반품 조건도 확인하세요."
             }
-          ]
+          ],
+          "fix": null
         },
         {
           "id": "mattress.move.turn-side",
@@ -213,7 +259,8 @@
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
               "excerpt": "다만 같은 브랜드 안에서도 모델 차이가 크니 가능하면 매장에 10분 정도 누워보고, 특히 옆으로 잘 때 어깨·골반이 눌리지 않는지 확인하세요."
             }
-          ]
+          ],
+          "fix": null
         },
         {
           "id": "mattress.check.back-gap",
@@ -235,7 +282,8 @@
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
               "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
             }
-          ]
+          ],
+          "fix": null
         },
         {
           "id": "mattress.check.pressure",
@@ -257,7 +305,8 @@
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
               "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
             }
-          ]
+          ],
+          "fix": null
         },
         {
           "id": "mattress.duration.stay",
@@ -279,7 +328,8 @@
               "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
               "excerpt": "매장에서는 평소 자세로 최소 10~15분 누워보고, 체험·반품 조건도 확인하세요."
             }
-          ]
+          ],
+          "fix": null
         }
       ]
     }

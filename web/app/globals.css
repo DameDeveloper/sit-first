@@ -167,6 +167,14 @@ main > .finding,
   fill: var(--tangerine);
 }
 
+.adjust {
+  fill: none;
+  stroke: var(--tangerine);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .touch-wave {
   fill: none;
   stroke: var(--tangerine);
@@ -251,6 +259,13 @@ main > .finding,
 
 .basis {
   font-size: 0.875rem;
+}
+
+.fixes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-block: 0.875rem 0.625rem;
 }
 
 .moves {
@@ -341,6 +356,24 @@ main > .finding,
   font-weight: 600;
 }
 
+.results small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+.wanted {
+  margin-block: 1rem 0.75rem;
+}
+
+.wanted h3 {
+  font-size: 1rem;
+}
+
+.wanted ul {
+  padding-left: 1.25rem;
+}
+
 .next {
   margin-top: 1.25rem;
 }
@@ -418,6 +451,11 @@ main > .finding,
 
 .proof ol h3 {
   font-size: 1.125rem;
+}
+
+.proof h4 {
+  margin-top: 1rem;
+  font-size: 1rem;
 }
 
 .proof blockquote {

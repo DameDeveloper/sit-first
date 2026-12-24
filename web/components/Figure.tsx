@@ -1,4 +1,4 @@
-import { PROMPTS } from '@/lib/prompts';
+import { PROMPTS, type FixPrompt } from '@/lib/prompts';
 import type { Answer, Answers, ItemKey } from '@/lib/types';
 
 /** 답을 색이 아니라 채운 정도로 나타낸다. 꽉 참 = 좋다, 반 = 애매하다, 빔 = 불편하다. */
@@ -45,8 +45,16 @@ function MattressScene() {
   );
 }
 
-export function Figure({ item, activeId, answers }: { item: ItemKey; activeId: string | null; answers: Answers }) {
-  const active = activeId ? (PROMPTS[activeId]?.points ?? []) : [];
+interface FigureProps {
+  item: ItemKey;
+  activeId: string | null;
+  answers: Answers;
+  /** 고치는 중이면 움직일 부품을 가리킨다. */
+  arrow?: FixPrompt['arrow'];
+}
+
+export function Figure({ item, activeId, answers, arrow }: FigureProps) {
+  const active = activeId && !arrow ? (PROMPTS[activeId]?.points ?? []) : [];
   return (
     <svg viewBox="20 20 320 290" className="figure" aria-hidden="true">
       {item === 'chair' ? <ChairScene /> : <MattressScene />}
@@ -63,6 +71,13 @@ export function Figure({ item, activeId, answers }: { item: ItemKey; activeId: s
           <circle cx={point.x} cy={point.y} r="12" className="touch" />
         </g>
       ))}
+      {arrow && (
+        <path
+          d="M 0 -30 V 30 M -13 -18 L 0 -32 L 13 -18 M -13 18 L 0 32 L 13 18"
+          transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.axis === 'x' ? 90 : 0})`}
+          className="adjust"
+        />
+      )}
     </svg>
   );
 }

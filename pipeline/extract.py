@@ -39,6 +39,16 @@ STEPS: dict[str, dict[str, re.Pattern[str]]] = {
         "check.motion": re.compile(r"움직임이[^\n]{0,14}전달되는지"),
     },
 }
+# 단계가 맞지 않을 때 고치는 법. 조절할 부위와 몸에 맞는 기준을 함께 말한 문장만 맞는다.
+# "높이 조절이 가능한 제품이 좋습니다"처럼 제품을 고르라는 문장은 맞지 않는다.
+FIXES: dict[str, dict[str, re.Pattern[str]]] = {
+    "chair": {
+        "check.lumbar": re.compile(r"^(?!.*(수 있어|제품))(?=.*(조절|높낮이)).*(허리 곡선|굴곡|움푹|오목)"),
+        "check.knee-back": re.compile(r"좌판 깊이.*(무릎 뒤|오금|다리 길이)|무릎 뒤.*좌판 깊이"),
+        "check.feet": re.compile(r"발바닥.*(높이를 맞추|닿는 높이|발\s?받침)"),
+        "check.armrest": re.compile(r"팔걸이.*(높이|조절).*(어깨가|팔꿈치)|어깨가.*(팔걸이 높이|높이로)"),
+    },
+}
 TIMED = {"chair": re.compile(r"앉|착석|체험"), "mattress": re.compile(r"누워|누웠|체험")}
 # 매트리스는 "눌림을 줄이는 폼이 좋다" 같은 제품 설명이 많아, 해 보거나 살피라는 말이 있을 때만 단계로 본다.
 LYING = re.compile(r"누워\s?(보|봐|본|서)|체험|체감|확인|살펴|느낌이 (없|드)는지")
@@ -68,9 +78,10 @@ def minutes(sentence: str) -> tuple[int, int] | None:
 
 
 def read_answer(text: str, item: str) -> dict:
-    """답변 하나에서 해 보라는 문장, 단계별 근거 문장, 해 보는 시간을 뽑는다."""
+    """답변 하나에서 해 보라는 문장, 단계별 근거 문장, 단계별 고치는 법, 해 보는 시간을 뽑는다."""
     tries: list[str] = []
     steps: dict[str, list[str]] = {}
+    fixes: dict[str, list[str]] = {}
     span: tuple[int, int] | None = None
     for sentence in sentences(text):
         tried = is_try(sentence)
@@ -85,4 +96,7 @@ def read_answer(text: str, item: str) -> dict:
             for key, pattern in STEPS.get(item, {}).items():
                 if pattern.search(sentence):
                     steps.setdefault(key, []).append(sentence)
-    return {"tries": tries, "steps": steps, "minutes": span}
+            for key, pattern in FIXES.get(item, {}).items():
+                if pattern.search(sentence):
+                    fixes.setdefault(key, []).append(sentence)
+    return {"tries": tries, "steps": steps, "fixes": fixes, "minutes": span}

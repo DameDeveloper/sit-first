@@ -43,13 +43,14 @@ def main() -> None:
     for item in load_items():
         answers = load_answers(item)
         tried = sum(bool(answer["tries"]) for answer in answers)
-        counts = Counter(key for answer in answers for key in answer["steps"])
         ratio = tried / len(answers) if answers else 0.0
         print(f"{item['name']}: 답변 {len(answers)}편 중 {tried}편이 직접 해 보라고 함 ({ratio:.0%})")
-        for key, count in counts.most_common():
-            print(f"  {key}: {count}편")
-            review.append(f"\n[{item['name']} {key}] {count}편")
-            review += [f"- {answer['week']} {' / '.join(answer['steps'][key])}" for answer in answers if key in answer["steps"]]
+        for group, label in (("steps", ""), ("fixes", " 고치는 법")):
+            counts = Counter(key for answer in answers for key in answer[group])
+            for key, count in counts.most_common():
+                print(f"  {key}{label}: {count}편")
+                review.append(f"\n[{item['name']} {key}{label}] {count}편")
+                review += [f"- {answer['week']} {' / '.join(answer[group][key])}" for answer in answers if key in answer[group]]
     (RAW / "review.txt").write_text("\n".join(review), encoding="utf-8")
     print("근거로 잡힌 문장은 data/raw/review.txt에 모두 적었습니다.")
 

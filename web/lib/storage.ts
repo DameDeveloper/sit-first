@@ -7,10 +7,15 @@ export interface Run {
   answers: Answers;
   /** 시간을 재기 시작한 때(ms). 화면이 꺼졌다 켜져도 이 값으로 남은 시간을 계산한다. */
   startedAt: number | null;
+  /** 고치는 법을 보고 있는지 */
+  fixing?: boolean;
+  before?: Answers;
 }
 
 export interface Saved {
   mine: Answers | null;
+  /** 내 기준을 만들며 고치기 전에 한 답 */
+  before?: Answers;
   trials: Trial[];
   run: Run | null;
 }
@@ -28,8 +33,10 @@ function isAnswers(value: unknown): value is Answers {
   return isRecord(value) && Object.values(value).every((v): v is Answer => v === 0 || v === 1 || v === 2);
 }
 
+const isBefore = (value: unknown) => value === undefined || isAnswers(value);
+
 function isTrial(value: unknown): value is Trial {
-  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers);
+  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers) && isBefore(value.before);
 }
 
 function isRun(value: unknown): value is Run {
@@ -38,7 +45,9 @@ function isRun(value: unknown): value is Run {
     (value.name === null || typeof value.name === 'string') &&
     Number.isInteger(value.index) &&
     isAnswers(value.answers) &&
-    (value.startedAt === null || typeof value.startedAt === 'number')
+    (value.startedAt === null || typeof value.startedAt === 'number') &&
+    (value.fixing === undefined || typeof value.fixing === 'boolean') &&
+    isBefore(value.before)
   );
 }
 
@@ -47,10 +56,11 @@ export function load(item: ItemKey): Saved | null {
     const value: unknown = JSON.parse(localStorage.getItem(keyOf(item)) ?? 'null');
     if (!isRecord(value)) return null;
     const mine = isAnswers(value.mine) ? value.mine : null;
+    const before = mine && isAnswers(value.before) ? value.before : undefined;
     const trials = Array.isArray(value.trials) ? value.trials.filter(isTrial) : [];
     const run = isRun(value.run) ? value.run : null;
     // 내 기준도 진행 중인 테스트도 없으면 처음부터 시작한다.
-    return { mine, trials: mine ? trials : [], run: run ?? (mine ? null : FIRST_RUN) };
+    return { mine, before, trials: mine ? trials : [], run: run ?? (mine ? null : FIRST_RUN) };
   } catch {
     return null;
   }

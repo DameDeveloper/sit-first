@@ -16,6 +16,8 @@ export interface TestStep {
   answerCount: number;
   answerTotal: number;
   sources: StepSource[];
+  /** 맞지 않을 때 고치는 법. 근거 답변이 모자라면 없다. */
+  fix: { answerCount: number; sources: StepSource[] } | null;
 }
 
 export interface TryCount {
@@ -45,4 +47,6 @@ export type Answers = Record<string, Answer>;
 export interface Trial {
   name: string;
   answers: Answers;
+  /** 고치기 전의 답. 고치고 다시 답한 곳만 들어 있다. */
+  before?: Answers;
 }

@@ -5,6 +5,16 @@ export interface Point {
   y: number;
 }
 
+/** 맞지 않는 곳을 고치는 문구. 근거 답변은 steps.json의 fix에 있다. */
+export interface FixPrompt {
+  action: string;
+  fit: string;
+  /** 고치지 못했거나 고쳐도 불편할 때 매장에서 찾을 것 */
+  need: string;
+  /** 그림에서 움직이는 부품의 자리와 방향 */
+  arrow: Point & { axis: 'x' | 'y' };
+}
+
 /** 화면에 띄울 문구의 틀. 어떤 단계가 나오는지는 steps.json이 정하고, 여기 문구는 그 단계를 묻는 말일 뿐이다. */
 export interface Prompt {
   short: string;
@@ -14,6 +24,7 @@ export interface Prompt {
   labels: [string, string, string];
   /** 그림에서 몸이 닿는 자리 */
   points: Point[];
+  fix?: FixPrompt;
 }
 
 export const PROMPTS: Record<string, Prompt> = {
@@ -23,6 +34,12 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '엉덩이를 끝까지 넣고 기대 보세요.',
     labels: ['잘 닿아요', '애매해요', '안 닿아요'],
     points: [{ x: 128, y: 164 }],
+    fix: {
+      action: '허리받침 높이를 맞춰 보세요',
+      fit: '허리에서 가장 움푹한 곳에 받침이 오면 맞는 자리예요.',
+      need: '내 허리에 맞게 조절되는 허리받침',
+      arrow: { x: 128, y: 164, axis: 'y' },
+    },
   },
   'chair.check.knee-back': {
     short: '무릎 뒤',
@@ -30,13 +47,25 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '좌판 끝과 무릎 뒤 사이에 손가락을 넣어 보세요.',
     labels: ['틈이 있어요', '애매해요', '눌려요'],
     points: [{ x: 226, y: 214 }],
+    fix: {
+      action: '좌판 깊이를 맞춰 보세요',
+      fit: '등을 붙이고 앉아 무릎 뒤가 눌리지 않으면 맞는 깊이예요.',
+      need: '무릎 뒤가 눌리지 않게 조절되는 좌판',
+      arrow: { x: 204, y: 224, axis: 'x' },
+    },
   },
   'chair.check.feet': {
     short: '발바닥',
     question: '발바닥이 바닥에 다 닿나요?',
-    how: '의자 높이를 맞춘 다음 봐 주세요.',
+    how: '지금 앉은 높이 그대로 봐 주세요.',
     labels: ['다 닿아요', '애매해요', '떠 있어요'],
     points: [{ x: 252, y: 284 }],
+    fix: {
+      action: '의자 높이나 발받침을 맞춰 보세요',
+      fit: '발바닥이 바닥에 다 닿으면 맞는 높이예요. 더 낮출 수 없으면 발받침을 놓아도 됩니다.',
+      need: '발이 닿을 만큼 낮은 높이',
+      arrow: { x: 162, y: 252, axis: 'y' },
+    },
   },
   'chair.check.armrest': {
     short: '팔걸이',
@@ -44,6 +73,12 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '키보드를 치듯 팔걸이에 팔을 올려 보세요.',
     labels: ['편해요', '애매해요', '어깨가 들려요'],
     points: [{ x: 186, y: 158 }],
+    fix: {
+      action: '팔걸이 높이를 맞춰 보세요',
+      fit: '팔을 올렸을 때 어깨가 들리지 않으면 맞는 높이예요.',
+      need: '어깨가 들리지 않게 조절되는 팔걸이',
+      arrow: { x: 186, y: 170, axis: 'y' },
+    },
   },
   'chair.duration.stay': {
     short: '오래 앉기',

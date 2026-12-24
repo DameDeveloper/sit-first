@@ -49,6 +49,22 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                     </footer>
                   </blockquote>
                 ))}
+                {step.fix && (
+                  <>
+                    <h4>안 맞으면 {PROMPTS[step.id]?.fix?.action}</h4>
+                    <p className="count">
+                      {step.answerTotal}편 중 {step.fix.answerCount}편
+                    </p>
+                    {step.fix.sources.map((source) => (
+                      <blockquote key={source.excerpt} cite={source.url}>
+                        <p>{source.excerpt}</p>
+                        <footer>
+                          <a href={source.url}>GenRank.com, {formatDay(source.weekStart)} 주 답변</a>
+                        </footer>
+                      </blockquote>
+                    ))}
+                  </>
+                )}
               </li>
             ))}
           </ol>

@@ -21,6 +21,25 @@ export function compare(steps: TestStep[], mine: Answers, other: Answers): Compa
   return result;
 }
 
+/** 고치고 다시 답해서 나아진 곳 */
+export function improved(steps: TestStep[], answers: Answers, before: Answers = {}): string[] {
+  return steps.flatMap(({ id }) => {
+    const short = PROMPTS[id]?.short;
+    const first = before[id];
+    const last = answers[id];
+    return short && first !== undefined && last !== undefined && last > first ? [short] : [];
+  });
+}
+
+/** 고칠 수 있는 곳인데 끝내 편하지 않아서, 매장에서 찾아야 할 것 */
+export function needs(steps: TestStep[], mine: Answers): string[] {
+  return steps.flatMap(({ id, fix }) => {
+    const need = PROMPTS[id]?.fix?.need;
+    const answer = mine[id];
+    return fix && need && answer !== undefined && answer < 2 ? [need] : [];
+  });
+}
+
 export function headline(key: ItemKey, { better, worse }: Comparison): string {
   const { mine } = WORDS[key];
   if (better.length === 0 && worse.length === 0) return `${mine}와 다른 곳이 없어요`;
@@ -29,16 +48,31 @@ export function headline(key: ItemKey, { better, worse }: Comparison): string {
   return `나은 곳 ${better.length}, 못한 곳 ${worse.length}`;
 }
 
-export function shareSentence(key: ItemKey, trial: Trial, { better, worse, same }: Comparison): string {
+export function shareSentence(
+  key: ItemKey,
+  trial: Trial,
+  { better, worse, same }: Comparison,
+  fixed: string[],
+): string {
   const { mine, act, acted } = WORDS[key];
   const opening = `AI가 직접 ${act} 보라길래 ${acted}. ${trial.name}, `;
-  if (better.length === 0 && worse.length === 0) return `${opening}${mine}와 모두 비슷해요.`;
+  const closing = fixed.length > 0 ? ` 고쳐서 나아진 곳은 ${fixed.join(', ')}.` : '';
+  if (better.length === 0 && worse.length === 0) return `${opening}${mine}와 모두 비슷해요.${closing}`;
   const parts = [
     better.length > 0 ? `나은 곳은 ${better.join(', ')}` : '',
     worse.length > 0 ? `못한 곳은 ${worse.join(', ')}` : '',
     same.length > 0 ? `비슷한 곳은 ${same.join(', ')}` : '',
   ].filter(Boolean);
-  return `${opening}${mine}보다 ${parts.join('. ')}.`;
+  return `${opening}${mine}보다 ${parts.join('. ')}.${closing}`;
+}
+
+export function shareMine(key: ItemKey, fixed: string[], wanted: string[]): string {
+  const { mine, act, acted } = WORDS[key];
+  const parts = [
+    fixed.length > 0 ? `고쳐서 나아진 곳은 ${fixed.join(', ')}.` : '',
+    wanted.length > 0 ? `매장에서 찾을 것은 ${wanted.join(', ')}.` : '',
+  ].filter(Boolean);
+  return `AI가 직접 ${act} 보라길래 ${mine}에 ${acted}. ${parts.join(' ')}`;
 }
 
 /** 내 기준을 주소 뒤(#)에 담는다. # 뒤는 서버로 보내지지 않는다. */

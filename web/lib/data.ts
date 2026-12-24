@@ -9,6 +9,9 @@ for (const item of DATA.items) {
   for (const step of item.steps) {
     if (step.sources.length === 0) throw new Error(`출처가 없는 단계입니다: ${step.id}`);
     if (!PROMPTS[step.id]) throw new Error(`문구가 없는 단계입니다: ${step.id}`);
+    if (step.fix && (step.fix.sources.length === 0 || !PROMPTS[step.id]?.fix)) {
+      throw new Error(`출처나 문구가 없는 고치는 법입니다: ${step.id}`);
+    }
   }
 }
 
