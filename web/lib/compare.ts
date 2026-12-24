@@ -32,11 +32,21 @@ export function improved(steps: TestStep[], answers: Answers, before: Answers = 
 }
 
 /** 고칠 수 있는 곳인데 끝내 편하지 않아서, 매장에서 찾아야 할 것 */
-export function needs(steps: TestStep[], mine: Answers): string[] {
+export function needs(steps: TestStep[], mine: Answers): { id: string; need: string }[] {
   return steps.flatMap(({ id, fix }) => {
     const need = PROMPTS[id]?.fix?.need;
     const answer = mine[id];
-    return fix && need && answer !== undefined && answer < 2 ? [need] : [];
+    return fix && need && answer !== undefined && answer < 2 ? [{ id, need }] : [];
+  });
+}
+
+/** 편하지 않았지만 고치는 법이 없어, 매장에서 눈여겨볼 곳 */
+export function watch(steps: TestStep[], mine: Answers): string[] {
+  const covered = new Set(needs(steps, mine).map(({ id }) => id));
+  return steps.flatMap(({ id }) => {
+    const short = PROMPTS[id]?.short;
+    const answer = mine[id];
+    return short && !covered.has(id) && answer !== undefined && answer < 2 ? [short] : [];
   });
 }
 
@@ -44,9 +54,9 @@ export function headline(key: ItemKey, { better, worse, same }: Comparison): str
   const { mine } = WORDS[key];
   if (better.length + worse.length + same.length === 0) return '견줄 수 있는 답이 없어요';
   if (better.length === 0 && worse.length === 0) return `${mine}와 다른 곳이 없어요`;
-  if (worse.length === 0) return `${mine}보다 나은 곳만 ${better.length}곳`;
-  if (better.length === 0) return `${mine}보다 못한 곳만 ${worse.length}곳`;
-  return `나은 곳 ${better.length}, 못한 곳 ${worse.length}`;
+  if (worse.length === 0) return `${mine}보다 ${better.length}곳이 나아요`;
+  if (better.length === 0) return `${mine}보다 ${worse.length}곳이 못해요`;
+  return `${mine}보다 ${better.length}곳은 낫고 ${worse.length}곳은 못해요`;
 }
 
 export function shareSentence(
@@ -67,11 +77,12 @@ export function shareSentence(
   return `${opening}${mine}보다 ${parts.join('. ')}.${closing}`;
 }
 
-export function shareMine(key: ItemKey, fixed: string[], wanted: string[]): string {
+export function shareMine(key: ItemKey, fixed: string[], wanted: string[], watched: string[]): string {
   const { mine, act, acted } = WORDS[key];
   const parts = [
     fixed.length > 0 ? `고쳐서 나아진 곳은 ${fixed.join(', ')}.` : '',
     wanted.length > 0 ? `매장에서 찾을 것은 ${wanted.join(', ')}.` : '',
+    watched.length > 0 ? `매장에서 특히 확인할 곳은 ${watched.join(', ')}.` : '',
   ].filter(Boolean);
   return `AI가 직접 ${act} 보라길래 ${mine}에 ${acted}. ${parts.join(' ')}`;
 }

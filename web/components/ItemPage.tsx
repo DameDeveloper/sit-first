@@ -33,20 +33,14 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         </h1>
         <div className="evidence">
           <Dots tried={item.tried} total={item.total} />
-          <p>
-            점 하나가 {item.name} 답변 한 편이에요. {contrast.name}은{' '}
-            <a href="#asks">
-              {contrast.total}편 중 {contrast.tried}편
-            </a>
-            이에요.
-          </p>
+          <p>점 하나가 {item.name} 답변 한 편이에요.</p>
         </div>
       </div>
       {item.steps.length > 0 ? (
         <TestFlow key={itemKey} item={item} />
       ) : (
         <div className="stage">
-          <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} />
+          <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} picker />
           <div>
             <h2 className="question">지금은 해 볼 단계가 없어요</h2>
             <p className="empty">
@@ -69,6 +63,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <p>
           AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
         </p>
+        <p>견주려고 {contrast.name}도 같은 방식으로 물어봤어요.</p>
         <div className="versus">
           {[item, contrast].map(({ name, tried, total }) => (
             <figure key={name}>
@@ -115,7 +110,11 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           직접 {words.act} 보라고 한 {item.name} 답변
         </h3>
         <QuestionList questions={asked} />
-        <h3>직접 해 보라고 한 {contrast.name} 답변</h3>
+        <h3>
+          {contrast.tried === 0
+            ? `직접 해 보라는 말이 없었던 ${contrast.name} 답변`
+            : `직접 해 보라고 한 ${contrast.name} 답변`}
+        </h3>
         <QuestionList questions={contrasted} />
       </section>
     </Shell>

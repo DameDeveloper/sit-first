@@ -1,6 +1,8 @@
 import {
   AmbientLight,
   CanvasTexture,
+  ConeGeometry,
+  CylinderGeometry,
   DirectionalLight,
   Group,
   Mesh,
@@ -10,6 +12,7 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  Quaternion,
   Scene as ThreeScene,
   Sphere,
   Sprite,
@@ -59,12 +62,14 @@ interface Motion {
   by?: Spot;
   /** 직선 이동 대신 X축 피벗을 중심으로 기울이는 부품. 피벗(m)과 끝까지의 각(rad) */
   tilt?: { pivot: Spot; angle: number };
+  /** 고치는 동안 표시를 둘 곳. 지금 확인하는 자리가 움직이는 부품 밖일 때만 적는다. */
+  mark?: Spot;
 }
 
 const MOTIONS: Record<string, Motion> = {
   'chair.check.lumbar': { parts: ['lumbar'], tilt: { pivot: [0, 0.612, -0.746], angle: -0.1058 } },
   'chair.check.knee-back': { parts: ['seat', 'seat_pan'], by: [0, 0, 0.05] },
-  'chair.check.feet': { parts: (name) => !/^(base|gas_sleeve|caster)/.test(name), by: [0, -0.06, 0] },
+  'chair.check.feet': { parts: (name) => !/^(base|gas_sleeve|caster)/.test(name), by: [0, -0.06, 0], mark: [0, 0.46, 0.14] },
   'chair.check.armrest': { parts: ['arm_pad_l', 'arm_pad_r', 'arm_post_l', 'arm_post_r'], by: [0, 0.045, 0] },
 };
 
@@ -186,6 +191,32 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
 
   const marks = new Group();
   turntable.add(marks);
+  // 고치는 부품이 움직이는 방향. 흰 화살표에 어두운 테를 둘러 노란 부품 위에서도 보이게 한다.
+  const arrows = new Group();
+  turntable.add(arrows);
+  const shaft = new CylinderGeometry(0.008, 0.008, 1, 8);
+  const head = new ConeGeometry(0.028, 0.05, 16);
+  const inks = [0x17191a, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
+  const addArrow = (at: Vector3, towards: Vector3) => {
+    const arrow = new Group();
+    inks.forEach((ink, layer) => {
+      const fat = layer === 0 ? 1.6 : 1;
+      const line = new Mesh(shaft, ink);
+      line.scale.set(fat, 0.26, fat);
+      const up = new Mesh(head, ink);
+      up.position.y = 0.15;
+      up.scale.setScalar(layer === 0 ? 1.3 : 1);
+      const down = up.clone();
+      down.position.y = -0.15;
+      down.rotation.x = Math.PI;
+      for (const mesh of [line, up, down]) mesh.renderOrder = 1 + layer;
+      arrow.add(line, up, down);
+    });
+    arrow.position.copy(at);
+    arrow.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), towards.clone().normalize());
+    arrows.add(arrow);
+  };
+
   const textures = new Map<Answer | null, CanvasTexture>();
   const addMark = ([x, y, z]: Spot, answer: Answer | null) => {
     let map = textures.get(answer);
@@ -193,7 +224,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     const sprite = new Sprite(new SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
     sprite.position.set(x, y, z);
     sprite.userData.px = answer === null ? 30 : 20;
-    sprite.renderOrder = 1;
+    sprite.renderOrder = 3;
     marks.add(sprite);
   };
 
@@ -229,6 +260,15 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
       mark.scale.setScalar(mark.userData.px * size * pop * pulse);
     });
     move?.(still.matches ? 1 : Math.sin(now / 450));
+    // 화살표는 표시 밖으로 보이도록 화면에서 약 70px 길이를 지킨다.
+    for (const arrow of arrows.children) {
+      const towards = camera.position.clone().sub(arrow.getWorldPosition(new Vector3()));
+      const along = new Vector3(0, 1, 0).applyQuaternion(arrow.getWorldQuaternion(new Quaternion()));
+      const scale = size * towards.length() * 200;
+      // 보는 쪽으로 누운 화살표는 짧아 보이므로 그만큼 길게 그린다.
+      const seen = Math.max(0.4, along.cross(towards.normalize()).length());
+      arrow.scale.set(scale, scale / seen, scale);
+    }
     renderer.render(scene, camera);
   };
 
@@ -293,6 +333,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     }
     for (const child of marks.children) (child as Sprite).material.dispose();
     marks.clear();
+    arrows.clear();
     for (const [id, answer] of Object.entries(view.answers)) {
       if (id !== view.activeId) SPOTS[id]?.forEach((spot) => addMark(spot, answer));
     }
@@ -307,7 +348,21 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
 
     if (motion) {
       const parts = findParts(model, motion.parts);
+      const shift = (point: Vector3, amount: number) => {
+        if (!motion.tilt) return point.clone().addScaledVector(new Vector3(...motion.by!), amount);
+        const pivot = new Vector3(...motion.tilt.pivot);
+        return point.clone().sub(pivot).applyAxisAngle(new Vector3(1, 0, 0), motion.tilt.angle * amount).add(pivot);
+      };
+      const bases = (motion.mark ? [motion.mark] : (SPOTS[view.activeId!] ?? [])).map((spot) => new Vector3(...spot));
+      const moving = bases.map((base) => {
+        addMark([base.x, base.y, base.z], null);
+        const mark = marks.children.at(-1)!;
+        mark.userData.now = true;
+        addArrow(base, shift(base, 1).sub(base));
+        return mark;
+      });
       move = (amount: number) => {
+        moving.forEach((mark, index) => mark.position.copy(shift(bases[index]!, amount)));
         for (const part of parts) {
           if (motion.tilt) {
             const pivot = new Vector3(...motion.tilt.pivot);
@@ -346,6 +401,9 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     resized.disconnect();
     seen.disconnect();
     // 모델의 형상과 재질은 다음 화면에서 다시 쓰도록 캐시에 남기고, GPU 쪽만 비운다.
+    shaft.dispose();
+    head.dispose();
+    for (const ink of inks) ink.dispose();
     renderer.dispose();
   }
 

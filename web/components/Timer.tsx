@@ -60,38 +60,52 @@ export function Timer({ minutes, startedAt, onChange }: TimerProps) {
     };
   }, [running]);
 
+  // 새로고침하면 소리 장치가 없어지므로, 다음에 화면을 누를 때 다시 만든다.
   useEffect(() => {
-    if (left === 0 && audio.current) {
-      beep(audio.current);
-      audio.current = null;
-    }
-  }, [left]);
+    if (!running || audio.current || !('AudioContext' in window)) return;
+    const arm = () => (audio.current ??= new AudioContext());
+    document.addEventListener('click', arm, { once: true });
+    return () => document.removeEventListener('click', arm);
+  }, [running]);
 
-  if (left === null) {
-    return (
-      <button
-        type="button"
-        className="button quiet"
-        onClick={() => {
-          if ('AudioContext' in window) audio.current = new AudioContext();
-          setNow(Date.now());
-          onChange(Date.now());
-        }}
-      >
-        {minutes}분 재기
-      </button>
-    );
-  }
+  const counting = useRef(false);
+  useEffect(() => {
+    // 시각을 읽기 전(now 0)에는 이미 끝난 타이머도 도는 것처럼 보인다.
+    if (now === 0) return;
+    if (running) counting.current = true;
+    if (left !== 0 || !counting.current) return;
+    counting.current = false;
+    navigator.vibrate?.([300, 150, 300]);
+    if (audio.current) beep(audio.current);
+    audio.current = null;
+  }, [left, running, now]);
+
   return (
     <div className="timer">
-      <p role="timer" className="timer-left">
-        {left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${minutes}분 지났어요`}
-      </p>
-      {left > 0 && (
+      {left === null ? (
+        <button
+          type="button"
+          className="button quiet"
+          onClick={() => {
+            if ('AudioContext' in window) audio.current = new AudioContext();
+            setNow(Date.now());
+            onChange(Date.now());
+          }}
+        >
+          {minutes}분 재기
+        </button>
+      ) : (
+        <p role="timer" className="timer-left">
+          {left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${minutes}분 지났어요`}
+        </p>
+      )}
+      {running && (
         <button type="button" className="link" onClick={() => onChange(null)}>
           그만 재기
         </button>
       )}
+      {/* 낭독기가 읽도록 시간이 끝나기 전부터 있어야 한다. */}
+      <p role="status">{left === 0 ? '이제 답해 주세요.' : ''}</p>
     </div>
   );
 }

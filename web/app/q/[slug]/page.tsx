@@ -114,6 +114,8 @@ export default async function QuestionPage(props: Props) {
   const others = DATA.questions
     .filter(({ slug }) => slug !== question.slug)
     .sort((a, b) => b.tried / b.total - a.tried / a.total);
+  const same = others.filter(({ item }) => item === question.item);
+  const rest = others.filter(({ item }) => item !== question.item);
   return (
     <Shell>
       <div className="stage ask">
@@ -136,7 +138,14 @@ export default async function QuestionPage(props: Props) {
         <Said question={question} />
         <h2>다르게 물으면</h2>
         <p>직접 해 보라고 한 답변이 많은 순서예요.</p>
-        <QuestionList questions={others} />
+        {same.length > 0 && (
+          <>
+            <h3>같은 품목</h3>
+            <QuestionList questions={same} />
+          </>
+        )}
+        <h3>다른 품목</h3>
+        <QuestionList questions={rest} />
       </section>
     </Shell>
   );

@@ -24,10 +24,12 @@ interface StageProps {
   activeId: string | null;
   answers: Answers;
   fixing?: boolean;
+  /** 모형 모양 고르기. 답에 영향이 없어 테스트 중에는 감춘다. */
+  picker?: boolean;
 }
 
 /** 3D 모형 무대. 3D를 그릴 수 없으면 선 그림(Figure)으로 대신한다. */
-export function Stage({ item, activeId, answers, fixing = false }: StageProps) {
+export function Stage({ item, activeId, answers, fixing = false, picker = false }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<ReturnType<typeof createScene> | null>(null);
   const [kind, setKind] = useState(KINDS[item][0]![0]);
@@ -63,7 +65,7 @@ export function Stage({ item, activeId, answers, fixing = false }: StageProps) {
 
   // 캔버스는 실패해도 남겨 둔다. 다시 받아지면 같은 자리에 그린다.
   return (
-    <div className="model" data-word={WORDS[item].act}>
+    <div className={picker ? 'model picker' : 'model'} data-word={WORDS[item].act}>
       <canvas ref={canvas} aria-hidden="true" hidden={state === 'failed'} />
       {state === 'failed' && (
         <Figure
@@ -74,13 +76,16 @@ export function Stage({ item, activeId, answers, fixing = false }: StageProps) {
         />
       )}
       {state === 'loading' && <p className="loading">모형을 불러오는 중이에요</p>}
-      <div className="kinds" role="group" aria-label="모형 종류">
-        {KINDS[item].map(([key, name]) => (
-          <button key={key} type="button" aria-pressed={key === kind} onClick={() => setKind(key)}>
-            {name}
-          </button>
-        ))}
-      </div>
+      {picker && (
+        <div className="kinds" role="group" aria-label="모형 모양">
+          <span aria-hidden="true">모형 모양</span>
+          {KINDS[item].map(([key, name]) => (
+            <button key={key} type="button" aria-pressed={key === kind} onClick={() => setKind(key)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
