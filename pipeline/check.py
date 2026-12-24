@@ -3,20 +3,16 @@
 import json
 import sys
 from collections import Counter
-from pathlib import Path
 
+from collect import QUESTIONS, RAW, ROOT
 from extract import read_answer
-
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw"
 
 
 def load_items() -> list[dict]:
     """품목 설정에 실제로 고른 질문을 붙여 돌려준다."""
-    chosen_file = RAW / "questions.json"
-    if not chosen_file.exists():
+    if not RAW.exists() or not QUESTIONS.exists():
         sys.exit("받아 둔 답변이 없습니다. python pipeline/collect.py를 먼저 실행해 주세요.")
-    chosen = json.loads(chosen_file.read_text(encoding="utf-8"))
+    chosen = json.loads(QUESTIONS.read_text(encoding="utf-8"))
     items = json.loads((ROOT / "pipeline" / "items.json").read_text(encoding="utf-8"))
     return [{**item, "chosen": chosen.get(item["key"], [])} for item in items]
 

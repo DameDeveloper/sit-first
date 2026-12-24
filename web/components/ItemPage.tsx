@@ -1,9 +1,12 @@
+import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
+import { Figure } from './Figure';
+import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
 import { Quote } from './Quote';
-import { Shell } from './Shell';
+import { PATHS, Shell } from './Shell';
 import { TestFlow } from './TestFlow';
 
 const byRate = (a: AskedQuestion, b: AskedQuestion) => b.tried / b.total - a.tried / a.total;
@@ -29,7 +32,28 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         </a>
         이에요.
       </h1>
-      <TestFlow key={itemKey} item={item} />
+      {item.steps.length > 0 ? (
+        <TestFlow key={itemKey} item={item} />
+      ) : (
+        <div className="stage">
+          <Figure item={itemKey} activeId={null} answers={{}} />
+          <div>
+            <h2 className="question">지금은 해 볼 단계가 없어요</h2>
+            <p className="empty">
+              최근 4주 {item.name} 답변에서 2편 이상이 함께 말한 단계를 찾지 못했어요. 다음 측정 주에 답변이 더해지면
+              다시 나옵니다.
+            </p>
+            {DATA.items
+              .filter((other) => other.key !== itemKey && other.steps.length > 0)
+              .map((other) => (
+                <Link key={other.key} href={PATHS[other.key]} className="button">
+                  {other.name} 테스트 해 보기
+                </Link>
+              ))}
+          </div>
+        </div>
+      )}
+      <Freshness weekTo={DATA.weekTo} />
       <section className="proof" aria-labelledby="proof-title">
         <h2 id="proof-title">AI가 해 보라고 한 것</h2>
         <p>

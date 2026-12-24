@@ -49,6 +49,7 @@ h2[tabindex='-1']:focus {
 .top,
 main > .finding,
 .stage,
+.fresh,
 .proof > *,
 .foot > * {
   width: min(100% - 2.5rem, 64rem);
@@ -265,6 +266,15 @@ main > .finding,
 
 .basis {
   font-size: 0.875rem;
+}
+
+.fresh {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.empty {
+  margin-block: 0.25rem 1rem;
 }
 
 .fixes {

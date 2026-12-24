@@ -1,0 +1,56 @@
+{
+ "chair": [
+  {
+   "slug": "home-furniture-best-office-chair",
+   "text": "허리에 좋은 사무용 의자 추천해 줘"
+  }
+ ],
+ "mattress": [
+  {
+   "slug": "mattresses-overall-ko",
+   "text": "가장 좋은 매트리스는?"
+  },
+  {
+   "slug": "affordable-mattresses-ko",
+   "text": "가성비 좋은 매트리스는?"
+  },
+  {
+   "slug": "mattress-brands-back-pain",
+   "text": "허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?"
+  },
+  {
+   "slug": "home-mattresses-best-latex",
+   "text": "라텍스 매트리스 추천해 줘"
+  },
+  {
+   "slug": "home-mattresses-transactional-memory-foam",
+   "text": "50만원 이하 퀸사이즈 매트리스 추천해 줘"
+  },
+  {
+   "slug": "home-mattresses-best-spring",
+   "text": "스프링 매트리스 좋은 브랜드 추천해 줘"
+  }
+ ],
+ "laptop": [
+  {
+   "slug": "electronics-computers-best-general",
+   "text": "대학생 노트북 추천해 줘"
+  },
+  {
+   "slug": "budget-laptops-strong-performance-ko",
+   "text": "가성비 좋은 고성능 노트북은?"
+  },
+  {
+   "slug": "electronics-computers-best-general-2",
+   "text": "게이밍 노트북 추천해 줘"
+  },
+  {
+   "slug": "laptops-everyday-productivity-ko",
+   "text": "일상 업무에 가장 좋은 노트북은?"
+  },
+  {
+   "slug": "laptops-software-development-ko",
+   "text": "소프트웨어 개발에 가장 좋은 노트북은?"
+  }
+ ]
+}

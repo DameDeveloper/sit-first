@@ -1,7 +1,7 @@
 # 앉아 보라길래
 
 AI에게 의자를 추천해 달라고 물으면 답변 26편 중 20편이 직접 앉아 보라고 합니다. 노트북은 130편 중 0편입니다.
-(GenRank.com, 2026년 11월 29일 주부터 12월 20일 주까지 4주. 의자는 질문 1개, 노트북은 질문 5개의 답변입니다.)
+(GenRank.com, 2026년 11월 29일 주부터 12월 20일 주까지 4주. 의자는 질문 1개, 노트북은 질문 5개의 답변입니다. 화면의 숫자는 매주 최근 4주 답변으로 바뀝니다.)
 
 이 서비스는 AI가 해 보라고 한 것을 순서대로 안내합니다. 지금 앉은 의자로 먼저 해 보고, 매장 의자와 견줍니다.
 
@@ -39,7 +39,7 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
    python pipeline/collect.py
    ```
 
-   `pipeline/items.json`의 품목이나 질문 조건을 바꿨다면 `data/raw/questions.json`을 지우고 다시 실행합니다.
+   `pipeline/items.json`의 품목이나 질문 조건을 바꿨다면 `pipeline/questions.json`을 지우고 다시 실행합니다.
 
 3. 품목별로 "직접 해 보라"는 답과 테스트 단계를 셉니다. 근거로 잡힌 문장은 `data/raw/review.txt`에서 모두 읽을 수 있습니다.
 
@@ -52,6 +52,28 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
    ```
    python pipeline/export.py
    ```
+
+### 매주 자동으로 바꾸기
+
+GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까지 하루 한 번 `pipeline/refresh.py`를 실행합니다. 새 측정 주가 끝났으면 답변을 받아 `web/data/steps.json`을 다시 만들고, 빌드가 되면 커밋합니다.
+
+다음 가운데 하나라도 있으면 자료를 바꾸지 않고 사람이 확인할 때까지 멈춥니다.
+
+- 새 주의 답변이 모자란 질문이 있을 때(질문마다 4편 미만)
+- "직접 해 보라"는 비율이 이미 공개한 주들보다 25%p 이상 달라졌을 때(한 주 답변이 6편뿐인 의자는 40%p)
+- 노트북 답변에서 직접 해 보라는 말이 새로 나왔을 때
+- 단계가 사라지거나 새로 생겼을 때
+
+멈춘 주는 이렇게 확인합니다.
+
+1. Actions 실행 기록의 "새 답변 확인" 단계에서 멈춘 이유를 봅니다.
+2. `python pipeline/collect.py`와 `python pipeline/check.py`를 실행하고 `data/raw/review.txt`에서 근거 문장을 읽습니다. 잘못 센 문장이 있으면 `pipeline/extract.py`를 고칩니다.
+3. 새로 생긴 단계가 있으면 화면에서 묻는 말을 `web/lib/prompts.ts`에 적습니다. 없으면 빌드가 멈춥니다.
+4. Actions 화면에서 `accept`를 켜고 실행합니다.
+
+결과는 `web/public/refresh.json`에 남고, 화면은 이 파일을 읽어 새 답변이 있는지, 갱신이 늦어지거나 실패했는지 알립니다. 이 파일을 읽지 못해도 테스트는 그대로 할 수 있습니다.
+
+레포 Settings의 Secrets and variables > Actions에 `GENRANK_API_KEY`를 등록해야 실행됩니다.
 
 ## 단계를 고르는 기준
 

@@ -26,9 +26,3 @@ export function getItem(key: ItemKey): TestItem {
   if (!item) throw new Error(`자료에 없는 품목입니다: ${key}`);
   return item;
 }
-
-/** 2026-12-20 → 12월 20일 */
-export function formatDay(day: string): string {
-  const [, month, date] = day.split('-');
-  return `${Number(month)}월 ${Number(date)}일`;
-}

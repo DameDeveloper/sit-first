@@ -98,8 +98,7 @@ def build_question(item: dict, question: dict, answers: list[dict]) -> dict:
     }
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
+def build() -> dict:
     result: dict = {"weekFrom": None, "weekTo": None, "contrast": None, "items": [], "questions": []}
     weeks: set[str] = set()
     for item in load_items():
@@ -122,12 +121,20 @@ def main() -> None:
             continue
         result["items"].append({**summary, "steps": build_steps(item, answers)})
     result["weekFrom"], result["weekTo"] = min(weeks), max(weeks)
+    return result
 
+
+def write(result: dict) -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for item in result["items"]:
         print(f"{item['name']}: 단계 {len(item['steps'])}개 ({', '.join(s['id'] for s in item['steps'])})")
     print(f"{OUT.relative_to(ROOT)}에 저장했습니다.")
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    write(build())
 
 
 if __name__ == "__main__":

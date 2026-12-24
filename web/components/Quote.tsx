@@ -1,4 +1,4 @@
-import { formatDay } from '@/lib/data';
+import { formatDay } from '@/lib/day';
 import type { StepSource } from '@/lib/types';
 
 export function Quote({ source }: { source: StepSource }) {

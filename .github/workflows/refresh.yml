@@ -1,0 +1,75 @@
+name: 새 측정 주 반영
+
+on:
+  schedule:
+    # 한국 시간 월~토 오전 10시 17분. 새 측정 주는 일요일 새벽에 나오고, 일요일에는 API 한도가 줄어 쉰다.
+    - cron: '17 1 * * 1-6'
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: 평소와 달라 멈춘 주를 확인했고, 그대로 반영합니다.
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 새 답변 확인
+        id: refresh
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          PYTHONUNBUFFERED: '1'
+        run: >-
+          python3 pipeline/refresh.py
+          ${{ github.event_name == 'workflow_dispatch' && '--record' || '' }}
+          ${{ inputs.accept && '--accept' || '' }}
+
+      - name: 자료가 바뀌었는지 보기
+        id: data
+        run: git diff --quiet -- web/data/steps.json || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        if: steps.data.outputs.changed == 'true'
+        with:
+          node-version: 22
+
+      # 새 자료로 빌드가 되지 않으면 여기서 멈추고 커밋하지 않는다.
+      - name: 새 자료로 빌드
+        if: steps.data.outputs.changed == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      # Vercel은 비공개 레포에서 계정 주인이 만든 커밋만 배포하므로 직전 커밋의 작성자를 그대로 쓴다.
+      - name: 커밋
+        run: |
+          git add web/data/steps.json web/public/refresh.json
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없습니다."
+            exit 0
+          fi
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          if [ "${{ steps.data.outputs.changed }}" = "true" ]; then
+            git commit -m "새 측정 주 답변 반영 (자동)"
+          else
+            git commit -m "답변 갱신 상태 기록 (자동)"
+          fi
+          git push
+
+      - name: 확인이 필요하면 실패로 알리기
+        if: steps.refresh.outputs.alert == 'true'
+        run: |
+          echo "자료를 바꾸지 않았습니다. '새 답변 확인' 단계의 기록을 봐 주세요."
+          exit 1

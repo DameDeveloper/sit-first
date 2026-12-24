@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
+QUESTIONS = ROOT / "pipeline" / "questions.json"  # 고른 질문. 지우면 다음 실행 때 다시 고른다.
 BASE = "https://www.genrank.com/api/v2"
 MAX_TRIES = 4
 
@@ -103,12 +104,12 @@ def main() -> None:
     latest = latest_week(client)
     print(f"가장 최근 측정 주: {latest}")
 
-    chosen_file = RAW / "questions.json"
-    chosen = json.loads(chosen_file.read_text(encoding="utf-8")) if chosen_file.exists() else {}
+    chosen = json.loads(QUESTIONS.read_text(encoding="utf-8")) if QUESTIONS.exists() else {}
     for item in items:
         if not chosen.get(item["key"]):
             chosen[item["key"]] = find_questions(client, item)
-            chosen_file.write_text(json.dumps(chosen, ensure_ascii=False, indent=1), encoding="utf-8")
+            text = json.dumps(chosen, ensure_ascii=False, indent=1) + "\n"
+            QUESTIONS.write_text(text, encoding="utf-8", newline="\n")
         print(f"{item['name']}: 질문 {len(chosen[item['key']])}개")
 
     week = latest.isoformat()

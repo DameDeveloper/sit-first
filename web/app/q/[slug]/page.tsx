@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Freshness } from '@/components/Freshness';
 import { Mark } from '@/components/Figure';
 import { QuestionList } from '@/components/QuestionList';
 import { Quote } from '@/components/Quote';
 import { PATHS, Shell } from '@/components/Shell';
-import { DATA, formatDay, getItem } from '@/lib/data';
+import { DATA, getItem } from '@/lib/data';
+import { formatDay } from '@/lib/day';
 import { pageMeta, questionLine, tryVerb } from '@/lib/meta';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import type { AskedQuestion } from '@/lib/types';
@@ -129,6 +131,7 @@ export default async function QuestionPage(props: Props) {
         </div>
         <Tally weeks={question.weeks} item={question.item} />
       </div>
+      <Freshness weekTo={DATA.weekTo} />
       <section className="proof">
         <Said question={question} />
         <h2>다르게 물으면</h2>

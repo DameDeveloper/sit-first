@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { DATA, formatDay } from '@/lib/data';
+import { DATA } from '@/lib/data';
+import { formatDay } from '@/lib/day';
 import { BRAND } from '@/lib/meta';
 import type { ItemKey } from '@/lib/types';
 

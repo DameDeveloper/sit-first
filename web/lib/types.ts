@@ -56,6 +56,17 @@ export interface StepsFile {
   questions: AskedQuestion[];
 }
 
+/** 매일 새 측정 주를 확인하는 작업이 남기는 상태(public/refresh.json) */
+export interface RefreshStatus {
+  checkedAt: string;
+  /** current = 최신, held = 새 주의 답변이 평소와 달라 사람이 확인하는 중, failed = 답변을 받지 못함 */
+  result: 'current' | 'held' | 'failed';
+  /** 지금 배포된 화면이 쓰는 주 */
+  weekStart: string;
+  /** 나왔지만 아직 담지 않은 주 */
+  nextWeek: string | null;
+}
+
 /** 2 = 좋다, 1 = 애매하다, 0 = 불편하다 */
 export type Answer = 0 | 1 | 2;
 export type Answers = Record<string, Answer>;

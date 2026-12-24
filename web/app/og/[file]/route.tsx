@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
 import { Figure } from '@/components/Figure';
-import { DATA, formatDay } from '@/lib/data';
+import { DATA } from '@/lib/data';
+import { formatDay } from '@/lib/day';
 import { BRAND, questionLine, tryVerb } from '@/lib/meta';
 import type { AskedQuestion, ItemKey, TestItem } from '@/lib/types';
 
