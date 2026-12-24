@@ -40,8 +40,9 @@ export function needs(steps: TestStep[], mine: Answers): string[] {
   });
 }
 
-export function headline(key: ItemKey, { better, worse }: Comparison): string {
+export function headline(key: ItemKey, { better, worse, same }: Comparison): string {
   const { mine } = WORDS[key];
+  if (better.length + worse.length + same.length === 0) return '견줄 수 있는 답이 없어요';
   if (better.length === 0 && worse.length === 0) return `${mine}와 다른 곳이 없어요`;
   if (worse.length === 0) return `${mine}보다 나은 곳만 ${better.length}곳`;
   if (better.length === 0) return `${mine}보다 못한 곳만 ${worse.length}곳`;

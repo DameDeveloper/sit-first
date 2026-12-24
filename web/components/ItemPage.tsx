@@ -5,6 +5,7 @@ import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
 import { Quote } from './Quote';
+import { Dots } from './Dots';
 import { PATHS, Shell } from './Shell';
 import { Stage } from './Stage';
 import { TestFlow } from './TestFlow';
@@ -22,17 +23,25 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const least = asked.at(-1);
   return (
     <Shell current={itemKey}>
-      <h1 className="finding">
-        {item.name}를 물으면 AI 답변{' '}
-        <a href="#asks">
-          {item.total}편 중 {item.tried}편
-        </a>
-        이 직접 {words.act} 보라고 해요. {contrast.name}은{' '}
-        <a href="#asks">
-          {contrast.total}편 중 {contrast.tried}편
-        </a>
-        이에요.
-      </h1>
+      <div className="hero">
+        <h1 className="finding">
+          {item.name}를 물으면 AI 답변{' '}
+          <a href="#asks">
+            {item.total}편 중 {item.tried}편
+          </a>
+          이 직접 {words.act} 보라고 해요
+        </h1>
+        <div className="evidence">
+          <Dots tried={item.tried} total={item.total} />
+          <p>
+            점 하나가 {item.name} 답변 한 편이에요. {contrast.name}은{' '}
+            <a href="#asks">
+              {contrast.total}편 중 {contrast.tried}편
+            </a>
+            이에요.
+          </p>
+        </div>
+      </div>
       {item.steps.length > 0 ? (
         <TestFlow key={itemKey} item={item} />
       ) : (
@@ -60,6 +69,16 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <p>
           AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
         </p>
+        <div className="versus">
+          {[item, contrast].map(({ name, tried, total }) => (
+            <figure key={name}>
+              <Dots tried={tried} total={total} />
+              <figcaption>
+                {name} {total}편 중 {tried}편
+              </figcaption>
+            </figure>
+          ))}
+        </div>
         <ol>
           {item.steps.map((step) => (
             <li key={step.id}>

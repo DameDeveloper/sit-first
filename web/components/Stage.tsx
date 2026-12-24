@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { PROMPTS } from '@/lib/prompts';
+import { PROMPTS, WORDS } from '@/lib/prompts';
 import type { Answers, ItemKey } from '@/lib/types';
 import { Figure } from './Figure';
 import type { createScene } from './Scene';
@@ -63,7 +63,7 @@ export function Stage({ item, activeId, answers, fixing = false }: StageProps) {
 
   // 캔버스는 실패해도 남겨 둔다. 다시 받아지면 같은 자리에 그린다.
   return (
-    <div className="model">
+    <div className="model" data-word={WORDS[item].act}>
       <canvas ref={canvas} aria-hidden="true" hidden={state === 'failed'} />
       {state === 'failed' && (
         <Figure

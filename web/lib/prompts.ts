@@ -24,6 +24,8 @@ export interface Prompt {
   labels: [string, string, string];
   /** 그림에서 몸이 닿는 자리 */
   points: Point[];
+  /** 이 부품이 없는 것에 앉았을 때 누르는 버튼. 없을 수 있는 부품에만 둔다. */
+  absent?: string;
   fix?: FixPrompt;
 }
 
@@ -34,6 +36,7 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '엉덩이를 끝까지 넣고 기대 보세요.',
     labels: ['잘 닿아요', '애매해요', '안 닿아요'],
     points: [{ x: 128, y: 164 }],
+    absent: '이 의자엔 허리받침이 없어요',
     fix: {
       action: '허리받침 높이를 맞춰 보세요',
       fit: '허리에서 가장 움푹한 곳에 받침이 오면 맞는 자리예요.',
@@ -73,6 +76,7 @@ export const PROMPTS: Record<string, Prompt> = {
     how: '키보드를 치듯 팔걸이에 팔을 올려 보세요.',
     labels: ['편해요', '애매해요', '어깨가 들려요'],
     points: [{ x: 186, y: 158 }],
+    absent: '이 의자엔 팔걸이가 없어요',
     fix: {
       action: '팔걸이 높이를 맞춰 보세요',
       fit: '팔을 올렸을 때 어깨가 들리지 않으면 맞는 높이예요.',

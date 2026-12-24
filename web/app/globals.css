@@ -1,13 +1,14 @@
 :root {
-  --floor: #dde1e2;
-  --floor-deep: #b9c0c2;
+  --floor: #eef0f0;
+  --floor-deep: #c5cbcd;
   --ink: #17191a;
-  --graphite: #2b2f32;
+  --graphite: #23272a;
   --steel: #4f575b;
   --paper: #ffffff;
   --yellow: #ecc000;
-  --sign: var(--font-sign), sans-serif;
-  --text: var(--font-text), sans-serif;
+  --text: 'Wanted Sans Variable', sans-serif;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
@@ -15,12 +16,21 @@
   margin: 0;
 }
 
+/* 옆에서 밀려 들어오는 움직임이 가로 스크롤을 만들지 않게 한다. */
 body {
+  overflow-x: clip;
   background: var(--floor);
   color: var(--ink);
-  font: 400 1rem/1.55 var(--text);
+  font: 450 1rem/1.55 var(--text);
   word-break: keep-all;
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 button,
@@ -48,41 +58,50 @@ h2[tabindex='-1']:focus {
 }
 
 .top,
-main > .finding,
+.hero,
 .stage,
 .fresh,
 .proof > *,
 .foot > * {
-  width: min(100% - 2.5rem, 64rem);
+  width: min(100% - 2.5rem, 72rem);
   margin-inline: auto;
 }
+
+/* 머리말 */
 
 .top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-block: 0.625rem;
+  padding-block: 0.375rem;
 }
 
 .brand {
-  font: 1.25rem/1 var(--sign);
+  font-size: 1.125rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
 }
 
 .brand a {
   display: block;
-  padding-block: 0.75rem;
+  padding-block: 0.625rem;
   text-decoration: none;
 }
 
 .top nav {
   display: flex;
-  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--paper);
 }
 
 .top nav a {
-  padding: 0.5rem 0.75rem;
+  padding: 0.375rem 0.875rem;
   border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
+  transition: background 0.25s;
 }
 
 .top nav a[aria-current] {
@@ -90,48 +109,136 @@ main > .finding,
   color: var(--paper);
 }
 
+/* 첫 문장과 답변 점 */
+
+.hero {
+  padding-block: 0 0.625rem;
+}
+
 .finding {
-  font-size: 0.9375rem;
-  font-weight: 400;
-  line-height: 1.5;
+  font-size: clamp(1.5rem, 6.6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  animation: rise 0.8s var(--out) both;
 }
 
-.figure {
-  display: block;
-  width: 100%;
-  height: clamp(11rem, 31svh, 17rem);
-  margin-block: 0.25rem;
+.finding a {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: none;
 }
 
-.done .figure {
-  height: 8.5rem;
+.evidence {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
+
+.dots {
+  --size: 0.5625rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--size) * 0.35);
+}
+
+.dots.dense {
+  --size: 0.3125rem;
+}
+
+.dots i {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.dots i.on {
+  background: var(--ink);
+  animation: fill 0.45s var(--spring) calc(0.3s + var(--at) * 1.6s) both;
+}
+
+@keyframes fill {
+  from {
+    background: transparent;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+/* 3D 무대: 화면에서 유일하게 어두운 곳 */
 
 .model {
   position: relative;
-  height: clamp(13rem, 36svh, 19rem);
-  margin-block: 0.25rem 0.5rem;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(11rem, 28svh, 18rem);
+  margin-block: 0 0.625rem;
+  border-radius: 1.75rem;
+  background: radial-gradient(ellipse 85% 65% at 50% 55%, #6a7378, var(--graphite) 100%);
 }
 
 .done .model {
   height: 13rem;
 }
 
+.model::before {
+  content: attr(data-word);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 0.09);
+  font-size: clamp(8rem, 40vw, 17rem);
+  font-weight: 1000;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  white-space: nowrap;
+  animation: rise 1.2s var(--out) both;
+}
+
+/* 매트리스는 가로로 넓어 가운데를 가리므로 글자를 위에 둔다. */
+.model[data-word='누워']::before {
+  place-items: start center;
+  padding-top: 0.75rem;
+  font-size: clamp(5rem, 24vw, 11rem);
+}
+
 .model canvas {
   display: block;
   width: 100%;
-  height: calc(100% - 3rem);
+  height: calc(100% - 3.25rem);
   touch-action: pan-y;
   cursor: grab;
+}
+
+.model canvas:active {
+  cursor: grabbing;
 }
 
 .model canvas[hidden] {
   display: none;
 }
 
+.figure {
+  display: block;
+  width: 100%;
+}
+
 .model .figure {
-  height: calc(100% - 3rem);
-  margin: 0;
+  height: calc(100% - 3.25rem);
+  background: #dde1e2;
 }
 
 .loading {
@@ -139,19 +246,30 @@ main > .finding,
   inset: 45% 0 auto;
   text-align: center;
   font-size: 0.875rem;
+  color: var(--paper);
+  animation: blink 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.35;
+  }
 }
 
 .kinds {
   position: absolute;
-  bottom: 0;
+  bottom: 0.75rem;
   left: 50%;
   translate: -50%;
   display: flex;
   white-space: nowrap;
   padding: 0.1875rem;
   border-radius: 999px;
-  background: var(--paper);
+  background: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(12px);
+  color: var(--paper);
   font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .kinds button {
@@ -160,12 +278,19 @@ main > .finding,
   border: 0;
   border-radius: 999px;
   background: none;
+  transition: background 0.25s;
 }
 
 .kinds button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--yellow);
+  color: var(--ink);
 }
+
+.kinds :focus-visible {
+  outline-color: var(--paper);
+}
+
+/* 대체 선 그림 */
 
 .floor {
   stroke: var(--floor-deep);
@@ -273,64 +398,131 @@ main > .finding,
   fill: var(--ink);
 }
 
+/* 질문과 답 */
+
 .target {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .target span:last-child:not(:first-child) {
   flex: none;
-  font-weight: 400;
+  font-weight: 500;
+  color: var(--steel);
+}
+
+/* 줄 높이를 늘리지 않고 누를 자리만 44px를 지킨다. */
+.store-first {
+  flex: none;
+  margin-block: -0.625rem;
+  font-size: 0.8125rem;
+}
+
+.progress {
+  display: flex;
+  gap: 0.25rem;
+  margin-block: 0.25rem 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  flex: 1;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: linear-gradient(var(--ink) 0 0) left / 0 100% no-repeat var(--floor-deep);
+  transition: background-size 0.5s var(--out);
+}
+
+.progress li[data-state='done'] {
+  background-size: 100% 100%;
+}
+
+.progress li[data-state='now'] {
+  background-image: linear-gradient(var(--yellow) 0 0);
+  background-size: 100% 100%;
+}
+
+.step {
+  animation: slide 0.45s var(--out) both;
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
 }
 
 .question {
-  font: 400 clamp(1.75rem, 7.6vw, 2.75rem) / 1.2 var(--sign);
-  margin-block: 0.125rem 0.25rem;
+  font-size: clamp(1.375rem, 6vw, 2.5rem);
+  font-weight: 850;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  margin-block: 0.125rem 0.375rem;
 }
 
 .answers {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
-  margin-block: 0.875rem 0.625rem;
+  margin-block: 0.625rem;
 }
 
 .answer {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.25rem;
-  min-height: 5rem;
+  gap: 0.375rem;
+  min-height: 4.75rem;
   padding: 0.625rem 0.25rem;
-  border: 0;
-  border-radius: 0.875rem;
+  border: 2px solid transparent;
+  border-radius: 1.25rem;
   background: var(--paper);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9375rem;
+  transition:
+    translate 0.25s var(--spring),
+    scale 0.2s var(--spring),
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .answer svg {
-  width: 1.75rem;
+  width: 1.875rem;
+  transition: scale 0.3s var(--spring);
 }
 
-.answer:hover,
+.answer:hover {
+  translate: 0 -3px;
+  border-color: var(--ink);
+}
+
+.answer:hover svg {
+  scale: 1.2;
+}
+
 .answer[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px var(--ink);
+  border-color: var(--ink);
+  background: var(--yellow);
 }
 
 .answer:active {
+  scale: 0.94;
   background: var(--yellow);
 }
 
 .basis {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--steel);
 }
 
 .fresh {
   margin-top: 1rem;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--steel);
 }
 
 .empty {
@@ -357,18 +549,30 @@ main > .finding,
   border: 0;
   background: none;
   text-align: left;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .button {
-  min-height: 3rem;
-  padding: 0.5rem 1.25rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
   border: 2px solid var(--yellow);
-  border-radius: 0.875rem;
+  border-radius: 999px;
   background: var(--yellow);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 800;
+  transition:
+    translate 0.25s var(--spring),
+    scale 0.2s var(--spring);
+}
+
+.button:hover {
+  translate: 0 -2px;
+}
+
+.button:active {
+  scale: 0.96;
 }
 
 a.button {
@@ -380,7 +584,6 @@ a.button {
 .button.quiet {
   border-color: var(--ink);
   background: none;
-  color: var(--ink);
 }
 
 .timer {
@@ -390,12 +593,15 @@ a.button {
 }
 
 .timer-left {
-  font: 2.5rem/1.2 var(--sign);
+  font-size: 2.75rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-.panel > .button,
-.panel > .timer {
+.panel > .step > .button,
+.panel > .step > .timer {
   margin-top: 0.75rem;
 }
 
@@ -407,41 +613,91 @@ a.button {
 .incoming {
   margin-block: 0.5rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.875rem;
+  border-radius: 1rem;
   background: var(--paper);
   white-space: pre-line;
+  animation: rise 0.4s var(--out) both;
 }
 
 .incoming .link {
   margin-right: 1.25rem;
 }
 
+/* 결과 */
+
+.done .question {
+  animation: rise 0.6s var(--out) both;
+}
+
 .results {
   width: 100%;
-  margin-block: 0.75rem;
+  margin-block: 0.75rem 1rem;
   border-collapse: collapse;
   text-align: left;
 }
 
 .results th,
 .results td {
-  padding: 0.5rem 0.5rem 0.5rem 0;
+  padding: 0.625rem 0.5rem 0.625rem 0;
   border-bottom: 1px solid var(--floor-deep);
   vertical-align: top;
 }
 
-.results thead th,
-.results td {
-  font-weight: 400;
+.results tbody tr {
+  animation: slide 0.5s var(--out) both;
 }
 
-.results .changed {
-  font-weight: 600;
+.results thead th,
+.results td {
+  font-weight: 450;
+}
+
+.results .better,
+.results .worse {
+  font-weight: 700;
+}
+
+.results td strong {
+  display: block;
+  width: fit-content;
+  margin-top: 0.125rem;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.results .better strong {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.results .worse strong {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.results select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  font: inherit;
+}
+
+.parts {
+  display: grid;
+  font-weight: 700;
+}
+
+.done .question {
+  scroll-margin-top: 1rem;
 }
 
 .results small {
   display: block;
-  font-weight: 400;
+  font-weight: 450;
   font-size: 0.8125rem;
 }
 
@@ -462,7 +718,7 @@ a.button {
 }
 
 .next label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .next div {
@@ -474,10 +730,10 @@ a.button {
 .next input {
   flex: 1;
   min-width: 0;
-  min-height: 3rem;
-  padding: 0.5rem 0.875rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.125rem;
   border: 2px solid var(--ink);
-  border-radius: 0.875rem;
+  border-radius: 999px;
   background: var(--paper);
 }
 
@@ -502,6 +758,14 @@ a.button {
   list-style: none;
 }
 
+.others .link[aria-pressed='true'] {
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
 .others li {
   display: flex;
   justify-content: space-between;
@@ -509,40 +773,78 @@ a.button {
   gap: 1rem;
 }
 
-.proof {
-  margin-top: 2.5rem;
-  padding-block: 2.5rem;
-  background: var(--graphite);
-  color: var(--paper);
-}
+/* 근거: 노란 면 */
 
-.proof :focus-visible {
-  outline-color: var(--yellow);
+.proof {
+  margin-top: 3rem;
+  padding-block: 3.5rem;
+  border-radius: 2rem 2rem 0 0;
+  background: var(--yellow);
 }
 
 .proof h2 {
-  font: 400 1.75rem/1.2 var(--sign);
-  margin-bottom: 0.5rem;
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+
+.versus {
+  display: grid;
+  gap: 1.75rem;
+  margin-block: 2rem;
+}
+
+.versus .dots {
+  --size: 0.75rem;
+}
+
+.versus .dots.dense {
+  --size: 0.5rem;
+}
+
+.versus figcaption {
+  margin-top: 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+/* 스크롤하면 점이 채워진다. 지원하지 않는 브라우저에서는 처음부터 채워져 있다. */
+@supports (animation-timeline: view()) {
+  .versus .dots i.on {
+    animation: fill linear both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--at) * 100%) cover calc(20% + var(--at) * 20%);
+  }
 }
 
 .proof ol {
   display: grid;
-  gap: 1.75rem;
-  margin-block: 1.75rem 2rem;
-  padding-left: 1.5rem;
+  gap: 2.5rem;
+  margin-block: 2rem;
+  padding: 0;
+  list-style: none;
 }
 
 .proof ol h3 {
-  font-size: 1.125rem;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
 }
 
 .proof h4 {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
   font-size: 1rem;
 }
 
 .proof blockquote {
-  margin-top: 0.625rem;
+  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--paper);
 }
 
 .proof blockquote p {
@@ -559,16 +861,16 @@ a.button {
 
 .proof footer,
 .count {
-  color: var(--floor-deep);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  color: #3d3200;
 }
 
 .proof > h2:not(:first-child) {
-  margin-top: 2.5rem;
+  margin-top: 3.5rem;
 }
 
 .proof > h3 {
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 #asks {
@@ -585,22 +887,33 @@ a.button {
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  border-bottom: 1px solid var(--steel);
+  border-bottom: 1.5px solid var(--ink);
 }
 
 .asks a {
-  padding-block: 0.625rem;
+  padding-block: 0.875rem;
   text-wrap: balance;
+  font-weight: 600;
+  text-decoration: none;
+  transition: translate 0.25s var(--out);
+}
+
+.asks a:first-child:hover {
+  translate: 0.5rem 0;
+  text-decoration: underline;
 }
 
 .asks a + a {
   flex: none;
-  color: var(--yellow);
+  font-weight: 800;
+  text-decoration: underline;
 }
 
+/* 질문별 페이지 */
+
 .lead {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   margin-block: 0.25rem 1rem;
 }
 
@@ -627,6 +940,19 @@ a.button {
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
+  animation: slide 0.6s var(--out) both;
+}
+
+.tally li:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.tally li:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.tally li:nth-child(4) {
+  animation-delay: 0.3s;
 }
 
 .tally svg {
@@ -640,35 +966,75 @@ a.button {
 
 .foot {
   padding-block: 1.5rem;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--steel);
+}
+
+/* 좁은 화면에서 의자는 세로로 길어, 종류 버튼을 옆에 세워 모형에 높이를 다 준다. */
+@media (max-width: 51.99rem) {
+  .model[data-word='앉아'] canvas,
+  .model[data-word='앉아'] .figure {
+    height: 100%;
+  }
+
+  .model[data-word='앉아'] .kinds {
+    flex-direction: column;
+    left: auto;
+    right: 0.5rem;
+    bottom: 50%;
+    translate: 0 50%;
+    border-radius: 1.25rem;
+  }
 }
 
 @media (min-width: 52rem) {
+  .hero {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    align-items: end;
+    gap: 3rem;
+    padding-block: 0.75rem 0;
+  }
+
   .finding {
-    font-size: 1.0625rem;
+    font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  }
+
+  .evidence {
+    font-size: 1rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .dots {
+    --size: 0.75rem;
+  }
+
+  .dots.dense {
+    --size: 0.4375rem;
+  }
+
+  /* 적은 답변은 한 줄에 13개씩 놓아 줄이 고르게 끊기게 한다. */
+  .evidence .dots:not(.dense) {
+    max-width: calc(var(--size) * 17.3);
   }
 
   .stage {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 3rem;
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
   }
 
   .stage:not(.ask) {
-    width: min(100% - 2.5rem, 72rem);
     grid-template-columns: 1.3fr 1fr;
-  }
-
-  .figure,
-  .done .figure {
-    height: min(60svh, 30rem);
+    gap: 1.5rem;
   }
 
   .model,
   .done .model {
-    height: min(68svh, 36rem);
+    height: clamp(24rem, calc(100svh - 17rem), 36rem);
+    margin: 0;
   }
 
   .done .model {
@@ -678,19 +1044,58 @@ a.button {
   }
 
   .stage:not(.ask) > :last-child {
-    padding: 1.75rem;
-    border-radius: 1.25rem;
-    background: color-mix(in srgb, var(--paper) 55%, var(--floor));
+    padding: 1.5rem 1.75rem;
+    border-radius: 1.75rem;
+    background: color-mix(in srgb, var(--paper) 65%, var(--floor));
   }
 
   .proof ol {
     grid-template-columns: 1fr 1fr;
-    column-gap: 3rem;
+    column-gap: 2rem;
+  }
+
+  .versus {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+}
+
+/* 테스트 중에는 소개를 한 줄로 접는다. */
+.hero:has(~ .stage.underway) {
+  display: block;
+  padding-block: 0 0.5rem;
+}
+
+.hero:has(~ .stage.underway) .finding {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.hero:has(~ .stage.underway) .evidence {
+  display: none;
+}
+
+/* 낮은 화면에서는 첫 단계의 답도 잘리지 않게 점과 모형을 줄인다. */
+@media (max-width: 51.99rem) and (max-height: 38rem) {
+  .evidence {
+    display: none;
+  }
+
+  .stage .model {
+    height: 9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .touch-wave {
-    animation: none;
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
   }
+}
+
+.evidence a {
+  white-space: nowrap;
 }

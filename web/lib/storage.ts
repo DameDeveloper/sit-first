@@ -60,7 +60,7 @@ export function load(item: ItemKey): Saved | null {
     const trials = Array.isArray(value.trials) ? value.trials.filter(isTrial) : [];
     const run = isRun(value.run) ? value.run : null;
     // 내 기준도 진행 중인 테스트도 없으면 처음부터 시작한다.
-    return { mine, before, trials: mine ? trials : [], run: run ?? (mine ? null : FIRST_RUN) };
+    return { mine, before, trials, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
   } catch {
     return null;
   }

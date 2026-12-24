@@ -15,6 +15,9 @@ type Action =
   | { type: 'answer'; id: string; answer: Answer; isLast: boolean; canFix: boolean }
   | { type: 'fixed'; id: string }
   | { type: 'skip'; isLast: boolean }
+  | { type: 'absent'; id: string; isLast: boolean }
+  | { type: 'revise'; trial: number | null; id: string; answer: Answer | undefined }
+  | { type: 'remove'; trial: number }
   | { type: 'time'; startedAt: number | null }
   | { type: 'back' }
   | { type: 'quit' }
@@ -32,6 +35,14 @@ function advance(state: Saved, run: Run, answers: Answers, isLast: boolean): Sav
   return { ...state, trials: [{ name, answers, before }, ...state.trials], run: null };
 }
 
+/** 답 하나를 바꾼다. undefined면 지운다. */
+function put(answers: Answers, id: string, answer: Answer | undefined): Answers {
+  const next = { ...answers };
+  if (answer === undefined) delete next[id];
+  else next[id] = answer;
+  return next;
+}
+
 function reduce(state: Saved, action: Action): Saved {
   const { run } = state;
   switch (action.type) {
@@ -42,7 +53,7 @@ function reduce(state: Saved, action: Action): Saved {
     case 'import':
       return { ...state, mine: action.answers, before: undefined, run: null };
     case 'quit':
-      return state.mine ? { ...state, run: null } : state;
+      return { ...state, run: state.mine || state.trials.length > 0 ? null : FIRST_RUN };
     case 'time':
       return run ? { ...state, run: { ...run, startedAt: action.startedAt } } : state;
     case 'back':
@@ -68,6 +79,28 @@ function reduce(state: Saved, action: Action): Saved {
     }
     case 'skip':
       return run ? advance(state, run, run.answers, action.isLast) : state;
+    case 'absent': {
+      if (!run) return state;
+      const before = put(run.before ?? {}, action.id, undefined);
+      return advance(state, { ...run, before }, put(run.answers, action.id, undefined), action.isLast);
+    }
+    case 'revise': {
+      const { trial, id, answer } = action;
+      // 답을 지우면 '고치기 전' 기록도 같이 지운다.
+      const kept = (before: Answers | undefined) =>
+        answer === undefined && before ? put(before, id, undefined) : before;
+      if (trial === null) {
+        return state.mine ? { ...state, mine: put(state.mine, id, answer), before: kept(state.before) } : state;
+      }
+      const trials = state.trials.map((t, i) =>
+        i === trial ? { ...t, answers: put(t.answers, id, answer), before: kept(t.before) } : t,
+      );
+      return { ...state, trials };
+    }
+    case 'remove': {
+      const trials = state.trials.filter((_, i) => i !== action.trial);
+      return { ...state, trials, run: state.mine || trials.length > 0 ? null : FIRST_RUN };
+    }
   }
 }
 
@@ -76,6 +109,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   const [ready, setReady] = useState(false);
   const [incoming, setIncoming] = useState<Answers | null>(null);
   const [picked, setPicked] = useState(0);
+  const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -86,12 +120,13 @@ export function TestFlow({ item }: { item: TestItem }) {
     const stored = load(item.key);
     const linked = fromHash(location.hash, item.steps);
     if (linked) history.replaceState(null, '', location.pathname);
-    if (linked && !stored?.mine) {
+    if (stored) dispatch({ type: 'load', saved: stored });
+    // 매장에서 재는 중이면 끊지 않고, 결과 화면에서 물어본다.
+    if (linked && !stored?.mine && !stored?.run?.name) {
       dispatch({ type: 'import', answers: linked });
       setNotice('링크에 담긴 기준을 불러왔어요.');
-    } else {
-      if (stored) dispatch({ type: 'load', saved: stored });
-      if (linked) setIncoming(linked);
+    } else if (linked) {
+      setIncoming(linked);
     }
     setReady(true);
   }, [item]);
@@ -114,6 +149,7 @@ export function TestFlow({ item }: { item: TestItem }) {
     moved.current = true;
     dispatch(action);
     setNotice('');
+    setEditing(false);
   };
 
   const share = async (data: ShareData, copied: string) => {
@@ -155,16 +191,35 @@ export function TestFlow({ item }: { item: TestItem }) {
     const fix = run.fixing && step.fix ? prompt.fix : undefined;
     const first = run.before?.[step.id];
     const retrying = first !== undefined && run.answers[step.id] === undefined;
+    // 첫 화면의 소개는 테스트가 시작되면 접어서, 질문과 답이 화면에 들어오게 한다.
+    const underway =
+      index > 0 || fix !== undefined || first !== undefined || run.name !== null || mine !== null || trials.length > 0;
+    const untouched = !underway && Object.keys(run.answers).length === 0;
     return (
-      <div className="stage">
+      <div className={underway ? 'stage underway' : 'stage'}>
         <Stage item={item.key} activeId={step.id} answers={run.answers} fixing={fix !== undefined} />
         <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
           <p className="target">
             <span>{run.name ?? words.mine}</span>
+            {untouched && (
+              <button
+                type="button"
+                className="link store-first"
+                onClick={() => act({ type: 'start', name: `${words.store} 1` })}
+              >
+                매장이면 {words.store}부터
+              </button>
+            )}
             <span>
               {item.steps.length}단계 중 {index + 1}
             </span>
           </p>
+          <ol className="progress" aria-hidden="true">
+            {item.steps.map(({ id }, position) => (
+              <li key={id} data-state={position < index ? 'done' : position === index ? 'now' : undefined} />
+            ))}
+          </ol>
+          <div className="step" key={`${step.id}${fix ? '-fix' : ''}`}>
           <h2 ref={title} tabIndex={-1} className="question">
             {fix ? fix.action : prompt.question.replace('{min}', String(step.minMinutes ?? ''))}
           </h2>
@@ -217,19 +272,25 @@ export function TestFlow({ item }: { item: TestItem }) {
                   </button>
                 ))}
               </div>
+              {prompt.absent && (
+                <button type="button" className="link" onClick={() => act({ type: 'absent', id: step.id, isLast })}>
+                  {prompt.absent}
+                </button>
+              )}
               <p className="basis">
                 <a href={step.sources[0]?.url}>GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편</a>이
                 말한 단계
               </p>
             </>
           )}
+          </div>
           <div className="moves">
             {(fix || index > 0) && (
               <button type="button" className="link" onClick={() => act({ type: 'back' })}>
                 {fix ? '다시 답하기' : '이전 단계'}
               </button>
             )}
-            {mine && (
+            {(mine || trials.length > 0 || run.name !== null) && (
               <button type="button" className="link" onClick={() => act({ type: 'quit' })}>
                 테스트 그만하기
               </button>
@@ -241,30 +302,64 @@ export function TestFlow({ item }: { item: TestItem }) {
     );
   }
 
-  if (!mine) return null;
   const trial = trials[picked] ?? trials[0];
-  const result = trial ? compare(item.steps, mine, trial.answers) : null;
-  const fixed = trial ? improved(item.steps, trial.answers, trial.before) : improved(item.steps, mine, saved.before);
-  const wanted = needs(item.steps, mine);
+  if (!mine && !trial) return null;
+  const result = mine && trial ? compare(item.steps, mine, trial.answers) : null;
+  const fixed = trial
+    ? improved(item.steps, trial.answers, trial.before)
+    : improved(item.steps, mine ?? {}, saved.before);
+  const wanted = mine ? needs(item.steps, mine) : [];
+  const shown = trial ? trials.indexOf(trial) : null;
   const label = (id: string, answers: Answers) => {
     const answer = answers[id];
     return answer === undefined ? '답 없음' : PROMPTS[id]?.labels[CHOICES.indexOf(answer)];
   };
-  const cell = (id: string, answers: Answers, before: Answers = {}) => (
-    <>
-      {label(id, answers)}
-      {before[id] !== undefined && before[id] !== answers[id] && <small>고치기 전: {label(id, before)}</small>}
-    </>
-  );
+  const cell = (id: string, answers: Answers, before: Answers, target: number | null) => {
+    const prompt = PROMPTS[id];
+    if (editing && prompt) {
+      return (
+        <select
+          aria-label={`${target === null ? words.mine : trials[target]?.name} ${prompt.short}`}
+          value={answers[id] ?? ''}
+          onChange={(event) => {
+            const value = event.target.value;
+            const answer = value === '' ? undefined : (Number(value) as Answer);
+            dispatch({ type: 'revise', trial: target, id, answer });
+          }}
+        >
+          {CHOICES.map((answer, position) => (
+            <option key={answer} value={answer}>
+              {prompt.labels[position]}
+            </option>
+          ))}
+          <option value="">답 없음</option>
+        </select>
+      );
+    }
+    return (
+      <>
+        {label(id, answers)}
+        {before[id] !== undefined && before[id] !== answers[id] && <small>고치기 전: {label(id, before)}</small>}
+      </>
+    );
+  };
+  const verdict = (id: string) => {
+    const base = mine?.[id];
+    const other = trial?.answers[id];
+    if (base === undefined || other === undefined || base === other) return null;
+    return other > base ? 'better' : 'worse';
+  };
   const mineTitle = fixed.length > 0 ? `고쳐 앉으니 ${fixed.length}곳이 나아졌어요` : '내 기준이 생겼어요';
 
   return (
     <div className="stage done">
-      <Stage item={item.key} activeId={null} answers={trial?.answers ?? mine} />
+      <Stage item={item.key} activeId={null} answers={trial?.answers ?? mine ?? {}} />
       <section className="panel" aria-label="결과">
         {incoming && (
           <div className="incoming">
-            <p>링크에 다른 기준이 담겨 있어요. 지금 저장된 기준과 바꿀까요?</p>
+            <p>
+              {mine ? '링크에 다른 기준이 담겨 있어요. 지금 저장된 기준과 바꿀까요?' : '링크에 기준이 담겨 있어요. 불러올까요?'}
+            </p>
             <button
               type="button"
               className="link"
@@ -273,10 +368,10 @@ export function TestFlow({ item }: { item: TestItem }) {
                 setIncoming(null);
               }}
             >
-              링크의 기준으로 바꾸기
+              {mine ? '링크의 기준으로 바꾸기' : '불러오기'}
             </button>
             <button type="button" className="link" onClick={() => setIncoming(null)}>
-              그대로 두기
+              {mine ? '그대로 두기' : '안 불러오기'}
             </button>
           </div>
         )}
@@ -284,32 +379,68 @@ export function TestFlow({ item }: { item: TestItem }) {
           <span>{trial?.name ?? words.mine}</span>
         </p>
         <h2 ref={title} tabIndex={-1} className="question">
-          {result ? headline(item.key, result) : mineTitle}
+          {result ? headline(item.key, result) : trial ? `${words.store} 기록을 남겼어요` : mineTitle}
         </h2>
+        {result && result.better.length + result.worse.length > 0 && (
+          <p className="parts">
+            {result.better.length > 0 && <span>나은 곳: {result.better.join(', ')}</span>}
+            {result.worse.length > 0 && <span>못한 곳: {result.worse.join(', ')}</span>}
+          </p>
+        )}
+        {!mine && (
+          <>
+            <p className="how">{words.mine}도 같은 순서로 재면 어디가 나은지 견줘 드려요.</p>
+            <button type="button" className="button" onClick={() => act({ type: 'start', name: null })}>
+              {words.mine} 재고 견주기
+            </button>
+          </>
+        )}
         <table className="results">
           <thead>
             <tr>
               <th scope="col">확인한 곳</th>
-              <th scope="col">{words.mine}</th>
+              {mine && <th scope="col">{words.mine}</th>}
               {trial && <th scope="col">{trial.name}</th>}
             </tr>
           </thead>
           <tbody>
-            {item.steps.map(({ id }) => (
-              <tr key={id}>
-                <th scope="row">{PROMPTS[id]?.short}</th>
-                <td>{cell(id, mine, saved.before)}</td>
-                {trial && (
-                  <td className={(trial.answers[id] ?? 0) !== (mine[id] ?? 0) ? 'changed' : undefined}>
-                    {cell(id, trial.answers, trial.before)}
-                  </td>
-                )}
-              </tr>
-            ))}
+            {item.steps.map(({ id }, position) => {
+              const better = verdict(id);
+              return (
+                <tr key={id} style={{ animationDelay: `${position * 90}ms` }}>
+                  <th scope="row">{PROMPTS[id]?.short}</th>
+                  {mine && <td>{cell(id, mine, saved.before ?? {}, null)}</td>}
+                  {trial && (
+                    <td className={better ?? undefined}>
+                      {cell(id, trial.answers, trial.before ?? {}, shown)}
+                      {better && !editing && <strong>{better === 'better' ? '나음' : '못함'}</strong>}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
+        <div className="moves">
+          <button type="button" className="link" onClick={() => setEditing(!editing)}>
+            {editing ? '고치기 끝' : '답 고치기'}
+          </button>
+          {trial && shown !== null && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                if (!window.confirm(`‘${trial.name}’ 기록을 지울까요? 되돌릴 수 없어요.`)) return;
+                setPicked(0);
+                act({ type: 'remove', trial: shown });
+              }}
+            >
+              이 기록 지우기
+            </button>
+          )}
+        </div>
 
-        {trial && result && (
+        {trial && result && result.better.length + result.worse.length + result.same.length > 0 && (
           <button
             type="button"
             className="button"
@@ -352,7 +483,11 @@ export function TestFlow({ item }: { item: TestItem }) {
 
         <form className="next" onSubmit={submitName}>
           <label htmlFor="name">
-            {trial ? `다음 ${words.store}도 견줘 보세요` : `${words.store} 앞에서 같은 순서로 ${words.act} 보세요`}
+            {!mine
+              ? `다른 ${words.store}도 ${words.act} 보세요`
+              : trial
+                ? `다음 ${words.store}도 견줘 보세요`
+                : `${words.store} 앞에서 같은 순서로 ${words.act} 보세요`}
           </label>
           <div>
             <input id="name" name="name" maxLength={30} autoComplete="off" placeholder={words.placeholder} />
@@ -372,17 +507,22 @@ export function TestFlow({ item }: { item: TestItem }) {
                     type="button"
                     className="link"
                     aria-pressed={other === trial}
-                    onClick={() => setPicked(position)}
+                    onClick={() => {
+                      setPicked(position);
+                      title.current?.scrollIntoView({ block: 'start' });
+                      title.current?.focus({ preventScroll: true });
+                    }}
                   >
                     {other.name}
                   </button>
-                  <span>{headline(item.key, compare(item.steps, mine, other.answers))}</span>
+                  {mine && <span>{headline(item.key, compare(item.steps, mine, other.answers))}</span>}
                 </li>
               ))}
             </ul>
           </div>
         )}
 
+        {mine && (
         <div className="moves">
           <button
             type="button"
@@ -400,6 +540,7 @@ export function TestFlow({ item }: { item: TestItem }) {
             {words.mine} 다시 재기
           </button>
         </div>
+        )}
         {noticeLine}
       </section>
     </div>

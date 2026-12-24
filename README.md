@@ -85,7 +85,7 @@ GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까�
 npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --compress meshopt --texture-compress webp --texture-size 512 --join false --flatten false --palette false --instance false --simplify-ratio 0.15 --simplify-error 0.0008
 ```
 
-공유 그림의 의자·매트리스는 `web/og-art/`의 렌더 그림입니다.
+공유 그림의 의자·매트리스는 `web/og-art/`의 렌더 그림입니다. 같은 폴더의 `share-font.ttf`는 공유 그림용으로, Wanted Sans에서 그림 생성기가 읽지 못하는 레이아웃 표(GSUB, GPOS, GDEF)를 빼고 이름을 바꾼 것입니다(SIL OFL, `OFL.txt`).
 
 ## 단계를 고르는 기준
 
@@ -103,7 +103,7 @@ npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --com
 
 질문 12개는 `/q/{질문 이름}` 주소에 페이지가 하나씩 있습니다. 주별 답변 수, 그 질문의 답변이 확인하라고 한 것, 다르게 물었을 때의 차이를 보여 줍니다. 같은 매트리스라도 허리를 물으면 25편 중 24편이, 50만원 이하를 물으면 26편 중 3편이 누워 보라고 했습니다.
 
-공유 그림(`/og/*.png`)은 빌드할 때 같은 자료로 그립니다. 글꼴을 Google Fonts에서 받으므로 빌드에는 인터넷 연결이 필요합니다.
+공유 그림(`/og/*.png`)은 빌드할 때 같은 자료로 그립니다.
 
 ## 쓰는 GenRank.com API v2
 
@@ -121,4 +121,4 @@ npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --com
 
 - Claude Code: 데이터 수집·추출 스크립트, 화면 코드와 그림, 문서 초안 작성
 - Next.js, React, TypeScript, three.js, Python 표준 라이브러리
-- 글꼴: Do Hyeon, IBM Plex Sans KR (Google Fonts)
+- 글꼴: Wanted Sans (원티드랩, SIL OFL)

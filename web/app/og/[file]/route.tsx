@@ -16,16 +16,6 @@ export function generateStaticParams() {
   }));
 }
 
-/** 그림에 쓰는 글자만 담은 글꼴을 받는다. 실패하면 글자가 깨진 그림이 나가지 않게 빌드를 멈춘다. */
-async function loadFont(letters: string): Promise<ArrayBuffer> {
-  const query = `family=Do+Hyeon&text=${encodeURIComponent([...new Set(letters)].join(''))}`;
-  const css = await fetch(`https://fonts.googleapis.com/css2?${query}`);
-  const url = /src: url\((.+?)\) format\('(?:truetype|opentype)'\)/.exec(await css.text())?.[1];
-  const font = url ? await fetch(url) : null;
-  if (!css.ok || !font?.ok) throw new Error('공유 그림에 쓸 글꼴을 받지 못했습니다.');
-  return font.arrayBuffer();
-}
-
 /** 3D 모형을 미리 그린 그림(og-art/). 공유 그림은 빌드 때 그려 WebGL을 쓸 수 없다. */
 async function artUrl(item: ItemKey): Promise<string> {
   const art = await readFile(join(process.cwd(), 'og-art', `${item}.jpg`));
@@ -66,7 +56,7 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
     detail = questionLine(question);
     picture = <Dots question={question} />;
   }
-  const font = await loadFont(headline + detail + source + BRAND);
+  const font = await readFile(join(process.cwd(), 'og-art/share-font.ttf'));
   return new ImageResponse(
     <div
       style={{
@@ -76,9 +66,10 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
         width: '100%',
         height: '100%',
         padding: '56px 72px 48px',
-        background: '#dde1e2',
+        background: '#eef0f0',
+        borderBottom: '24px solid #ecc000',
         color: '#17191a',
-        fontFamily: 'Do Hyeon',
+        fontFamily: 'SitFirst Share',
         wordBreak: 'keep-all',
       }}
     >
@@ -102,7 +93,7 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
         <div>{source}</div>
       </div>
     </div>,
-    { width: 1200, height: 630, fonts: [{ name: 'Do Hyeon', data: font, weight: 400, style: 'normal' }] },
+    { width: 1200, height: 630, fonts: [{ name: 'SitFirst Share', data: font, weight: 800, style: 'normal' }] },
   );
 }
 
