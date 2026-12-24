@@ -1,0 +1,17 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# GenRank.com 답변 원문 (재배포 금지)
+data/raw/
+
+# Python
+__pycache__/
+.venv/
+
+# Next.js
+node_modules/
+.next/
+out/
+.vercel/
