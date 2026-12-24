@@ -1,13 +1,33 @@
 # 앉아 보라길래
 
-AI에게 의자를 추천받으면 "매장에서 직접 앉아 보라"는 말이 자주 붙습니다.
+AI에게 의자를 추천해 달라고 물으면 답변 26편 중 20편이 직접 앉아 보라고 합니다. 노트북은 130편 중 0편입니다.
+(GenRank.com, 2026년 11월 29일 주부터 12월 20일 주까지 4주. 의자는 질문 1개, 노트북은 질문 5개의 답변입니다.)
+
 이 서비스는 AI가 해 보라고 한 것을 순서대로 안내합니다. 지금 앉은 의자로 먼저 해 보고, 매장 의자와 견줍니다.
 
-지금은 데이터를 확인하는 단계이며, 화면은 아직 없습니다.
+## 쓰는 순서
+
+1. 지금 앉은 의자로 다섯 단계를 해 봅니다. 이 결과가 내 기준이 됩니다.
+2. 매장 의자에 이름을 붙이고 같은 순서로 해 봅니다.
+3. 내 의자보다 나은 곳과 못한 곳을 보고, 문장으로 보냅니다.
+
+매트리스도 같은 방식입니다. 답은 쓰는 사람의 기기에만 저장됩니다.
 
 출처: [GenRank.com](https://www.genrank.com)
 
 ## 실행
+
+### 화면
+
+Node.js 20.9 이상이 필요합니다. 화면에 쓰는 자료(`web/data/steps.json`)가 들어 있어 API 키 없이 실행됩니다.
+
+```
+cd web
+npm install
+npm run dev
+```
+
+### 자료 다시 만들기
 
 Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니다.
 
@@ -18,11 +38,32 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
    python pipeline/collect.py
    ```
 
-3. 품목별로 "직접 해 보라"는 답과 테스트 단계를 셉니다.
+   `pipeline/items.json`의 품목이나 질문 조건을 바꿨다면 `data/raw/questions.json`을 지우고 다시 실행합니다.
+
+3. 품목별로 "직접 해 보라"는 답과 테스트 단계를 셉니다. 근거로 잡힌 문장은 `data/raw/review.txt`에서 모두 읽을 수 있습니다.
 
    ```
    python pipeline/check.py
    ```
+
+4. 화면에 쓸 자료를 만듭니다.
+
+   ```
+   python pipeline/export.py
+   ```
+
+## 단계를 고르는 기준
+
+- 최근 4주 답변 가운데 2편 이상이 말한 단계만 보여 줍니다.
+- "요추 지지대 높이를 조절할 수 있습니다" 같은 제품 설명은 세지 않고, "허리받침이 허리에 맞는지 확인하세요"처럼 몸으로 확인하라는 문장만 셉니다.
+- 단계 후보는 `pipeline/extract.py`에 규칙으로 적어 두었고, 답변에서 확인된 것만 남습니다. 답변 수, 시간, 발췌문은 API 답변에서 나옵니다. 화면에서 묻는 말은 `web/lib/prompts.ts`에 적은 틀입니다.
+- 출처가 없는 단계가 있으면 빌드가 멈춥니다.
+
+## 답변을 받은 질문
+
+- 의자: [허리에 좋은 사무용 의자 추천해 줘](https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair)
+- 노트북(비교용): [대학생 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general), [가성비 좋은 고성능 노트북은?](https://www.genrank.com/ko-kr/q/budget-laptops-strong-performance-ko), [게이밍 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general-2), [일상 업무에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-everyday-productivity-ko), [소프트웨어 개발에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-software-development-ko)
+- 매트리스: 질문 목록은 `web/data/steps.json`의 `questions`에 있습니다.
 
 ## 쓰는 GenRank.com API v2
 
@@ -38,4 +79,6 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
 
 ## 쓴 도구
 
-- Claude Code: 데이터 수집·추출 스크립트와 문서 초안 작성
+- Claude Code: 데이터 수집·추출 스크립트, 화면 코드와 그림, 문서 초안 작성
+- Next.js, React, TypeScript, Python 표준 라이브러리
+- 글꼴: Do Hyeon, IBM Plex Sans KR (Google Fonts)

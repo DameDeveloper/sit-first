@@ -1,77 +1,88 @@
-"""AI 답변 원문에서 "직접 해 보라"는 말과 테스트 단계를 찾는다."""
+"""AI 답변 원문에서 "직접 해 보라"는 말과 몸으로 확인하라는 단계를 찾는다."""
 
 import re
 
-# 몸으로 해 보라는 말. "후기를 직접 확인"처럼 몸을 쓰지 않는 말은 걸리지 않는다.
-TRY = re.compile(
-    r"(앉아|누워|신어|써|착용해|만져|들어|입어|베어|걸어|타)\s?"
-    r"(보고|보거나|보는|보세요|보시|보며|보면서|보기|본\s|봐야|봐요|볼 수|보면|봤을)"
-    r"|직접\s?(시착|착용|체험|시승|청음)"
-    r"|(매장|직접)[^.\n]{0,12}(착석|시착|시승|청음|체험)"
-    r"|시착(하|을|\s시간)|신고,?\s?걸"
+BODY = r"(앉아|누워|신어|써|착용해|만져|들어|입어|걸어|타|쳐|눌러)\s?(보|봐|봤|본)"
+VISIT = r"(직접|매장|오프라인|쇼룸|가능하면|가능하다면)[^\n]{0,25}(시착|착용|체험|시승|청음|착석|테스트)"
+TRY = re.compile(BODY + "|" + VISIT + r"|(착석|시착)\s?(테스트|체험)")
+
+# 몸을 쓰지 않는 말. "써볼 수 있는 가격", "후기를 살펴보세요"처럼 겉모양만 비슷하다.
+NOT_BODY = re.compile(
+    r"(예를|이야기를|설명을|말을)\s?들어|살펴\s?보|알아\s?보|(써|타|입어|신어)\s?볼 수 있|볼 만|봤(다|던)|써본|후기를|리뷰를"
+    r"|(써|타|신어|입어)\s?보고 (싶을 때|고른)"
 )
-# 듣고 보는 말과 헷갈리는 표현
-NOT_BODY = re.compile(r"(예를|이야기를|설명을|말을)\s?들어|살펴\s?보|알아\s?보|비교해\s?보")
-
-# 무엇을 하라는 문장인지 가르는 말. 제품 설명 문장을 걸러 낸다.
-DIRECTIVE = re.compile(
-    r"확인|체크|살펴|점검|느껴|보세요|보시|봐야|해야|않아야|방문하세요|좋(습니다|아요|은 방법)|권(해|합|하)|추천|중요|필수|정확"
+# 권하거나 시키는 말. 이 말이 없으면 제품 설명으로 본다.
+ADVICE = re.compile(
+    r"세요|좋(습니다|아요|은 방법|고)|권(해|합|하|장)|추천|중요|필수|정확|안전|편이|해야|도움|확실|확인|방법|낮추|줄이|야 (합|돼|해)|맞춥"
 )
-
-STEPS: dict[str, re.Pattern[str]] = {
-    "gear.socks": re.compile(r"양말"),
-    "gear.pillow": re.compile(r"베개"),
-    "time.afternoon": re.compile(r"오후|저녁"),
-    "posture.usual": re.compile(r"(평소|실제)[^.\n]{0,8}자세"),
-    "move.turn-side": re.compile(r"옆으로\s?(돌아|누)|돌아누"),
-    "move.downhill": re.compile(r"내리막|앞으로 밀"),
-    "move.walk": re.compile(r"걸어|걸을 때|걷는"),
-    "check.lumbar": re.compile(r"요추|허리\s?(받침|지지대)"),
-    "check.seat-depth": re.compile(r"좌판[^.\n]{0,8}깊이"),
-    "check.seat-height": re.compile(r"(좌판|좌석|의자)[^.\n]{0,8}높이|발(바닥)?이 바닥"),
-    "check.armrest": re.compile(r"팔걸이"),
-    "check.back-gap": re.compile(r"허리가?[^.\n]{0,12}(뜨|꺼지)"),
-    "check.pressure": re.compile(r"(어깨|골반|엉덩이)[^.\n]{0,14}(눌리|압박|배기)"),
-    "check.motion": re.compile(r"(움직임|흔들림)[^.\n]{0,12}(전달|적)"),
-    "check.toe": re.compile(r"발가락|발톱"),
-    "check.heel": re.compile(r"뒤꿈치"),
-    "check.foot-width": re.compile(r"발볼|발등"),
-}
-
+LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)|https?://\S+")
 MINUTES = re.compile(r"(\d{1,2})\s*(?:[~∼–-]\s*(\d{1,2}))?\s*분")
+
+# 단계마다 "무엇이 몸에 어떻게 닿는지"를 말한 문장만 맞는다.
+# "요추 지지대 높이 조절이 됩니다"처럼 제품 기능만 말한 문장은 맞지 않는다.
+STEPS: dict[str, dict[str, re.Pattern[str]]] = {
+    "chair": {
+        "check.lumbar": re.compile(
+            r"(허리\s?받침|요추|럼버|등받이|지지대|받침 위치)[^\n]{0,60}"
+            r"(맞는지|맞아떨어|맞춰야|받쳐주는지|받치는지|받쳐주도록|닿는지|밀어내지|받쳐줘야)"
+        ),
+        "check.knee-back": re.compile(r"(무릎 뒤|오금)[^\n]{0,30}(누르|눌리|압박|여유|손가락)|다리 길이에 맞는지"),
+        "check.feet": re.compile(r"발바닥이[^\n]{0,20}(닿|바닥)"),
+        "check.armrest": re.compile(r"(어깨가|팔꿈치)[^\n]{0,20}(들리|들썩|떠|편하게 놓)"),
+    },
+    "mattress": {
+        "gear.pillow": re.compile(r"(평소|쓰던|사용하는)[^\n]{0,12}베개"),
+        "posture.usual": re.compile(r"(평소|실제)[^\n]{0,12}자세(로|\([^)]*\)로)"),
+        "move.turn-side": re.compile(r"돌아누워|옆으로 (누운 자세|누웠을 때|잘 때)|옆으로도 누"),
+        "check.back-gap": re.compile(r"허리가[^\n]{0,18}(뜨|꺼지|가라앉)"),
+        "check.pressure": re.compile(r"(어깨|골반|엉덩이)[^\n]{0,18}(눌리|배기|압박|편한)"),
+        "check.motion": re.compile(r"움직임이[^\n]{0,14}전달되는지"),
+    },
+}
+TIMED = {"chair": re.compile(r"앉|착석|체험"), "mattress": re.compile(r"누워|누웠|체험")}
+# 매트리스는 "눌림을 줄이는 폼이 좋다" 같은 제품 설명이 많아, 해 보거나 살피라는 말이 있을 때만 단계로 본다.
+LYING = re.compile(r"누워\s?(보|봐|본|서)|체험|체감|확인|살펴|느낌이 (없|드)는지")
 
 
 def sentences(text: str) -> list[str]:
-    parts = re.split(r"(?<=[.!?])\s+|\n+", text.replace("**", ""))
+    plain = LINK.sub(r"\1", text).replace("**", "").replace("\\", "")
+    parts = re.split(r"(?<=[.!?])\s+|\n+", plain)
     return [part.strip() for part in parts if part.strip()]
 
 
 def is_try(sentence: str) -> bool:
+    """몸으로 해 보라고 권하는 문장인지 본다."""
+    if not ADVICE.search(sentence):
+        return False
+    if NOT_BODY.search(sentence) and not re.search(r"직접|매장", sentence):
+        return False
     return bool(TRY.search(NOT_BODY.sub("", sentence)))
 
 
 def minutes(sentence: str) -> tuple[int, int] | None:
-    """몸으로 해 보는 시간. 배송이나 산행 시간을 세지 않도록 해 보라는 문장에서만 읽는다."""
-    match = MINUTES.search(sentence) if is_try(sentence) else None
+    match = MINUTES.search(sentence)
     if not match:
         return None
     low = int(match[1])
     return low, int(match[2] or low)
 
 
-def read_answer(text: str) -> dict:
-    """답변 하나에서 해 보라는 문장, 단계별 근거 문장, 시간을 뽑는다."""
+def read_answer(text: str, item: str) -> dict:
+    """답변 하나에서 해 보라는 문장, 단계별 근거 문장, 해 보는 시간을 뽑는다."""
     tries: list[str] = []
-    steps: dict[str, str] = {}
-    spans: list[tuple[int, int]] = []
+    steps: dict[str, list[str]] = {}
+    span: tuple[int, int] | None = None
     for sentence in sentences(text):
-        if is_try(sentence):
+        tried = is_try(sentence)
+        if tried:
             tries.append(sentence)
-        span = minutes(sentence)
-        if span:
-            spans.append(span)
-        if is_try(sentence) or DIRECTIVE.search(sentence):
-            for key, pattern in STEPS.items():
+        if item in TIMED and tried and TIMED[item].search(sentence) and minutes(sentence):
+            span = span or minutes(sentence)
+            steps.setdefault("duration.stay", []).append(sentence)
+        if item == "mattress" and not LYING.search(sentence):
+            continue
+        if ADVICE.search(sentence):
+            for key, pattern in STEPS.get(item, {}).items():
                 if pattern.search(sentence):
-                    steps.setdefault(key, sentence)
-    return {"tries": tries, "steps": steps, "minutes": spans}
+                    steps.setdefault(key, []).append(sentence)
+    return {"tries": tries, "steps": steps, "minutes": span}

@@ -1,0 +1,287 @@
+{
+  "weekFrom": "2026-11-29",
+  "weekTo": "2026-12-20",
+  "contrast": {
+    "key": "laptop",
+    "name": "노트북",
+    "tried": 0,
+    "total": 130
+  },
+  "items": [
+    {
+      "key": "chair",
+      "name": "의자",
+      "tried": 20,
+      "total": 26,
+      "questions": [
+        {
+          "slug": "home-furniture-best-office-chair",
+          "text": "허리에 좋은 사무용 의자 추천해 줘",
+          "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair"
+        }
+      ],
+      "steps": [
+        {
+          "id": "chair.check.lumbar",
+          "kind": "check",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 12,
+          "answerTotal": 26,
+          "sources": [
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "허리받침 위치가 맞는지 확인하세요."
+            },
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-20",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "실제 구매 전에는 가능하면 매장에서 직접 앉아 보고, 요추받침 높이가 본인 허리에 맞는지 확인하세요."
+            }
+          ]
+        },
+        {
+          "id": "chair.check.knee-back",
+          "kind": "check",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 10,
+          "answerTotal": 26,
+          "sources": [
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "좌판이 무릎 뒤를 누르지 않는지도 중요합니다."
+            },
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "좌판 깊이가 내 다리 길이에 맞는지 확인하세요."
+            }
+          ]
+        },
+        {
+          "id": "chair.check.feet",
+          "kind": "check",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 7,
+          "answerTotal": 26,
+          "sources": [
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "발바닥이 바닥이나 발받침에 편히 닿고, 허리 받침이 허리의 오목한 부분을 자연스럽게 받치는지 확인하세요."
+            },
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "엉덩이를 의자 깊숙이 넣고 발바닥이 바닥에 완전히 닿은 상태(또는 발받침대 사용)를 유지하는 것이 중요합니다."
+            }
+          ]
+        },
+        {
+          "id": "chair.check.armrest",
+          "kind": "check",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 4,
+          "answerTotal": 26,
+          "sources": [
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "팔걸이 높이를 조절할 수 있는 모델이라면, 어깨가 들리지 않고 팔꿈치가 편하게 놓이는지 살펴보세요."
+            },
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "팔걸이 조절 범위: 타이핑할 때 어깨가 들리거나 팔꿈치가 떠 있지 않도록 높이와 각도 조절 범위를 살펴보세요."
+            }
+          ]
+        },
+        {
+          "id": "chair.duration.stay",
+          "kind": "duration",
+          "minMinutes": 10,
+          "maxMinutes": 30,
+          "answerCount": 4,
+          "answerTotal": 26,
+          "sources": [
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "구매 전엔 가능하면 매장에서 10분 이상 앉아보세요."
+            },
+            {
+              "questionSlug": "home-furniture-best-office-chair",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
+              "excerpt": "가능하다면 근처 매장(시디즈 플래그십 스토어, 백화점 등)에 방문해 직접 20~30분 이상 앉아보고 구매하시는 것을 강력히 권장합니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "mattress",
+      "name": "매트리스",
+      "tried": 77,
+      "total": 155,
+      "questions": [
+        {
+          "slug": "mattresses-overall-ko",
+          "text": "가장 좋은 매트리스는?",
+          "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko"
+        },
+        {
+          "slug": "affordable-mattresses-ko",
+          "text": "가성비 좋은 매트리스는?",
+          "url": "https://www.genrank.com/ko-kr/q/affordable-mattresses-ko"
+        },
+        {
+          "slug": "mattress-brands-back-pain",
+          "text": "허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?",
+          "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain"
+        },
+        {
+          "slug": "home-mattresses-best-latex",
+          "text": "라텍스 매트리스 추천해 줘",
+          "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex"
+        },
+        {
+          "slug": "home-mattresses-transactional-memory-foam",
+          "text": "50만원 이하 퀸사이즈 매트리스 추천해 줘",
+          "url": "https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam"
+        },
+        {
+          "slug": "home-mattresses-best-spring",
+          "text": "스프링 매트리스 좋은 브랜드 추천해 줘",
+          "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring"
+        }
+      ],
+      "steps": [
+        {
+          "id": "mattress.posture.usual",
+          "kind": "posture",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 22,
+          "answerTotal": 155,
+          "sources": [
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+            },
+            {
+              "questionSlug": "mattresses-overall-ko",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+              "excerpt": "매장에서는 평소 자세로 최소 10~15분 누워보고, 체험·반품 조건도 확인하세요."
+            }
+          ]
+        },
+        {
+          "id": "mattress.move.turn-side",
+          "kind": "move",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 5,
+          "answerTotal": 155,
+          "sources": [
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
+            },
+            {
+              "questionSlug": "home-mattresses-best-spring",
+              "weekStart": "2026-12-13",
+              "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
+              "excerpt": "다만 같은 브랜드 안에서도 모델 차이가 크니 가능하면 매장에 10분 정도 누워보고, 특히 옆으로 잘 때 어깨·골반이 눌리지 않는지 확인하세요."
+            }
+          ]
+        },
+        {
+          "id": "mattress.check.back-gap",
+          "kind": "check",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 15,
+          "answerTotal": 155,
+          "sources": [
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "누웠을 때 허리가 아래로 꺼지거나 압박되는 느낌이 없는지 확인하기"
+            },
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+            }
+          ]
+        },
+        {
+          "id": "mattress.check.pressure",
+          "kind": "check",
+          "minMinutes": null,
+          "maxMinutes": null,
+          "answerCount": 14,
+          "answerTotal": 155,
+          "sources": [
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-12-20",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "특히 옆으로 자면 어깨와 골반이 과하게 눌리지 않는지도 확인하는 게 좋아요."
+            },
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-12-06",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
+            }
+          ]
+        },
+        {
+          "id": "mattress.duration.stay",
+          "kind": "duration",
+          "minMinutes": 10,
+          "maxMinutes": 20,
+          "answerCount": 29,
+          "answerTotal": 155,
+          "sources": [
+            {
+              "questionSlug": "mattress-brands-back-pain",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
+              "excerpt": "최소 15~20분 이상 편안한자세로 누워보세요."
+            },
+            {
+              "questionSlug": "mattresses-overall-ko",
+              "weekStart": "2026-11-29",
+              "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
+              "excerpt": "매장에서는 평소 자세로 최소 10~15분 누워보고, 체험·반품 조건도 확인하세요."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

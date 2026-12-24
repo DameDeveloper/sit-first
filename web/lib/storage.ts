@@ -1,0 +1,67 @@
+import type { Answer, Answers, ItemKey, Trial } from './types';
+
+/** 진행 중인 테스트. name이 null이면 내 기준을 만드는 중이다. */
+export interface Run {
+  name: string | null;
+  index: number;
+  answers: Answers;
+  /** 시간을 재기 시작한 때(ms). 화면이 꺼졌다 켜져도 이 값으로 남은 시간을 계산한다. */
+  startedAt: number | null;
+}
+
+export interface Saved {
+  mine: Answers | null;
+  trials: Trial[];
+  run: Run | null;
+}
+
+export const FIRST_RUN: Run = { name: null, index: 0, answers: {}, startedAt: null };
+export const EMPTY: Saved = { mine: null, trials: [], run: FIRST_RUN };
+
+const keyOf = (item: ItemKey) => `sit-first.v1.${item}`;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isAnswers(value: unknown): value is Answers {
+  return isRecord(value) && Object.values(value).every((v): v is Answer => v === 0 || v === 1 || v === 2);
+}
+
+function isTrial(value: unknown): value is Trial {
+  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers);
+}
+
+function isRun(value: unknown): value is Run {
+  return (
+    isRecord(value) &&
+    (value.name === null || typeof value.name === 'string') &&
+    Number.isInteger(value.index) &&
+    isAnswers(value.answers) &&
+    (value.startedAt === null || typeof value.startedAt === 'number')
+  );
+}
+
+export function load(item: ItemKey): Saved | null {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(keyOf(item)) ?? 'null');
+    if (!isRecord(value)) return null;
+    const mine = isAnswers(value.mine) ? value.mine : null;
+    const trials = Array.isArray(value.trials) ? value.trials.filter(isTrial) : [];
+    const run = isRun(value.run) ? value.run : null;
+    // 내 기준도 진행 중인 테스트도 없으면 처음부터 시작한다.
+    return { mine, trials: mine ? trials : [], run: run ?? (mine ? null : FIRST_RUN) };
+  } catch {
+    return null;
+  }
+}
+
+/** 저장에 실패하면 false. 개인정보 보호 모드에서는 저장이 막힐 수 있다. */
+export function save(item: ItemKey, saved: Saved): boolean {
+  try {
+    localStorage.setItem(keyOf(item), JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}

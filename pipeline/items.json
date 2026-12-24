@@ -1,12 +1,5 @@
 [
-  { "key": "chair", "name": "의자", "search": "사무용 의자", "match": "의자", "exclude": "안마|캠핑|유아|식탁", "questions": 5, "weeks": 4 },
-  { "key": "mattress", "name": "매트리스", "search": "매트리스", "match": "매트리스", "exclude": "토퍼|렌탈|청소", "questions": 1, "weeks": 1 },
-  { "key": "hiking-boots", "name": "등산화", "search": "등산화", "match": "등산화", "exclude": "", "questions": 1, "weeks": 1 },
-  { "key": "running-shoes", "name": "러닝화", "search": "러닝화", "match": "러닝화|운동화", "exclude": "", "questions": 1, "weeks": 1 },
-  { "key": "pillow", "name": "베개", "search": "베개", "match": "베개", "exclude": "", "questions": 1, "weeks": 1 },
-  { "key": "sofa", "name": "소파", "search": "소파", "match": "소파", "exclude": "", "questions": 1, "weeks": 1 },
-  { "key": "massage-chair", "name": "안마의자", "search": "안마의자", "match": "안마의자", "exclude": "렌탈", "questions": 1, "weeks": 1 },
-  { "key": "glasses", "name": "안경", "search": "안경", "match": "안경", "exclude": "", "questions": 1, "weeks": 1 },
-  { "key": "headphones", "name": "헤드폰", "search": "헤드폰", "match": "헤드폰|헤드셋", "exclude": "", "questions": 1, "weeks": 1 },
-  { "key": "bicycle", "name": "자전거", "search": "자전거", "match": "자전거", "exclude": "", "questions": 1, "weeks": 1 }
+  {"key": "chair", "name": "의자", "search": "사무용 의자", "match": "의자", "exclude": "안마|캠핑|유아|식탁", "questions": 10, "weeks": 4, "role": "test"},
+  {"key": "mattress", "name": "매트리스", "search": "매트리스", "match": "매트리스", "exclude": "토퍼|렌탈|청소", "questions": 10, "weeks": 4, "role": "test"},
+  {"key": "laptop", "name": "노트북", "search": "노트북", "match": "노트북", "exclude": "가방|거치대|파우치|프로그램", "questions": 10, "weeks": 4, "role": "contrast"}
 ]
