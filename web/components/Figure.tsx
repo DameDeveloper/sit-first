@@ -26,12 +26,24 @@ function Solid({ limbs, kind }: { limbs: [d: string, width: number][]; kind: 'bo
   );
 }
 
+/** 방의 바닥. 그림 밖까지 넓게 깔고 .model이 잘라 낸다. 지평선이 닿는 자리보다 위에 있어야 물건이 바닥에 선다. */
+function Floor({ horizon, shades }: { horizon: number; shades: [x: number, y: number, rx: number][] }) {
+  return (
+    <>
+      <rect x="-2000" y={horizon} width="4400" height="2000" className="draw-floor" />
+      {shades.map(([x, y, rx]) => (
+        <ellipse key={x} cx={x} cy={y} rx={rx} ry="6" className="draw-shade" />
+      ))}
+    </>
+  );
+}
+
 const BACK = 'M 100 60 C 88 104 120 138 114 166 C 110 190 112 206 120 220';
 
 function ChairScene({ type, parts, raised }: { type?: string; parts: string[]; raised: boolean }) {
   return (
     <>
-      <path d="M 40 298 H 330" className="draw-line" />
+      <Floor horizon={262} shades={raised ? [[166, 296, 92]] : [[166, 296, 92], [258, 290, 26]]} />
       {type === 'recliner' ? (
         <rect x="118" y="232" width="92" height="64" rx="6" className="draw-part" />
       ) : (
@@ -45,6 +57,7 @@ function ChairScene({ type, parts, raised }: { type?: string; parts: string[]; r
       )}
       <Solid kind="gear" limbs={[[BACK, 12]]} />
       <rect x="116" y="214" width="96" height="18" rx="8" className="draw-part" />
+      <path d="M 117 224 H 211 A 7 7 0 0 1 204 231 H 124 A 7 7 0 0 1 117 224 Z" className="draw-under" />
       {parts.includes('headrest') && <rect x="108" y="46" width="22" height="40" rx="9" className="draw-part" />}
       {parts.includes('legrest') && (
         <Solid kind="gear" limbs={[[raised ? 'M 218 230 L 300 238' : 'M 216 232 L 258 268', 10]]} />
@@ -114,7 +127,7 @@ function MattressScene({ activeId, parts }: { activeId: string | null; parts: st
   const tilt = raised ? 'rotate(24 150 214)' : undefined;
   return (
     <>
-      <path d={fold ? 'M 16 264 H 344' : 'M 24 298 H 336'} className="draw-line" />
+      <Floor horizon={fold ? 234 : 250} shades={[[180, fold ? 262 : 296, 164]]} />
       {!fold && (
         <>
           <path d="M 46 276 V 296 M 314 276 V 296" className="draw-line" />
@@ -125,13 +138,16 @@ function MattressScene({ activeId, parts }: { activeId: string | null; parts: st
       {raised ? (
         <>
           <rect x="150" y="214" width="184" height="48" rx="8" className="draw-part" />
+          <path d="M 151 242 H 333 V 254 A 7 7 0 0 1 326 261 H 158 A 7 7 0 0 1 151 254 Z" className="draw-under" />
           <g transform={tilt}>
             <rect x="26" y="214" width="124" height="48" rx="8" className="draw-part" />
+            <path d="M 27 242 H 149 V 254 A 7 7 0 0 1 142 261 H 34 A 7 7 0 0 1 27 254 Z" className="draw-under" />
           </g>
         </>
       ) : (
         <>
           <rect x="26" y="214" width="308" height="48" rx="14" className="draw-part" />
+          <path d="M 27 242 H 333 V 248 A 13 13 0 0 1 320 261 H 40 A 13 13 0 0 1 27 248 Z" className="draw-under" />
           <path d="M 40 228 H 320" className="draw-dash" />
         </>
       )}
@@ -154,7 +170,7 @@ function Note({ x, y, children, to }: { x: number; y: number; children: string; 
       {to?.map(([tx, ty]) => (
         <path key={`${tx}-${ty}`} d={`M ${x} ${y + 6} L ${tx} ${ty}`} className="draw-lead" />
       ))}
-      <text x={x} y={y} textAnchor="middle" className="draw-note">
+      <text x={x} y={y} textAnchor="middle" className={y > 270 ? 'draw-note on-floor' : 'draw-note'}>
         {children}
       </text>
     </>

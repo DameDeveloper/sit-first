@@ -5,6 +5,10 @@
   --muted: #5f605a;
   --line: #e4e4e7; /* 구역을 나누는 1px 선(zinc-200) */
   --fill: #d8d4c9; /* 도면과 진행 막대의 채움 */
+  --wall: #e3dbc9; /* 도면이 놓인 방의 벽. 근거 카드도 같은 단으로 내린다. */
+  --floor: #c9bda5;
+  --gear: #b3a791; /* 도면의 부품과 그 아랫면 */
+  --gear-under: #8d816c;
   --accent: #b66f50; /* 선과 표시용. 글자를 얹지 않는다. */
   --accent-deep: #96553a; /* 흰 글자를 얹는 버튼 */
   --accent-tint: #f1e3da;
@@ -358,7 +362,7 @@ h2[tabindex='-1']:focus {
 }
 
 .draw-gear {
-  stroke: var(--fill);
+  stroke: var(--gear);
 }
 
 .draw-head {
@@ -367,8 +371,21 @@ h2[tabindex='-1']:focus {
   stroke-width: 1.5;
 }
 
+.draw-floor {
+  fill: var(--floor);
+}
+
+.draw-shade {
+  fill: var(--graphite);
+  opacity: 0.28;
+}
+
+.draw-under {
+  fill: var(--gear-under);
+}
+
 .draw-part {
-  fill: var(--fill);
+  fill: var(--gear);
   stroke: var(--graphite);
   stroke-width: 1.5;
 }
@@ -400,8 +417,12 @@ h2[tabindex='-1']:focus {
   font-size: 16px;
   font-weight: 600;
   paint-order: stroke;
-  stroke: var(--surface);
+  stroke: var(--wall);
   stroke-width: 4;
+}
+
+.draw-note.on-floor {
+  stroke: var(--floor);
 }
 
 .draw-caption {
@@ -617,17 +638,6 @@ h2[tabindex='-1']:focus {
   background: var(--accent-deep);
   color: #fff;
   font-weight: 700;
-  transition:
-    translate 0.25s var(--out),
-    scale 0.2s var(--out);
-}
-
-.button:hover {
-  translate: 0 -2px;
-}
-
-.button:active {
-  scale: 0.96;
 }
 
 a.button {
@@ -951,7 +961,7 @@ p.parts {
   margin-top: 0.75rem;
   padding: 1rem 1.25rem;
   border-radius: 0 var(--radius-s) var(--radius-s) 0;
-  background: var(--bg);
+  background: var(--wall);
   border-left: 3px solid var(--accent);
 }
 
@@ -1283,10 +1293,11 @@ p.parts {
   padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--wall);
 }
 
 .versus small {
+  letter-spacing: normal;
   display: block;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -1329,8 +1340,7 @@ p.parts {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--wall);
 }
 
 .model.drawing .figure {
@@ -1338,6 +1348,7 @@ p.parts {
   min-height: 0;
   height: auto;
   width: 100%;
+  overflow: visible;
 }
 
 .model.drawing .kinds {
@@ -1462,5 +1473,31 @@ p.parts {
   .proof ol li:nth-child(4n) {
     grid-column: 6 / 13;
     margin-top: 5rem;
+  }
+}
+
+/* 질문 종이를 방 앞에 겹쳐 앞뒤를 만든다. 도면은 가려지지 않는 폭 안에서 가운데에 선다. */
+@media (min-width: 52rem) {
+  .stage:not(.ask) {
+    column-gap: 0;
+    align-items: start;
+  }
+
+  .stage:not(.ask) > .model {
+    width: calc(100% + 3rem);
+  }
+
+  .stage:not(.ask, .underway) > .model {
+    height: clamp(24rem, calc(100svh - 20rem), 36rem);
+  }
+
+  .model.drawing {
+    padding-right: 3rem;
+  }
+
+  .stage:not(.ask) > :last-child {
+    position: relative;
+    z-index: 1;
+    margin-top: 2.5rem;
   }
 }
