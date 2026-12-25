@@ -73,6 +73,10 @@ export interface RefreshStatus {
 export type Answer = 0 | 1 | 2;
 export type Answers = Record<string, Answer>;
 
+/** 답이 없는 까닭. absent = 그 기능이 없다, untested = 못 해 봤거나 모르겠다 */
+export type Skip = 'absent' | 'untested';
+export type Skips = Record<string, Skip>;
+
 /** 의자나 매트리스의 종류와, 거기 달린 부분 */
 export interface Shape {
   type: string;
@@ -86,4 +90,6 @@ export interface Trial {
   answers: Answers;
   /** 고치기 전의 답. 고치고 다시 답한 곳만 들어 있다. */
   before?: Answers;
+  /** 답 대신 남긴 까닭. 이 칸이 없던 때의 기록도 그대로 읽는다. */
+  skipped?: Skips;
 }

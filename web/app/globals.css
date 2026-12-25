@@ -224,10 +224,6 @@ h2[tabindex='-1']:focus {
   height: calc(100% - 3.25rem);
 }
 
-.model .figure {
-  height: 100%;
-  background: var(--bg);
-}
 
 .loading {
   position: absolute;
@@ -331,87 +327,95 @@ h2[tabindex='-1']:focus {
   box-shadow: inset 0 0 0 2px var(--graphite);
 }
 
-/* 대체 선 그림 */
+/* 2D 도면 */
 
-.floor {
-  stroke: var(--line);
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-
-.seat-line,
-.leg-line,
-.body-line,
-.arm-line,
-.arm-rest,
-.quilt {
+.draw-edge,
+.draw-body,
+.draw-gear,
+.draw-line,
+.draw-dash,
+.draw-lead,
+.draw-mark,
+.adjust {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.seat-line {
-  stroke: var(--muted);
-  stroke-width: 20;
-}
-
-.leg-line {
+.draw-edge {
   stroke: var(--graphite);
-  stroke-width: 9;
 }
 
-.arm-rest {
+.draw-body,
+.draw-gear {
+  stroke: var(--surface);
+}
+
+.draw-gear {
+  stroke: var(--line);
+}
+
+.draw-head {
+  fill: var(--surface);
   stroke: var(--graphite);
-  stroke-width: 10;
+  stroke-width: 1.5;
 }
 
-.wheel {
-  fill: var(--graphite);
-}
-
-.seat-fill {
-  fill: var(--muted);
-}
-
-.quilt {
-  stroke: var(--bg);
-  stroke-width: 3;
-  stroke-dasharray: 2 12;
-}
-
-.pillow {
+.draw-part {
   fill: var(--line);
+  stroke: var(--graphite);
+  stroke-width: 1.5;
 }
 
-.body-fill {
-  fill: var(--sage);
+.draw-line {
+  stroke: var(--graphite);
+  stroke-width: 2;
 }
 
-.body-line {
-  stroke: var(--sage);
-  stroke-width: 30;
+.draw-dash {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
 }
 
-.arm-line {
-  stroke: var(--sage);
-  stroke-width: 17;
+.draw-lead {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.draw-mark {
+  stroke: var(--accent-deep);
+  stroke-width: 3;
+}
+
+.draw-note,
+.draw-caption {
+  fill: var(--graphite);
+  font-size: 16px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4;
+}
+
+.draw-caption {
+  fill: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .touch {
-  fill: var(--graphite);
+  fill: var(--accent-deep);
 }
 
 .adjust {
-  fill: none;
-  stroke: var(--graphite);
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke: var(--accent-deep);
+  stroke-width: 6;
 }
 
 .touch-wave {
   fill: none;
-  stroke: var(--graphite);
+  stroke: var(--accent-deep);
   stroke-width: 4;
   transform-box: fill-box;
   transform-origin: center;
@@ -751,6 +755,26 @@ a.button {
 
 .results .better strong {
   border: 2px solid var(--sage);
+}
+
+.results .same strong,
+.results .unknown strong {
+  border-color: var(--line);
+}
+
+.results .unknown strong {
+  border-style: dashed;
+}
+
+.link.pass {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+p.parts small {
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .results .worse strong {
@@ -1294,7 +1318,78 @@ p.parts {
   }
 }
 
-/* 선 그림은 밝은 바탕이라, 그 위의 버튼 줄은 어두운 바탕을 따로 깐다. */
-.model .figure ~ .kinds {
+/* 도면은 밝은 바탕에 그리고, 버튼은 그림을 가리지 않게 아래에 둔다. */
+.view {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: var(--radius-s);
   background: var(--graphite);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.model.drawing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.model.drawing .figure {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+}
+
+.model.drawing .kinds {
+  position: static;
+  flex: none;
+  flex-direction: row;
+  translate: none;
+  margin-bottom: 0.5rem;
+  background: var(--graphite);
+}
+
+/* 좁은 화면에서는 3D와 같은 높이를 쓰고, 의자에 달린 부분 버튼은 그림 옆에 세운다. */
+@media (max-width: 51.99rem) {
+  .model[data-word='앉아'].drawing {
+    flex-direction: row;
+  }
+
+  .model[data-word='앉아'].drawing .figure {
+    min-width: 0;
+    height: 100%;
+  }
+
+  .model[data-word='앉아'].drawing .kinds {
+    flex-direction: column;
+    margin: 0 0.5rem 0 0;
+  }
+
+  /* 매트리스 그림은 낮아서, 답이 많은 첫 화면에서도 버튼이 보이게 조금 줄인다. */
+  .stage:not(.done) .model[data-word='누워'].drawing {
+    height: clamp(10rem, 25svh, 18rem);
+  }
+
+  .draw-note {
+    font-size: 21px;
+  }
+
+  .draw-caption {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 51.99rem) and (max-height: 38rem) {
+  .draw-note,
+  .draw-caption {
+    display: none;
+  }
 }

@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
-import { compare, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
+import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps, plainShape, shapeOf, stepsFor, TYPES } from '@/lib/shapes';
 import { EMPTY, FIRST_RUN, load, save, type Run, type Saved } from '@/lib/storage';
-import type { Answer, Answers, Shape, TestItem } from '@/lib/types';
+import { mark, status, type Status } from '@/lib/status';
+import type { Answer, Answers, Shape, Skip, Skips, TestItem, Trial } from '@/lib/types';
 import { Mark } from './Figure';
 import { Stage } from './Stage';
 import { Timer } from './Timer';
@@ -16,37 +17,30 @@ type Action =
   | { type: 'answer'; id: string; answer: Answer; isLast: boolean; canFix: boolean }
   | { type: 'fixed'; id: string }
   | { type: 'skip'; isLast: boolean }
-  | { type: 'absent'; id: string; isLast: boolean }
-  | { type: 'revise'; trial: number | null; id: string; answer: Answer | undefined }
+  | { type: 'pass'; id: string; reason: Skip; isLast: boolean }
+  | { type: 'revise'; trial: number | null; id: string; value: Answer | Skip | undefined }
   | { type: 'remove'; trial: number }
   | { type: 'time'; startedAt: number | null }
   | { type: 'back' }
   | { type: 'quit' }
-  | { type: 'import'; answers: Answers; shape: Shape }
+  | { type: 'import'; answers: Answers; skipped: Skips; shape: Shape }
   | { type: 'shape'; shape: Shape; ids: string[] };
 
 const CHOICES: Answer[] = [2, 1, 0];
+const VERDICTS: Partial<Record<Status, string>> = { better: '더 편함', same: '비슷함', worse: '더 불편', unknown: '미확인' };
 
 /** 버리면 아까운 것이 있는지 */
 const started = (run: Run) =>
-  Object.keys(run.answers).length > 0 || run.before !== undefined || run.startedAt !== null;
+  Object.keys(run.answers).length > 0 || Object.keys(run.skipped ?? {}).length > 0 || run.before !== undefined || run.startedAt !== null;
 
 /** 다음 단계로 넘기거나, 마지막 단계였으면 결과로 남긴다. */
 function advance(state: Saved, run: Run, answers: Answers, isLast: boolean): Saved {
   if (!isLast) {
     return { ...state, run: { ...run, index: run.index + 1, answers, startedAt: null, fixing: false } };
   }
-  const { name, before, shape } = run;
-  if (name === null) return { ...state, mine: answers, before, shape, run: null };
-  return { ...state, trials: [{ name, shape, answers, before }, ...state.trials], run: null };
-}
-
-/** 답 하나를 바꾼다. undefined면 지운다. */
-function put(answers: Answers, id: string, answer: Answer | undefined): Answers {
-  const next = { ...answers };
-  if (answer === undefined) delete next[id];
-  else next[id] = answer;
-  return next;
+  const { name, before, shape, skipped } = run;
+  if (name === null) return { ...state, mine: answers, before, shape, skipped, run: null };
+  return { ...state, trials: [{ name, shape, answers, before, skipped }, ...state.trials], run: null };
 }
 
 function reduce(state: Saved, action: Action): Saved {
@@ -66,11 +60,12 @@ function reduce(state: Saved, action: Action): Saved {
       const keep = (answers: Answers) =>
         Object.fromEntries(Object.entries(answers).filter(([id]) => action.ids.includes(id)));
       const before = run.before && keep(run.before);
-      return { ...state, run: { ...run, shape: action.shape, answers: keep(run.answers), before } };
+      const skipped = Object.fromEntries(Object.entries(run.skipped ?? {}).filter(([id]) => action.ids.includes(id)));
+      return { ...state, run: { ...run, shape: action.shape, answers: keep(run.answers), before, skipped } };
     }
     case 'import':
       // 매장에서 재던 것은 끊지 않는다.
-      return { ...state, mine: action.answers, shape: action.shape, before: undefined, run: run?.name ? run : null };
+      return { ...state, mine: action.answers, shape: action.shape, before: undefined, skipped: action.skipped, run: run?.name ? run : null };
     case 'quit':
       return { ...state, run: state.mine || state.trials.length > 0 ? null : FIRST_RUN };
     case 'time':
@@ -82,12 +77,12 @@ function reduce(state: Saved, action: Action): Saved {
       return { ...state, run: { ...run, index: Math.max(0, run.index - 1), startedAt: null } };
     case 'answer': {
       if (!run) return state;
-      const answers = { ...run.answers, [action.id]: action.answer };
+      const { answers, skipped } = mark(run.answers, run.skipped, action.id, action.answer);
       // 고치는 법은 단계마다 한 번만 권한다. 고친 뒤에도 불편하면 그대로 넘어간다.
       if (action.canFix && action.answer < 2 && run.before?.[action.id] === undefined) {
-        return { ...state, run: { ...run, answers, fixing: true } };
+        return { ...state, run: { ...run, answers, skipped, fixing: true } };
       }
-      return advance(state, run, answers, action.isLast);
+      return advance(state, { ...run, skipped }, answers, action.isLast);
     }
     case 'fixed': {
       const first = run?.answers[action.id];
@@ -98,21 +93,24 @@ function reduce(state: Saved, action: Action): Saved {
     }
     case 'skip':
       return run ? advance(state, run, run.answers, action.isLast) : state;
-    case 'absent': {
+    case 'pass': {
       if (!run) return state;
-      const before = put(run.before ?? {}, action.id, undefined);
-      return advance(state, { ...run, before }, put(run.answers, action.id, undefined), action.isLast);
+      const before = mark(run.before ?? {}, undefined, action.id, undefined).answers;
+      const { answers, skipped } = mark(run.answers, run.skipped, action.id, action.reason);
+      return advance(state, { ...run, before, skipped }, answers, action.isLast);
     }
     case 'revise': {
-      const { trial, id, answer } = action;
+      const { trial, id, value } = action;
       // 답을 지우면 '고치기 전' 기록도 같이 지운다.
       const kept = (before: Answers | undefined) =>
-        answer === undefined && before ? put(before, id, undefined) : before;
+        typeof value !== 'number' && before ? mark(before, undefined, id, undefined).answers : before;
       if (trial === null) {
-        return state.mine ? { ...state, mine: put(state.mine, id, answer), before: kept(state.before) } : state;
+        if (!state.mine) return state;
+        const { answers, skipped } = mark(state.mine, state.skipped, id, value);
+        return { ...state, mine: answers, skipped, before: kept(state.before) };
       }
       const trials = state.trials.map((t, i) =>
-        i === trial ? { ...t, answers: put(t.answers, id, answer), before: kept(t.before) } : t,
+        i === trial ? { ...t, ...mark(t.answers, t.skipped, id, value), before: kept(t.before) } : t,
       );
       return { ...state, trials };
     }
@@ -126,7 +124,7 @@ function reduce(state: Saved, action: Action): Saved {
 export function TestFlow({ item }: { item: TestItem }) {
   const [saved, dispatch] = useReducer(reduce, EMPTY);
   const [ready, setReady] = useState(false);
-  const [incoming, setIncoming] = useState<Answers | null>(null);
+  const [incoming, setIncoming] = useState<ReturnType<typeof fromHash>>(null);
   const [picked, setPicked] = useState(0);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
@@ -143,7 +141,7 @@ export function TestFlow({ item }: { item: TestItem }) {
     if (stored) dispatch({ type: 'load', saved: stored });
     // 저장된 기준이 있거나 답하던 것이 있으면 바꾸기 전에 묻는다.
     if (linked && !stored?.mine && !(stored?.run && (stored.run.name !== null || started(stored.run)))) {
-      dispatch({ type: 'import', answers: linked, shape: shapeOf(item.key, linked) });
+      dispatch({ type: 'import', ...linked, shape: shapeOf(item.key, linked.answers) });
       setNotice('링크에 담긴 기준을 불러왔어요.');
     } else if (linked) {
       setIncoming(linked);
@@ -207,7 +205,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         type="button"
         className="link"
         onClick={() => {
-          act({ type: 'import', answers: incoming, shape: shapeOf(item.key, incoming) });
+          act({ type: 'import', ...incoming, shape: shapeOf(item.key, incoming.answers) });
           setIncoming(null);
         }}
       >
@@ -369,10 +367,21 @@ export function TestFlow({ item }: { item: TestItem }) {
                 ))}
               </div>
               {prompt.absent && (
-                <button type="button" className="link" onClick={() => act({ type: 'absent', id: step.id, isLast })}>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => act({ type: 'pass', id: step.id, reason: 'absent', isLast })}
+                >
                   {prompt.absent}
                 </button>
               )}
+              <button
+                type="button"
+                className="link pass"
+                onClick={() => act({ type: 'pass', id: step.id, reason: 'untested', isLast })}
+              >
+                못 해 봤거나 모르겠어요
+              </button>
               <p className="basis">
                 {step.sources[0] ? (
                   <>
@@ -422,7 +431,6 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   const trial = trials[picked] ?? trials[0];
   if (!mine && !trial) return null;
-  const result = mine && trial ? compare(every, mine, trial.answers) : null;
   const fixed = trial
     ? improved(every, trial.answers, trial.before)
     : improved(every, mine ?? {}, saved.before);
@@ -433,27 +441,43 @@ export function TestFlow({ item }: { item: TestItem }) {
   const mineIds = stepsFor(item, mineShape.parts).map(({ id }) => id);
   const trialIds = stepsFor(item, trialShape.parts).map(({ id }) => id);
   const rows = every.filter(({ id }) => (mine && mineIds.includes(id)) || (trial && trialIds.includes(id)));
+  // 이 구성에 없거나, 없다고 답한 기능은 견주지 않는다.
+  const absentIn = (other: Trial) => {
+    const ids = stepsFor(item, (other.shape ?? plainShape(item.key)).parts).map(({ id }) => id);
+    return new Set(
+      every
+        .map(({ id }) => id)
+        .filter(
+          (id) =>
+            !mineIds.includes(id) || !ids.includes(id) || saved.skipped?.[id] === 'absent' || other.skipped?.[id] === 'absent',
+        ),
+    );
+  };
+  const result = mine && trial ? compare(every, mine, trial.answers, absentIn(trial)) : null;
   const found = (id: string) => {
     const answer = trial?.answers[id];
+    if (trial?.skipped?.[id] === 'absent') return '없음';
     return answer === undefined ? '확인 안 함' : answer === 2 ? '찾음' : '못 찾음';
   };
   const shown = trial ? trials.indexOf(trial) : null;
-  const label = (id: string, answers: Answers) => {
+  const label = (id: string, answers: Answers, skipped?: Skips) => {
     const answer = answers[id];
-    return answer === undefined ? '답 없음' : PROMPTS[id]?.labels[CHOICES.indexOf(answer)];
+    if (answer !== undefined) return PROMPTS[id]?.labels[CHOICES.indexOf(answer)];
+    return skipped?.[id] === 'absent' ? '없는 부분' : skipped?.[id] === 'untested' ? '못 해 봄' : '답 없음';
   };
-  const cell = (id: string, answers: Answers, before: Answers, target: number | null) => {
+  const cell = (id: string, answers: Answers, before: Answers, skipped: Skips | undefined, target: number | null) => {
     const prompt = PROMPTS[id];
     if (!(target === null ? mineIds : trialIds).includes(id)) return '없는 부분';
     if (editing && prompt) {
       return (
         <select
           aria-label={`${target === null ? words.mine : trials[target]?.name} ${prompt.short}`}
-          value={answers[id] ?? ''}
+          value={answers[id] ?? skipped?.[id] ?? ''}
           onChange={(event) => {
-            const value = event.target.value;
-            const answer = value === '' ? undefined : (Number(value) as Answer);
-            dispatch({ type: 'revise', trial: target, id, answer });
+            const picked = event.target.value;
+            const value =
+              picked === '' ? undefined : picked === 'absent' || picked === 'untested' ? picked : (Number(picked) as Answer);
+            dispatch({ type: 'revise', trial: target, id, value });
           }}
         >
           {CHOICES.map((answer, position) => (
@@ -461,6 +485,8 @@ export function TestFlow({ item }: { item: TestItem }) {
               {prompt.labels[position]}
             </option>
           ))}
+          {prompt.absent && <option value="absent">없는 부분</option>}
+          <option value="untested">못 해 봄</option>
           <option value="">답 없음</option>
         </select>
       );
@@ -473,18 +499,15 @@ export function TestFlow({ item }: { item: TestItem }) {
             <Mark answer={answer} />
           </svg>
         )}
-        {label(id, answers)}
+        {label(id, answers, skipped)}
         {before[id] !== undefined && before[id] !== answers[id] && <small>고치기 전: {label(id, before)}</small>}
       </>
     );
   };
-  const verdict = (id: string) => {
-    const base = mine?.[id];
-    const other = trial?.answers[id];
-    if (base === undefined || other === undefined || base === other) return null;
-    return other > base ? 'better' : 'worse';
-  };
-  const mineTitle = fixed.length > 0 ? `고쳐 앉으니 ${fixed.length}곳이 나아졌어요` : '내 기준이 생겼어요';
+  const absent = trial ? absentIn(trial) : new Set<string>();
+  const verdict = (id: string) => (mine && trial ? status(mine[id], trial.answers[id], absent.has(id)) : null);
+  const answered = mine !== null && Object.keys(mine).length > 0;
+  const mineTitle = !answered ? '아직 답한 곳이 없어요' : fixed.length > 0 ? `고쳐 앉으니 ${fixed.length}곳이 나아졌어요` : '내 기준이 생겼어요';
 
   return (
     <div className="stage done">
@@ -503,10 +526,13 @@ export function TestFlow({ item }: { item: TestItem }) {
         <h2 ref={title} tabIndex={-1} className="question">
           {result ? headline(item.key, result) : trial ? `${words.store} 기록을 남겼어요` : mineTitle}
         </h2>
-        {result && result.better.length + result.worse.length > 0 && (
+        {result && (
           <p className="parts">
-            {result.better.length > 0 && <span>나은 곳: {result.better.join(', ')}</span>}
-            {result.worse.length > 0 && <span>못한 곳: {result.worse.join(', ')}</span>}
+            {result.better.length > 0 && <span>더 편한 곳: {result.better.join(', ')}</span>}
+            {result.worse.length > 0 && <span>더 불편한 곳: {result.worse.join(', ')}</span>}
+            {result.same.length > 0 && <span>비슷한 곳: {result.same.join(', ')}</span>}
+            {result.unknown.length > 0 && <span>확인 못 한 곳: {result.unknown.join(', ')}</span>}
+            <small>{counted(result)}. 직접 답한 체감 기록이에요.</small>
           </p>
         )}
         {!trial && nameForm(true, false)}
@@ -528,15 +554,15 @@ export function TestFlow({ item }: { item: TestItem }) {
           </thead>
           <tbody>
             {rows.map(({ id }, position) => {
-              const better = verdict(id);
+              const found = verdict(id);
               return (
                 <tr key={id} style={{ animationDelay: `${position * 90}ms` }}>
                   <th scope="row">{PROMPTS[id]?.short}</th>
-                  {mine && <td>{cell(id, mine, saved.before ?? {}, null)}</td>}
+                  {mine && <td>{cell(id, mine, saved.before ?? {}, saved.skipped, null)}</td>}
                   {trial && (
-                    <td className={better ?? undefined}>
-                      {cell(id, trial.answers, trial.before ?? {}, shown)}
-                      {better && !editing && <strong>{better === 'better' ? '나음' : '못함'}</strong>}
+                    <td className={found ?? undefined}>
+                      {cell(id, trial.answers, trial.before ?? {}, trial.skipped, shown)}
+                      {found && VERDICTS[found] && !editing && <strong>{VERDICTS[found]}</strong>}
                     </td>
                   )}
                 </tr>
@@ -646,7 +672,12 @@ export function TestFlow({ item }: { item: TestItem }) {
                   >
                     {other.name}
                   </button>
-                  {mine && <span>{headline(item.key, compare(every, mine, other.answers))}</span>}
+                  {mine && (
+                    <span>
+                      {headline(item.key, compare(every, mine, other.answers, absentIn(other)))}
+                      <small> ({counted(compare(every, mine, other.answers, absentIn(other)))})</small>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -655,18 +686,20 @@ export function TestFlow({ item }: { item: TestItem }) {
 
         {mine && (
         <div className="moves">
+          {answered && (
           <button
             type="button"
             className="link"
             onClick={() =>
               share(
-                { title: '내 기준 옮기기', url: location.origin + location.pathname + toHash(mine) },
+                { title: '내 기준 옮기기', url: location.origin + location.pathname + toHash(mine, saved.skipped) },
                 '내 기준이 담긴 링크를 복사했어요. 휴대폰에서 열면 이어집니다.',
               )
             }
           >
             내 기준을 휴대폰으로 보내기
           </button>
+          )}
           <button type="button" className="link" onClick={() => act({ type: 'start', name: null })}>
             {words.mine} 다시 재기
           </button>

@@ -12,38 +12,293 @@ export function Mark({ answer, x = 12, y = 12, r = 9 }: { answer: Answer; x?: nu
   );
 }
 
-function ChairScene() {
+/** 굵은 선 두 겹으로 테두리가 있는 몸이나 부품을 그린다. */
+function Solid({ limbs, kind }: { limbs: [d: string, width: number][]; kind: 'body' | 'gear' }) {
   return (
     <>
-      <path d="M 40 298 H 330" className="floor" />
-      <path d="M 96 62 C 84 104 116 138 110 166 C 106 190 108 206 116 222" className="seat-line" />
-      <path d="M 116 224 H 204" className="seat-line" />
-      <path d="M 162 232 V 270 M 112 286 C 130 270 194 270 212 286" className="leg-line" />
-      <circle cx="112" cy="289" r="7" className="wheel" />
-      <circle cx="162" cy="289" r="7" className="wheel" />
-      <circle cx="212" cy="289" r="7" className="wheel" />
-      <circle cx="152" cy="52" r="23" className="body-fill" />
-      <path d="M 150 104 C 152 134 140 158 144 196 L 236 196 L 242 278 L 262 282" className="body-line" />
-      <path d="M 146 170 H 208 M 158 172 V 220" className="arm-rest" />
-      <path d="M 152 112 L 172 152 L 224 150" className="arm-line" />
+      {limbs.map(([d, width]) => (
+        <path key={`e${d}`} d={d} className="draw-edge" strokeWidth={width + 3} />
+      ))}
+      {limbs.map(([d, width]) => (
+        <path key={d} d={d} className={`draw-${kind}`} strokeWidth={width} />
+      ))}
     </>
   );
 }
 
-function MattressScene() {
+const BACK = 'M 100 60 C 88 104 120 138 114 166 C 110 190 112 206 120 220';
+
+function ChairScene({ type, parts, raised }: { type?: string; parts: string[]; raised: boolean }) {
   return (
     <>
-      <path d="M 24 298 H 336" className="floor" />
-      <path d="M 44 274 V 292 M 316 274 V 292" className="leg-line" />
-      <rect x="26" y="214" width="308" height="60" rx="16" className="seat-fill" />
-      <path d="M 38 244 H 322" className="quilt" />
-      <rect x="40" y="186" width="70" height="26" rx="13" className="pillow" />
-      <circle cx="78" cy="162" r="23" className="body-fill" />
-      <path d="M 122 192 C 150 180 172 186 200 194 L 262 192 L 306 198" className="body-line" />
-      <path d="M 130 176 L 172 164 L 208 178" className="arm-line" />
+      <path d="M 40 298 H 330" className="draw-line" />
+      {type === 'recliner' ? (
+        <rect x="118" y="232" width="92" height="64" rx="6" className="draw-part" />
+      ) : (
+        <>
+          <rect x="156" y="232" width="12" height="38" className="draw-part" />
+          <path d="M 162 270 L 112 286 M 162 270 L 212 286 M 162 270 V 286" className="draw-line" />
+          {[112, 162, 212].map((x) => (
+            <circle key={x} cx={x} cy="290" r="7" className="draw-part" />
+          ))}
+        </>
+      )}
+      <Solid kind="gear" limbs={[[BACK, 12]]} />
+      <rect x="116" y="214" width="96" height="18" rx="8" className="draw-part" />
+      {parts.includes('headrest') && <rect x="108" y="46" width="22" height="40" rx="9" className="draw-part" />}
+      {parts.includes('legrest') && (
+        <Solid kind="gear" limbs={[[raised ? 'M 218 230 L 300 238' : 'M 216 232 L 258 268', 10]]} />
+      )}
+      <circle cx="152" cy="52" r="22" className="draw-head" />
+      <Solid
+        kind="body"
+        limbs={[
+          ['M 148 90 C 146 124 138 150 142 196', 28],
+          ['M 144 199 L 240 199', 28],
+          // 다리 받침을 볼 때는 다리를 받침에 올린다.
+          [raised ? 'M 240 199 L 298 215' : 'M 240 199 L 244 278', 22],
+          [raised ? 'M 304 217 L 310 196' : 'M 244 283 L 264 284', 9],
+        ]}
+      />
+      <path d="M 158 174 V 214" className="draw-line" />
+      <rect x="146" y="166" width="66" height="9" rx="4" className="draw-part" />
+      <Solid kind="body" limbs={[['M 150 108 L 170 154 L 222 150', 13]]} />
     </>
   );
 }
+
+const PILLOW = <rect x="40" y="186" width="72" height="28" rx="13" className="draw-part" />;
+
+const SUPINE_UPPER = (
+  <>
+    {PILLOW}
+    <circle cx="78" cy="166" r="22" className="draw-head" />
+    <Solid kind="body" limbs={[['M 112 197 C 134 196 146 191 156 189', 28]]} />
+  </>
+);
+
+const SUPINE_LOWER = (
+  <Solid
+    kind="body"
+    limbs={[
+      ['M 156 189 C 180 185 192 198 214 199', 28],
+      ['M 214 201 L 262 202 L 308 204', 20],
+    ]}
+  />
+);
+
+/** 옆으로 누우면 어깨와 골반이 높고 허리가 낮다. 점선은 몸의 옆선을 따라 그은 것이다. */
+const SIDE = (
+  <>
+    <rect x="40" y="176" width="66" height="38" rx="13" className="draw-part" />
+    <circle cx="80" cy="152" r="22" className="draw-head" />
+    <path
+      d="M 106 168 C 128 160 144 178 168 180 C 190 182 202 172 224 178 L 226 213 L 108 213 Z"
+      className="draw-head"
+    />
+    <Solid
+      kind="body"
+      limbs={[
+        ['M 222 190 L 266 196 L 300 184', 18],
+        ['M 222 204 L 262 204 L 312 204', 18],
+      ]}
+    />
+    <path d="M 100 162 C 130 184 148 196 168 196 C 188 196 200 194 222 196" className="draw-dash" />
+  </>
+);
+
+function MattressScene({ activeId, parts }: { activeId: string | null; parts: string[] }) {
+  const fold = parts.includes('fold');
+  const side = activeId === 'mattress.move.turn-side' || activeId === 'mattress.part.floor';
+  const raised = activeId === 'motion.part.raise';
+  const tilt = raised ? 'rotate(24 150 214)' : undefined;
+  return (
+    <>
+      <path d={fold ? 'M 16 264 H 344' : 'M 24 298 H 336'} className="draw-line" />
+      {!fold && (
+        <>
+          <path d="M 46 276 V 296 M 314 276 V 296" className="draw-line" />
+          <rect x="30" y="262" width="300" height="14" className="draw-part" />
+        </>
+      )}
+      {parts.includes('adjust') && <rect x="160" y="276" width="40" height="14" rx="3" className="draw-part" />}
+      {raised ? (
+        <>
+          <rect x="150" y="214" width="184" height="48" rx="8" className="draw-part" />
+          <g transform={tilt}>
+            <rect x="26" y="214" width="124" height="48" rx="8" className="draw-part" />
+          </g>
+        </>
+      ) : (
+        <>
+          <rect x="26" y="214" width="308" height="48" rx="14" className="draw-part" />
+          <path d="M 40 228 H 320" className="draw-dash" />
+        </>
+      )}
+      {fold && <path d="M 134 214 V 262 M 228 214 V 262" className="draw-line" />}
+      {side ? (
+        SIDE
+      ) : (
+        <>
+          <g transform={tilt}>{SUPINE_UPPER}</g>
+          {SUPINE_LOWER}
+        </>
+      )}
+    </>
+  );
+}
+
+function Note({ x, y, children, to }: { x: number; y: number; children: string; to?: [number, number][] }) {
+  return (
+    <>
+      {to?.map(([tx, ty]) => (
+        <path key={`${tx}-${ty}`} d={`M ${x} ${y + 6} L ${tx} ${ty}`} className="draw-lead" />
+      ))}
+      <text x={x} y={y} textAnchor="middle" className="draw-note">
+        {children}
+      </text>
+    </>
+  );
+}
+
+/** 단계마다 확인할 곳 하나만 짚는다. */
+const NOTES: Record<string, React.ReactNode> = {
+  'chair.check.lumbar': (
+    <Note x={60} y={136} to={[[112, 162]]}>
+      허리 자리
+    </Note>
+  ),
+  'chair.check.knee-back': (
+    <>
+      <path d="M 212 240 H 230 M 212 233 V 247 M 230 233 V 247" className="draw-mark" />
+      <Note x={290} y={238} to={[[232, 240]]}>
+        손가락 틈
+      </Note>
+    </>
+  ),
+  'chair.check.feet': (
+    <>
+      <path d="M 232 294 H 272" className="draw-mark" />
+      <Note x={298} y={262} to={[[266, 290]]}>
+        발바닥
+      </Note>
+    </>
+  ),
+  'chair.check.armrest': (
+    <>
+      <path d="M 150 104 H 262" className="draw-dash" />
+      <path d="M 150 170 H 210" className="draw-mark" />
+      <Note x={290} y={96}>
+        어깨 높이
+      </Note>
+      <Note x={266} y={176} to={[[212, 172]]}>
+        팔걸이
+      </Note>
+    </>
+  ),
+  'chair.duration.stay': (
+    <>
+      <circle cx="278" cy="76" r="28" className="draw-mark" />
+      <path d="M 278 58 V 76 L 292 84" className="draw-mark" />
+      <Note x={278} y={128}>
+        시간 재기
+      </Note>
+    </>
+  ),
+  'chair.part.headrest': (
+    <Note x={56} y={134} to={[[108, 80]]}>
+      목받침
+    </Note>
+  ),
+  'chair.part.recline': (
+    <>
+      <path d={BACK} transform="rotate(-24 120 220)" className="draw-dash" />
+      <path d="M 88 82 C 70 84 52 94 42 110 M 40 98 L 42 111 L 55 110" className="draw-mark" />
+      <Note x={56} y={150}>
+        젖히기
+      </Note>
+    </>
+  ),
+  'chair.part.legrest': (
+    <Note x={298} y={276} to={[[280, 240]]}>
+      종아리
+    </Note>
+  ),
+  'mattress.posture.usual': (
+    <Note x={200} y={136}>
+      평소 자세
+    </Note>
+  ),
+  'mattress.move.turn-side': (
+    <>
+      <path d="M 148 140 C 170 106 214 106 236 140 M 224 136 L 236 141 L 238 127" className="draw-mark" />
+      <Note x={192} y={102}>
+        돌아눕기
+      </Note>
+    </>
+  ),
+  'mattress.check.back-gap': (
+    <>
+      <path d="M 170 204 V 214 M 163 204 H 177 M 163 214 H 177" className="draw-mark" />
+      <Note x={190} y={136} to={[[172, 200]]}>
+        허리 밑
+      </Note>
+    </>
+  ),
+  'mattress.check.pressure': (
+    <>
+      <circle cx="122" cy="204" r="18" className="draw-mark" />
+      <circle cx="212" cy="206" r="18" className="draw-mark" />
+      <Note x={132} y={124} to={[[123, 184]]}>
+        어깨
+      </Note>
+      <Note x={232} y={136} to={[[216, 187]]}>
+        엉덩이
+      </Note>
+    </>
+  ),
+  'mattress.duration.stay': (
+    <>
+      <circle cx="278" cy="132" r="24" className="draw-mark" />
+      <path d="M 278 117 V 132 L 290 139" className="draw-mark" />
+      <Note x={278} y={176}>
+        시간 재기
+      </Note>
+    </>
+  ),
+  'motion.part.raise': (
+    <>
+      <path d="M 30 206 C 26 180 32 158 46 140 M 33 143 L 47 139 L 47 153" className="draw-mark" />
+      <Note x={160} y={112}>
+        상체 각도
+      </Note>
+    </>
+  ),
+  'motion.part.noise': (
+    <>
+      <path d="M 150 272 C 144 280 144 288 150 296 M 210 272 C 216 280 216 288 210 296" className="draw-mark" />
+      <Note x={256} y={292} to={[[214, 286]]}>
+        모터
+      </Note>
+    </>
+  ),
+  'mattress.part.seam': (
+    <>
+      <path d="M 134 214 V 262 M 228 214 V 262" className="draw-mark" />
+      <Note x={182} y={128} to={[[134, 214], [228, 214]]}>
+        접히는 선
+      </Note>
+    </>
+  ),
+  'mattress.part.floor': (
+    <>
+      <path d="M 108 264 H 232" className="draw-mark" />
+      <Note x={272} y={296} to={[[228, 266]]}>
+        바닥
+      </Note>
+    </>
+  ),
+};
 
 interface FigureProps {
   item: ItemKey;
@@ -51,13 +306,22 @@ interface FigureProps {
   answers: Answers;
   /** 고치는 중이면 움직일 부품을 가리킨다. */
   arrow?: FixPrompt['arrow'];
+  type?: string;
+  parts?: string[];
 }
 
-export function Figure({ item, activeId, answers, arrow }: FigureProps) {
-  const active = activeId && !arrow ? (PROMPTS[activeId]?.points ?? []) : [];
+export function Figure({ item, activeId, answers, arrow, type, parts = [] }: FigureProps) {
+  // 허리 밑 틈은 점이 가려서 치수선만 둔다.
+  const active =
+    activeId && !arrow && activeId !== 'mattress.check.back-gap' ? (PROMPTS[activeId]?.points ?? []) : [];
   return (
-    <svg viewBox="20 20 320 290" className="figure" aria-hidden="true">
-      {item === 'chair' ? <ChairScene /> : <MattressScene />}
+    <svg viewBox={item === 'chair' ? '8 16 340 288' : '8 76 340 232'} className="figure" aria-hidden="true">
+      {item === 'chair' ? (
+        <ChairScene type={type} parts={parts} raised={activeId === 'chair.part.legrest'} />
+      ) : (
+        <MattressScene activeId={activeId} parts={parts} />
+      )}
+      {activeId && !arrow && NOTES[activeId]}
       {Object.entries(answers)
         .filter(([id]) => id !== activeId)
         .flatMap(([id, answer]) =>
@@ -67,8 +331,8 @@ export function Figure({ item, activeId, answers, arrow }: FigureProps) {
         )}
       {active.map((point) => (
         <g key={`${activeId}-${point.x}`}>
-          <circle cx={point.x} cy={point.y} r="15" className="touch-wave" />
-          <circle cx={point.x} cy={point.y} r="12" className="touch" />
+          <circle cx={point.x} cy={point.y} r="10" className="touch-wave" />
+          <circle cx={point.x} cy={point.y} r="6" className="touch" />
         </g>
       ))}
       {arrow && (
@@ -78,6 +342,9 @@ export function Figure({ item, activeId, answers, arrow }: FigureProps) {
           className="adjust"
         />
       )}
+      <text x="344" y={item === 'chair' ? 36 : 96} textAnchor="end" className="draw-caption">
+        개념도
+      </text>
     </svg>
   );
 }

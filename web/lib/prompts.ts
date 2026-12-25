@@ -110,7 +110,7 @@ export const PROMPTS: Record<string, Prompt> = {
     question: '다리 받침이 종아리를 편하게 받치나요?',
     how: '받침을 펴고 다리를 올려 무릎 뒤가 눌리지 않는지 보세요.',
     labels: ['편해요', '애매해요', '눌리거나 떠요'],
-    points: [{ x: 240, y: 236 }],
+    points: [{ x: 268, y: 226 }],
   },
   'mattress.posture.usual': {
     short: '평소 자세',

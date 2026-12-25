@@ -38,16 +38,22 @@ interface StageProps {
   picker?: boolean;
 }
 
-/** 3D 모형 무대. 3D를 그릴 수 없으면 선 그림(Figure)으로 대신한다. */
+/** 테스트 중에는 2D 도면을 먼저 보여 주고, 3D는 눌러서 본다. 결과 화면은 3D다. 3D를 그릴 수 없으면 도면으로 대신한다. */
 export function Stage({ item, activeId, answers, fixing = false, type, parts = NO_PARTS, onParts, picker = false }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<ReturnType<typeof createScene> | null>(null);
   const [kind, setKind] = useState(KINDS[item][0]![0]);
   const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading');
+  const [want3d, setWant3d] = useState(false);
+  const show3d = activeId === null || want3d;
+  // 한 번이라도 3D를 봐야 모형을 받는다. 만든 장면은 도면으로 돌아가도 남겨 둔다.
+  const [used3d, setUsed3d] = useState(false);
+  if (show3d && !used3d) setUsed3d(true);
 
   useEffect(() => {
     let made: ReturnType<typeof createScene> | undefined;
     let left = false;
+    if (!used3d) return;
     import('./Scene')
       .then(({ createScene }) => {
         if (left || !canvas.current) return;
@@ -59,7 +65,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
       left = true;
       made?.dispose();
     };
-  }, [item]);
+  }, [item, used3d]);
 
   useEffect(() => {
     // 늦게 끝난 이전 요청이 지금 고른 모형의 상태를 덮지 않게 한다.
@@ -75,19 +81,29 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
 
   const choosing = picker && !SINGLE.includes(type ?? '');
 
+  const drawn = !show3d || state === 'failed';
+  const names = ['model', (choosing || onParts) && 'picker', drawn && 'drawing'].filter(Boolean).join(' ');
+
   // 캔버스는 실패해도 남겨 둔다. 다시 받아지면 같은 자리에 그린다.
   return (
-    <div className={choosing || onParts ? 'model picker' : 'model'} data-word={WORDS[item].act}>
-      <canvas ref={canvas} aria-hidden="true" hidden={state === 'failed'} />
-      {state === 'failed' && (
+    <div className={names} data-word={WORDS[item].act}>
+      <canvas ref={canvas} aria-hidden="true" hidden={drawn} />
+      {drawn && (
         <Figure
           item={item}
           activeId={activeId}
           answers={answers}
           arrow={fixing && activeId ? PROMPTS[activeId]?.fix?.arrow : undefined}
+          type={type}
+          parts={parts}
         />
       )}
-      {state === 'loading' && <p className="loading">모형을 불러오는 중이에요</p>}
+      {show3d && state === 'loading' && <p className="loading">모형을 불러오는 중이에요</p>}
+      {activeId !== null && state !== 'failed' && (
+        <button type="button" className="view" onClick={() => setWant3d(!want3d)}>
+          {want3d ? '도면 보기' : '3D로 보기'}
+        </button>
+      )}
       {onParts && (
         <div className="kinds parts" role="group" aria-label={`${WORDS[item].mine}에 있는 것`}>
           {PARTS[item].map(({ key, name }) => {

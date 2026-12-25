@@ -1,4 +1,4 @@
-import type { Answer, Answers, ItemKey, Shape, Trial } from './types';
+import type { Answer, Answers, ItemKey, Shape, Skips, Trial } from './types';
 
 /** 진행 중인 테스트. name이 null이면 내 기준을 만드는 중이다. */
 export interface Run {
@@ -11,6 +11,7 @@ export interface Run {
   /** 고치는 법을 보고 있는지 */
   fixing?: boolean;
   before?: Answers;
+  skipped?: Skips;
 }
 
 export interface Saved {
@@ -19,6 +20,8 @@ export interface Saved {
   before?: Answers;
   /** 내 기준을 잰 의자나 매트리스의 구성 */
   shape?: Shape;
+  /** 내 기준에서 답 대신 남긴 까닭 */
+  skipped?: Skips;
   trials: Trial[];
   run: Run | null;
 }
@@ -36,6 +39,11 @@ function isAnswers(value: unknown): value is Answers {
   return isRecord(value) && Object.values(value).every((v): v is Answer => v === 0 || v === 1 || v === 2);
 }
 
+const isSkips = (value: unknown): value is Skips =>
+  isRecord(value) && Object.values(value).every((v) => v === 'absent' || v === 'untested');
+
+const isMaybeSkips = (value: unknown) => value === undefined || isSkips(value);
+
 const isBefore = (value: unknown) => value === undefined || isAnswers(value);
 
 function isShape(value: unknown): value is Shape {
@@ -50,7 +58,7 @@ function isShape(value: unknown): value is Shape {
 const isMaybeShape = (value: unknown) => value === undefined || isShape(value);
 
 function isTrial(value: unknown): value is Trial {
-  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers) && isBefore(value.before) && isMaybeShape(value.shape);
+  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers) && isBefore(value.before) && isMaybeShape(value.shape) && isMaybeSkips(value.skipped);
 }
 
 function isRun(value: unknown): value is Run {
@@ -62,7 +70,8 @@ function isRun(value: unknown): value is Run {
     (value.startedAt === null || typeof value.startedAt === 'number') &&
     (value.fixing === undefined || typeof value.fixing === 'boolean') &&
     isBefore(value.before) &&
-    isMaybeShape(value.shape)
+    isMaybeShape(value.shape) &&
+    isMaybeSkips(value.skipped)
   );
 }
 
@@ -73,10 +82,11 @@ export function load(item: ItemKey): Saved | null {
     const mine = isAnswers(value.mine) ? value.mine : null;
     const before = mine && isAnswers(value.before) ? value.before : undefined;
     const shape = isShape(value.shape) ? value.shape : undefined;
+    const skipped = mine && isSkips(value.skipped) ? value.skipped : undefined;
     const trials = Array.isArray(value.trials) ? value.trials.filter(isTrial) : [];
     const run = isRun(value.run) ? value.run : null;
     // 내 기준도 진행 중인 테스트도 없으면 처음부터 시작한다.
-    return { mine, before, shape, trials, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
+    return { mine, before, shape, skipped, trials, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
   } catch {
     return null;
   }
