@@ -28,7 +28,6 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { ItemKey, Answer, Answers } from '@/lib/types';
-import { disposeOwn, raise, raiseBed } from './sceneParts';
 
 export interface View {
   kind: string;
@@ -65,8 +64,8 @@ const SPOTS: Record<string, Spot[]> = {
     [0.08, 0.62, 0.15],
   ],
   'mattress.duration.stay': [[0.45, 0.62, 0]],
-  'motion.part.raise': [[-0.2, 0.62, 0]],
-  'motion.part.noise': [[0.1, 0.16, 0.55]],
+  'motion.part.raise': [[-0.3, 0.68, 0]],
+  'motion.part.noise': [[-0.72, 0.22, 0.47]],
   'mattress.part.seam': [
     [-0.333, 0.38, 0.4],
     [0.333, 0.38, 0.4],
@@ -165,7 +164,19 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
   },
 };
 
-const spotsOf = ({ type = '' }: View, id: string) => VARIANTS[type]?.spots[id] ?? SPOTS[id] ?? [];
+/** 상체를 올린 침대에서 달라지는 자리 */
+const RAISED: Record<string, Spot[]> = {
+  'mattress.posture.usual': [[0, 0.56, 0]],
+  'mattress.check.back-gap': [[-0.12, 0.58, 0.1]],
+  'mattress.check.pressure': [
+    [-0.4, 0.74, 0.15],
+    [0.03, 0.56, 0.15],
+  ],
+  'mattress.duration.stay': [[0.45, 0.54, 0]],
+};
+
+const spotsOf = (view: View, id: string) =>
+  VARIANTS[view.type ?? '']?.spots[id] ?? (bedOf(view) === 'adjust' ? RAISED[id] : undefined) ?? SPOTS[id] ?? [];
 
 function motionOf({ type = '' }: View, id: string): Motion | undefined {
   const own = VARIANTS[type]?.motions[id];
@@ -277,15 +288,15 @@ async function buildChair(view: View): Promise<Group> {
 async function build(item: ItemKey, view: View): Promise<Group> {
   if (item === 'chair') return buildChair(view);
   const root = new Group();
-  const shape = bedOf(view);
-  const kind = shape === 'fold' ? 'fold' : view.kind;
+  // shortcut: 각도 조절 침대를 내린 모형이 없어 옆으로 누울 때는 메모리폼 침대를 쓴다. adjust-flat-bed.glb를 받으면 바꾼다.
+  const kind = bedOf(view) ?? (view.parts.includes('adjust') ? 'foam' : view.kind);
   const [bed, body] = await Promise.all([fetchModel(`${kind}-bed`), fetchModel(`${kind}-${poseOf(view)}`)]);
   const flat = bed.clone();
   const top = flat.getObjectByName('top_flat');
   // 누운 모형에는 눌린 윗면이 따로 있어 평평한 윗면은 뺀다.
   if (top) top.visible = false;
   root.add(flat, body.clone());
-  return shape === 'adjust' ? raiseBed(root) : root;
+  return root;
 }
 
 function canvasTexture(size: number, draw: (context: CanvasRenderingContext2D) => void): CanvasTexture {
@@ -407,15 +418,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   };
 
   const textures = new Map<Answer | null, CanvasTexture>();
-  /** 휘거나 내려간 매트리스에 표시를 맞춘다. */
-  const place = (spot: Spot, view: View): Spot => {
-    const bed = item === 'mattress' && bedOf(view);
-    if (!bed) return spot;
-    const point = new Vector3(...spot);
-    if (bed === 'adjust' && spot[1] > 0.3) raise(point);
-    if (bed === 'fold') point.y -= FOLD_DROP;
-    return [point.x, point.y, point.z];
-  };
+  /** 바닥에 놓인 접이식 매트리스에 표시를 맞춘다. */
+  const place = ([x, y, z]: Spot, view: View): Spot => [x, bedOf(view) === 'fold' ? y - FOLD_DROP : y, z];
   const addMark = ([x, y, z]: Spot, answer: Answer | null) => {
     let map = textures.get(answer);
     if (!map) textures.set(answer, (map = markTexture(answer)));
@@ -519,10 +523,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     if (key !== modelKey) {
       const next = await build(item, view);
       if (current !== token) return;
-      if (model) {
-        turntable.remove(model);
-        disposeOwn(model);
-      }
+      if (model) turntable.remove(model);
       turntable.add((model = next));
       // 처음 나오거나 종류를 바꿀 때만 돌며 들어온다.
       if (modelKey.split('|')[0] !== modelOf(view)) {
@@ -632,7 +633,6 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     resized.disconnect();
     seen.disconnect();
     // 모델의 형상과 재질은 다음 화면에서 다시 쓰도록 캐시에 남기고, GPU 쪽만 비운다.
-    if (model) disposeOwn(model);
     shaft.dispose();
     head.dispose();
     for (const ink of inks) ink.dispose();

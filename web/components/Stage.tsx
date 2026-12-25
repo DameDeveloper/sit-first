@@ -22,7 +22,7 @@ export const KINDS: Record<ItemKey, [string, string][]> = {
 
 const NO_PARTS: string[] = [];
 /** 모형이 하나뿐이라 모양을 고를 수 없는 종류 */
-const SINGLE = ['gaming', 'recliner', 'fold'];
+const SINGLE = ['gaming', 'recliner', 'fold', 'adjust'];
 
 interface StageProps {
   item: ItemKey;
