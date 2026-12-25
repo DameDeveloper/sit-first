@@ -128,7 +128,7 @@ function reduce(state: Saved, action: Action): Saved {
 const SLIDE = {
   enter: (way: number) => ({ x: way * 72, opacity: 0 }),
   rest: { x: 0, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 30 } },
-  leave: (way: number) => ({ x: way * -72, opacity: 0, transition: { duration: 0.16 } }),
+  leave: (way: number) => ({ x: way * -72, opacity: 0, transition: { duration: 0.18, delay: 0.16 } }),
 } as const;
 
 /** 질문 하나. 나가는 동안에는 눌리지 않게 해, 두 번 눌러 단계를 건너뛰는 일을 막는다. */
@@ -405,7 +405,12 @@ export function TestFlow({ item }: { item: TestItem }) {
                           type="button"
                           className="answer"
                           aria-pressed={run.answers[step.id] === answer}
-                          onClick={() => act({ type: 'answer', id: step.id, answer, isLast, canFix: step.fix !== null })}
+                          onClick={(event) => {
+                          // 나가는 질문은 다시 그려지지 않으므로, 고른 답을 직접 표시해 두고 넘긴다.
+                          event.currentTarget.dataset.picked = '';
+                          navigator.vibrate?.(10);
+                          act({ type: 'answer', id: step.id, answer, isLast, canFix: step.fix !== null });
+                        }}
                         >
                           <svg viewBox="0 0 24 24" aria-hidden="true">
                             <Mark answer={answer} />

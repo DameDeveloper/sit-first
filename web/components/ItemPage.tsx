@@ -10,6 +10,7 @@ import { QuestionList } from './QuestionList';
 import { Bar } from './Bar';
 import { Row } from './Report';
 import { PATHS, Shell } from './Shell';
+import { Spots } from './Spots';
 import { Stage } from './Stage';
 import { TestFlow } from './TestFlow';
 import { Ticker } from './Ticker';
@@ -88,10 +89,12 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <p className="intro">
           AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
         </p>
+        {item.steps.length > 0 && <Spots item={itemKey} steps={item.steps} />}
         <ol className="rows">
           {item.steps.map((step) => (
             <Row
               key={step.id}
+              id={step.id}
               title={PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}
               count={step.answerCount}
               total={step.answerTotal}

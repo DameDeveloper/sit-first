@@ -41,22 +41,18 @@ interface StageProps {
   light?: boolean;
 }
 
-/** 테스트 중에는 2D 도면을 먼저 보여 주고, 3D는 눌러서 본다. 결과 화면은 3D다. 3D를 그릴 수 없으면 도면으로 대신한다. */
+/** 3D를 먼저 보여 주고, 테스트 중에는 2D 도면으로 바꿔 볼 수 있다. 3D를 그릴 수 없으면 도면으로 대신한다. */
 export function Stage({ item, activeId, answers, fixing = false, type, parts = NO_PARTS, onParts, picker = false, light = false }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<ReturnType<typeof createScene> | null>(null);
   const [kind, setKind] = useState(KINDS[item][0]![0]);
   const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading');
-  const [want3d, setWant3d] = useState(false);
+  const [want3d, setWant3d] = useState(true);
   const show3d = activeId === null || want3d;
-  // 한 번이라도 3D를 봐야 모형을 받는다. 만든 장면은 도면으로 돌아가도 남겨 둔다.
-  const [used3d, setUsed3d] = useState(false);
-  if (show3d && !used3d) setUsed3d(true);
 
   useEffect(() => {
     let made: ReturnType<typeof createScene> | undefined;
     let left = false;
-    if (!used3d) return;
     import('./Scene')
       .then(({ createScene }) => {
         if (left || !canvas.current) return;
@@ -68,7 +64,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
       left = true;
       made?.dispose();
     };
-  }, [item, used3d, light]);
+  }, [item, light]);
 
   useEffect(() => {
     // 늦게 끝난 이전 요청이 지금 고른 모형의 상태를 덮지 않게 한다.

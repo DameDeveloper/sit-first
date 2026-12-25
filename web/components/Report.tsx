@@ -5,6 +5,8 @@ import { Dots } from './Dots';
 import { Quote } from './Quote';
 
 interface RowProps {
+  /** 그림(Spots)에서 눌러 내려올 자리 */
+  id?: string;
   title: ReactNode;
   count: number;
   total: number;
@@ -16,9 +18,9 @@ interface RowProps {
 }
 
 /** 단계 하나를 큰 숫자, 점, 답변에서 옮긴 문장으로 보여 준다. */
-export function Row({ title, count, total, most, note, sources, fix }: RowProps) {
+export function Row({ id, title, count, total, most, note, sources, fix }: RowProps) {
   return (
-    <li className="row" style={{ '--weight': count / most } as CSSProperties}>
+    <li id={id} className="row" style={{ '--weight': count / most } as CSSProperties}>
       <div>
         <p className="ratio" aria-hidden="true">
           {count}

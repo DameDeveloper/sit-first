@@ -2,6 +2,7 @@ import {
   AmbientLight,
   type BufferGeometry,
   CanvasTexture,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   DirectionalLight,
@@ -165,6 +166,33 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
     },
   },
 };
+
+/** 지금 확인하는 자리의 부품. 이 부품만 색을 켜고 나머지는 어둡게 낮춘다. */
+const LIT: Record<string, RegExp> = {
+  'chair.check.lumbar': /^lumbar$/,
+  'chair.check.knee-back': /^seat$/,
+  'chair.check.feet': /^(base|gas_)/,
+  'chair.check.armrest': /^arm_pad/,
+  'chair.duration.stay': /^(seat|lumbar|back_mesh)$/,
+  'chair.part.headrest': /^headrest$/,
+  'chair.part.recline': /^(back_mesh|lumbar)$/,
+  'chair.part.legrest': /^legrest$/,
+  'mattress.posture.usual': /^supine_/,
+  'mattress.move.turn-side': /^side_/,
+  'mattress.check.back-gap': /^supine_torso/,
+  'mattress.check.pressure': /^supine_(torso|pelvis)/,
+  'mattress.duration.stay': /^supine_/,
+  'motion.part.raise': /^supine_(head|torso)/,
+  'motion.part.noise': /^adjust_motor/,
+  'mattress.part.seam': /^supine_(torso|pelvis)/,
+  'mattress.part.floor': /^side_(torso|pelvis)/,
+};
+/** 첫 화면에서 색을 입히는 부품. 몸이 직접 닿는 곳이다. */
+const HERO: Record<ItemKey, RegExp> = { chair: /^(seat|lumbar)$/, mattress: /^supine_/ };
+/** 한 곳이 아니라 몸 전체로 느끼는 단계라 다가가지 않는다. */
+const WHOLE = /(usual|stay|turn-side|noise)$/;
+/** 조명을 받아 밝아진 뒤에 화면의 #ff4d00으로 보이도록 조금 노랗고 어둡게 칠한다. */
+const ACCENT = new Color(0xff5f0a).multiplyScalar(0.82);
 
 /** 상체를 올린 침대에서 달라지는 자리 */
 const RAISED: Record<string, Spot[]> = {
@@ -352,6 +380,7 @@ function markTexture(answer: Answer | null): CanvasTexture {
 
 /** light = 밝은 바탕에 놓인 장면. 어두운 무대에 맞춘 바닥빛과 짙은 그림자를 덜어 낸다. */
 export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = false) {
+  const lit = light ? HERO[item] : undefined;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = NeutralToneMapping;
@@ -364,13 +393,13 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  scene.environmentIntensity = item === 'chair' ? 0.45 : 0.4;
+  scene.environmentIntensity = light && item === 'chair' ? 0.6 : item === 'chair' ? 0.45 : 0.4;
   // 누빔과 눌림이 보이도록 낮은 옆빛을 준다.
-  const side = new DirectionalLight(0xfff6e8, item === 'chair' ? 1.6 : 1.35);
+  const side = new DirectionalLight(0xfff6e8, light && item === 'chair' ? 2 : item === 'chair' ? 1.6 : 1.35);
   side.position.set(-3, item === 'chair' ? 3.4 : 1.6, 1.5);
   // 바퀴와 침대 다리가 떠 보이지 않게 바닥에 그림자를 떨어뜨린다.
   side.castShadow = true;
-  side.shadow.mapSize.set(1024, 1024);
+  side.shadow.mapSize.setScalar(light ? 2048 : 1024);
   side.shadow.normalBias = 0.01;
   side.shadow.radius = 4;
   Object.assign(side.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 10 });
@@ -416,7 +445,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
         context.fillRect(0, 0, 256, 256);
       }),
       transparent: true,
-      opacity: light ? 0.3 : 1,
+      opacity: light ? 0.4 : 1,
       depthWrite: false,
     }),
   );
@@ -425,7 +454,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
   else shadow.scale.set(2.5, 1.6, 1);
   turntable.add(shadow);
 
-  const ground = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: light ? 0.16 : 0.45 }));
+  const ground = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: light ? 0.2 : 0.45 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.001;
   ground.receiveShadow = true;
@@ -474,11 +503,47 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
 
   // 의자는 정면에서, 매트리스는 옆에서 비스듬히 내려다본다.
   const camera = new PerspectiveCamera(24, 1, 0.1, 40);
-  const direction = (item === 'chair' ? new Vector3(0, 0.34, 1) : new Vector3(-0.42, 0.62, 1)).normalize();
+  const direction = (item === 'chair' ? new Vector3(0, light ? 0.24 : 0.34, 1) : new Vector3(-0.42, 0.62, 1)).normalize();
   const bounds = new Sphere(
     new Vector3(0, item === 'chair' ? 0.55 : 0.3, 0),
     item === 'chair' ? 0.72 : 1.14,
   );
+  // 확인하는 자리로 다가간 정도(0~1)와 그 자리. 단계가 바뀌면 다음 자리로 이어서 옮겨 간다.
+  let last = 0;
+  let near = 0;
+  let nearing = 0;
+  const look = new Vector3();
+  const looking = new Vector3();
+  let reach = 1;
+
+  /** 부품마다 따로 물들이려고 복사한 재질. 원래 재질은 다른 장면과 같이 쓴다. */
+  let tints: { material: MeshPhysicalMaterial; part: string; own: Color; goal: Color }[] = [];
+  const paint = (root: Group) => {
+    for (const { material } of tints) material.dispose();
+    tints = [];
+    root.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      const material = (node.material as MeshPhysicalMaterial).clone();
+      node.material = material;
+      let named: Object3D | null = node;
+      // 재질이 여럿인 부품은 이름이 한 단계 위에 있다.
+      if (node.parent && !node.parent.userData.part && node.parent.name && node.name.startsWith(node.parent.name)) named = node.parent;
+      tints.push({ material, part: named.name, own: material.color.clone(), goal: material.color.clone() });
+    });
+  };
+  const colour = (on: RegExp | undefined, dim: number) => {
+    for (const { material, part, own, goal } of tints) {
+      if (on?.test(part)) goal.copy(ACCENT).multiplyScalar(/^(thread|border)/.test(material.name) ? 0.7 : 1);
+      else goal.copy(own).multiplyScalar(on ? dim : 1);
+    }
+  };
+  // 첫 화면의 모형은 마우스를 따라 조금 돌고, 화면을 내리면 함께 돈다.
+  let followed = 0;
+  let following = 0;
+  const follow = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') following = (event.clientX / innerWidth - 0.5) * 0.5;
+  };
+  if (light) addEventListener('pointermove', follow, { passive: true });
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // 의자는 비스듬히 서야 등판 두께와 팔걸이 연결이 보인다(rad).
@@ -493,6 +558,15 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
   let move: ((amount: number) => void) | null = null;
   let cast = '';
 
+  /** 모형 전체가 보이는 자리에서, 확인하는 자리 쪽으로 다가간 만큼 카메라를 옮긴다. */
+  const aim = () => {
+    const center = look.clone().applyAxisAngle(new Vector3(0, 1, 0), turntable.rotation.y);
+    center.lerpVectors(bounds.center, center, near * 0.8);
+    camera.position.copy(direction).multiplyScalar((bounds.radius * (1 - 0.42 * near)) / reach).add(center);
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+  };
+
   /** 지금 시각의 자세를 만들어 그린다. 동작 줄이기를 켠 사람에게는 끝난 모습만 보여 준다. */
   const draw = (now: number) => {
     const eased = (since: number, length: number, power = 3) =>
@@ -500,16 +574,30 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     const chair = item === 'chair';
     const enter = eased(entered, chair ? 1600 : 1100, chair ? 4 : 3);
     const sway = still.matches || !swaying ? 0 : Math.sin(now / 2600) * 0.14;
-    turned += (turn - turned) * (still.matches ? 1 : 0.1);
-    turntable.rotation.y = yaw + turned + sway - (1 - enter) * (chair ? 4.4 : 1.6);
+    // 화면 주사율이 달라도 같은 빠르기로 옮겨 간다.
+    const rate = still.matches ? 1 : 1 - Math.exp((last - now) / 170);
+    last = now;
+    turned += (turn - turned) * rate;
+    near += (nearing - near) * rate;
+    look.lerp(looking, rate);
+    followed += ((still.matches ? 0 : following) - followed) * rate * 0.6;
+    const scrolled = light && !still.matches ? (scrollY / innerHeight) * 1.1 : 0;
+    for (const { material, goal } of tints) {
+      material.color.lerp(goal, rate);
+      material.sheenColor?.lerp(goal, rate);
+    }
+    turntable.rotation.y = yaw + turned + sway + followed + scrolled - (1 - enter) * (chair ? 4.4 : 1.6);
     turntable.scale.setScalar(chair ? 0.72 + 0.28 * enter : 0.86 + 0.14 * enter);
+    aim();
     const half = (camera.fov * Math.PI) / 360;
     const pop = eased(marked, 420);
     const size = (2 * Math.tan(half)) / (canvas.clientHeight || 1);
     marks.children.forEach((mark) => {
       // 지금 확인하는 자리는 천천히 커졌다 작아진다.
       const pulse = mark.userData.now && !still.matches ? 1 + Math.sin(now / 260) * 0.1 : 1;
-      mark.scale.setScalar(mark.userData.px * size * pop * pulse);
+      // 낮은 그림에서는 표시가 부품을 가리지 않게 줄인다.
+      const fit = canvas.clientHeight < 300 ? 0.72 : 1;
+      mark.scale.setScalar(mark.userData.px * size * pop * pulse * fit);
     });
     move?.(still.matches ? 1 : Math.sin(now / 450));
     // 화살표는 표시 밖으로 보이도록 화면에서 약 70px 길이를 지킨다.
@@ -553,8 +641,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     // 매트리스는 가로로 길어 좁은 화면에서는 폭에 맞춘다.
     const half = (camera.fov * Math.PI) / 360;
     const fit = item === 'chair' ? Math.min(half, Math.atan(Math.tan(half) * camera.aspect)) : Math.atan(Math.tan(half) * Math.min(camera.aspect, 1.4));
-    camera.position.copy(direction).multiplyScalar(bounds.radius / Math.sin(fit)).add(bounds.center);
-    camera.lookAt(bounds.center);
+    reach = Math.sin(fit);
     camera.updateProjectionMatrix();
     draw(performance.now());
   };
@@ -573,6 +660,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
       if (current !== token) return;
       if (model) turntable.remove(model);
       turntable.add((model = next));
+      paint(model);
       // 처음 나오거나 종류를 바꿀 때만 돌며 들어온다.
       if (modelKey.split('|')[0] !== modelOf(view)) {
         entered = performance.now();
@@ -590,10 +678,20 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     const motion = known && (view.fixing || known.checking) ? known : undefined;
     // motion.turn은 정면에서 잰 각이라, 이미 돌려 둔 만큼 뺀다.
     turn = motion?.turn ? motion.turn - home : 0;
+    const on = view.activeId ? LIT[view.activeId] : lit;
+    colour(on, light ? 1 : 0.5);
+    const spots = view.activeId && !WHOLE.test(view.activeId) ? spotsOf(view, view.activeId) : [];
+    nearing = spots.length > 0 ? 1 : 0;
+    if (spots.length > 0) {
+      looking.set(0, 0, 0);
+      for (const spot of spots) looking.add(new Vector3(...place(spot, view)).divideScalar(spots.length));
+      // 멀리서 처음 다가갈 때는 엉뚱한 곳을 거치지 않고 바로 그쪽으로 간다.
+      if (near < 0.05) look.copy(looking);
+    }
     if (item === 'chair') {
       // 목받침이 있거나 등판이 높으면 그만큼 물러나서 본다.
       const tall = view.type === 'gaming' || (view.type !== 'recliner' && view.parts.includes('headrest'));
-      bounds.set(new Vector3(0, tall ? 0.61 : 0.55, 0), tall ? 0.76 : 0.72);
+      bounds.set(new Vector3(0, tall ? 0.61 : light ? 0.52 : 0.55, 0), tall ? 0.76 : light ? 0.62 : 0.72);
       for (const child of model.children) {
         child.position.set(0, 0, 0);
         child.rotation.set(0, 0, 0);
@@ -680,6 +778,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
 
   function dispose() {
     token++;
+    removeEventListener('pointermove', follow);
+    for (const { material } of tints) material.dispose();
     cancelAnimationFrame(loop);
     resized.disconnect();
     seen.disconnect();
