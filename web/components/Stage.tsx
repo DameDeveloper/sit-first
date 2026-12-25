@@ -73,9 +73,11 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
     };
   }, [scene, kind, type, activeId, answers, fixing, parts]);
 
+  const choosing = picker && !SINGLE.includes(type ?? '');
+
   // 캔버스는 실패해도 남겨 둔다. 다시 받아지면 같은 자리에 그린다.
   return (
-    <div className={picker || onParts ? 'model picker' : 'model'} data-word={WORDS[item].act}>
+    <div className={choosing || onParts ? 'model picker' : 'model'} data-word={WORDS[item].act}>
       <canvas ref={canvas} aria-hidden="true" hidden={state === 'failed'} />
       {state === 'failed' && (
         <Figure
@@ -104,7 +106,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
           })}
         </div>
       )}
-      {picker && !SINGLE.includes(type ?? '') && (
+      {choosing && (
         <div className="kinds" role="group" aria-label="모형 모양">
           <span aria-hidden="true">모형 모양</span>
           {KINDS[item].map(([key, name]) => (

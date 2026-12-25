@@ -139,7 +139,7 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
     spots: {
       'chair.check.lumbar': [[0, 0.56, -0.18]],
       'chair.check.knee-back': [[-0.11, 0.44, 0.31]],
-      'chair.check.feet': [[0.08, 0.03, 0.4]],
+      'chair.check.feet': [[0.08, 0.08, 0.38]],
       'chair.check.armrest': [
         [-0.348, 0.59, 0.05],
         [0.348, 0.59, 0.05],
