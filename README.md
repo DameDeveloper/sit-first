@@ -95,7 +95,7 @@ GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까�
 npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --compress meshopt --texture-compress webp --texture-size 512 --join false --flatten false --palette false --instance false --simplify-ratio 0.15 --simplify-error 0.0008
 ```
 
-공유 그림의 의자·매트리스는 `web/og-art/`의 렌더 그림입니다. 같은 폴더의 `share-font.ttf`는 공유 그림용으로, Wanted Sans에서 그림 생성기가 읽지 못하는 레이아웃 표(GSUB, GPOS, GDEF)를 빼고 이름을 바꾼 것입니다(SIL OFL, `OFL.txt`).
+공유 그림의 의자·매트리스는 `web/og-art/`에 있는, 사이트의 3D 화면을 찍은 그림입니다. 같은 폴더의 `share-font.ttf`는 공유 그림용으로, Wanted Sans에서 그림 생성기가 읽지 못하는 레이아웃 표(GSUB, GPOS, GDEF)를 빼고 이름을 바꾼 것입니다(SIL OFL, `OFL.txt`).
 
 ## 단계를 고르는 기준
 

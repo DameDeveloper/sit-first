@@ -32,8 +32,8 @@ function Dots({ question: { tried, total } }: { question: AskedQuestion }) {
             width: 64,
             height: 64,
             borderRadius: 32,
-            border: '6px solid #17191a',
-            background: index < tried ? '#17191a' : '#ffffff',
+            border: '6px solid #121a38',
+            background: index < tried ? '#121a38' : '#ffffff',
           }}
         />
       ))}
@@ -44,16 +44,19 @@ function Dots({ question: { tried, total } }: { question: AskedQuestion }) {
 async function draw(item: TestItem | undefined, question: AskedQuestion | undefined) {
   const source = `출처: GenRank.com, ${formatDay(DATA.weekFrom)} 주부터 ${formatDay(DATA.weekTo)} 주까지`;
   let headline = '';
-  let detail = '';
+  let details: string[] = [];
   let picture: ReactNode = null;
   if (item) {
     const { contrast } = DATA;
     headline = `AI가 직접 ${tryVerb(item.key)} 보라길래`;
-    detail = `${item.name} 답변 ${item.total}편 중 ${item.tried}편. ${contrast.name}은 ${contrast.total}편 중 ${contrast.tried}편.`;
+    details = [
+      `${item.name} 답변 ${item.total}편 중 ${item.tried}편.`,
+      `${contrast.name}은 ${contrast.total}편 중 ${contrast.tried}편.`,
+    ];
     picture = <img src={await artUrl(item.key)} width={508} height={460} style={{ borderRadius: 32 }} alt="" />;
   } else if (question) {
     headline = `“${question.text}”`;
-    detail = questionLine(question);
+    details = [questionLine(question)];
     picture = <Dots question={question} />;
   }
   const font = await readFile(join(process.cwd(), 'og-art/share-font.ttf'));
@@ -66,9 +69,9 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
         width: '100%',
         height: '100%',
         padding: '56px 72px 48px',
-        background: '#eef0f0',
-        borderBottom: '24px solid #ecc000',
-        color: '#17191a',
+        background: '#dfe5f5',
+        borderBottom: '24px solid #ffc71f',
+        color: '#121a38',
         fontFamily: 'SitFirst Share',
         wordBreak: 'keep-all',
       }}
@@ -84,7 +87,11 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
       >
         <div style={{ display: 'flex', flexDirection: 'column', width: item ? 500 : 1056 }}>
           <div style={{ fontSize: item ? 92 : 72, lineHeight: 1.15, textWrap: 'balance' }}>{headline}</div>
-          <div style={{ fontSize: 42, lineHeight: 1.35, marginTop: 20 }}>{detail}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: item ? 40 : 42, lineHeight: 1.35, marginTop: 20 }}>
+            {details.map((line) => (
+              <div key={line}>{line}</div>
+            ))}
+          </div>
         </div>
         {picture}
       </div>
