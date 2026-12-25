@@ -12,6 +12,16 @@ AI에게 의자를 추천해 달라고 물으면 답변 26편 중 20편이 직�
 3. 매장 의자에 이름을 붙이고 같은 순서로 해 봅니다.
 4. 내 의자보다 나은 곳과 못한 곳을 보고, 문장으로 보냅니다.
 
+첫 단계에서 종류를 고르면 확인할 단계가 달라집니다. 구성이 다른 의자끼리는 양쪽에 다 있는 단계만 견줍니다.
+
+| 종류 | 더해지는 단계 | AI 답변의 근거 |
+|---|---|---|
+| 의자: 목받침 | 목받침 | 없음 |
+| 의자: 등 젖히기 | 등 젖히기 | 있음 |
+| 의자: 다리 받침 | 다리 받침 | 없음 |
+| 매트리스: 각도 조절 | 각도 올리기, 모터 소음 | 있음 |
+| 매트리스: 접이식 | 접히는 선, 바닥 느낌 | 없음 |
+
 매트리스도 같은 방식입니다. 다만 매트리스는 그 자리에서 고칠 수 없어 2번이 없습니다. 답은 쓰는 사람의 기기에만 저장됩니다.
 
 출처: [GenRank.com](https://www.genrank.com)
@@ -77,7 +87,7 @@ GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까�
 
 ## 3D 모형
 
-화면의 의자(메시, 패드, 척추 뼈대)와 매트리스(스프링, 메모리폼, 라텍스)는 `web/public/models/`의 GLB를 three.js로 그립니다. 고치는 단계에서는 해당 부품이 움직이고, 3D를 그릴 수 없으면 선 그림으로 대신합니다. 보기용 모형이며 눌림은 하중 계산이 아닙니다.
+화면의 의자(메시, 패드, 척추 뼈대, 게이밍, 리클라이너)와 매트리스(스프링, 메모리폼, 라텍스, 접이식)는 `web/public/models/`의 GLB를 three.js로 그립니다. 고치는 단계에서는 해당 부품이 움직이고, 3D를 그릴 수 없으면 선 그림으로 대신합니다. 사무용 의자의 목받침과 다리 받침은 `chair-*-parts.glb`에 따로 있고, 게이밍 의자의 다리 받침은 메시 의자의 것을 씁니다. 각도 조절로 올라간 침대만 받은 모형이 없어 `web/components/sceneParts.ts`에서 휘어 만듭니다. 보기용 모형이며 눌림은 하중 계산이 아닙니다.
 
 원본 GLB는 저장소에 없습니다. 바뀐 원본은 아래처럼 줄여 넣습니다. 부품 이름으로 움직이므로 `join`과 `flatten`은 꺼야 합니다.
 
@@ -93,15 +103,17 @@ npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --com
 - "요추 지지대 높이를 조절할 수 있습니다" 같은 제품 설명은 세지 않고, "허리받침이 허리에 맞는지 확인하세요"처럼 몸으로 확인하라는 문장만 셉니다. "추천 이유: 매장에서 누워보고 살 수 있다는 장점" 같은 매장 설명과 후기 제목도 세지 않습니다.
 - 단계 후보는 `pipeline/extract.py`에 규칙으로 적어 두었고, 답변에서 확인된 것만 남습니다. 답변 수, 시간, 발췌문은 API 답변에서 나옵니다. 화면에서 묻는 말은 `web/lib/prompts.ts`에 적은 틀입니다.
 - 고치는 법은 조절할 부위와 몸에 맞는 기준을 함께 말한 답변이 2편 이상일 때만 보여 줍니다. "높이 조절이 가능한 제품이 좋습니다"처럼 제품을 고르라는 문장은 세지 않습니다.
-- 출처가 없는 단계나 고치는 법이 있으면 빌드가 멈춥니다.
+- 기본 단계나 고치는 법에 출처가 없으면 빌드가 멈춥니다.
+- 종류별 단계(`web/lib/shapes.ts`)는 근거를 찾지 못해도 보여 주되, 화면에 "AI 답변에는 없는 일반 확인"이라고 적습니다. 새 주에 근거가 생기거나 사라지면 표시도 저절로 바뀝니다.
 
 ## 답변을 받은 질문
 
 - 의자: [허리에 좋은 사무용 의자 추천해 줘](https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair)
+- 각도 조절 침대(종류별 단계에만 쓰고 매트리스 답변 수에는 넣지 않음): [모션베드 괜찮은 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-motion-bed)
 - 노트북(비교용): [대학생 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general), [가성비 좋은 고성능 노트북은?](https://www.genrank.com/ko-kr/q/budget-laptops-strong-performance-ko), [게이밍 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general-2), [일상 업무에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-everyday-productivity-ko), [소프트웨어 개발에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-software-development-ko)
 - 매트리스: [가장 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/mattresses-overall-ko), [가성비 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/affordable-mattresses-ko), [허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?](https://www.genrank.com/ko-kr/q/mattress-brands-back-pain), [라텍스 매트리스 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-latex), [50만원 이하 퀸사이즈 매트리스 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam), [스프링 매트리스 좋은 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-spring)
 
-질문 12개는 `/q/{질문 이름}` 주소에 페이지가 하나씩 있습니다. 주별 답변 수, 그 질문의 답변이 확인하라고 한 것, 다르게 물었을 때의 차이를 보여 줍니다. 같은 매트리스라도 허리를 물으면 25편 중 24편이, 50만원 이하를 물으면 26편 중 3편이 누워 보라고 했습니다.
+각도 조절 침대를 뺀 질문 12개는 `/q/{질문 이름}` 주소에 페이지가 하나씩 있습니다. 주별 답변 수, 그 질문의 답변이 확인하라고 한 것, 다르게 물었을 때의 차이를 보여 줍니다. 같은 매트리스라도 허리를 물으면 25편 중 24편이, 50만원 이하를 물으면 26편 중 3편이 누워 보라고 했습니다.
 
 공유 그림(`/og/*.png`)은 빌드할 때 같은 자료로 그립니다.
 
@@ -121,4 +133,4 @@ npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --com
 
 - Claude Code: 데이터 수집·추출 스크립트, 화면 코드와 그림, 문서 초안 작성
 - Next.js, React, TypeScript, three.js, Python 표준 라이브러리
-- 글꼴: Wanted Sans (원티드랩, SIL OFL)
+- 글꼴: 화면은 IBM Plex Sans KR (IBM, SIL OFL), 공유 그림은 Wanted Sans (원티드랩, SIL OFL)

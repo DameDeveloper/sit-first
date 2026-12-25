@@ -1,5 +1,5 @@
 export type ItemKey = 'chair' | 'mattress';
-export type StepKind = 'gear' | 'posture' | 'move' | 'check' | 'duration';
+export type StepKind = 'gear' | 'posture' | 'move' | 'check' | 'part' | 'duration';
 
 export interface StepSource {
   questionSlug: string;
@@ -30,6 +30,8 @@ export interface TryCount {
 export interface TestItem extends TryCount {
   key: ItemKey;
   steps: TestStep[];
+  /** 일부 모델에만 있는 부분을 묻는 단계 가운데 답변에서 근거를 찾은 것 */
+  parts: TestStep[];
 }
 
 /** AI에게 물은 말 하나와 그 답변을 센 결과 */
@@ -71,8 +73,16 @@ export interface RefreshStatus {
 export type Answer = 0 | 1 | 2;
 export type Answers = Record<string, Answer>;
 
+/** 의자나 매트리스의 종류와, 거기 달린 부분 */
+export interface Shape {
+  type: string;
+  parts: string[];
+}
+
 export interface Trial {
   name: string;
+  /** 종류를 고르기 전에 남긴 기록에는 없다. */
+  shape?: Shape;
   answers: Answers;
   /** 고치기 전의 답. 고치고 다시 답한 곳만 들어 있다. */
   before?: Answers;

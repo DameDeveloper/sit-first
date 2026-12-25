@@ -1,12 +1,16 @@
 import raw from '@/data/steps.json';
 import { PROMPTS } from './prompts';
+import { allSteps } from './shapes';
 import type { ItemKey, StepsFile, TestItem } from './types';
 
 export const DATA = raw as StepsFile;
 
 // 출처가 없거나 물을 말이 없는 단계가 섞이면 빌드를 멈춘다.
 for (const item of DATA.items) {
-  for (const step of item.steps) {
+  const known = allSteps(item);
+  for (const { id } of known) if (!PROMPTS[id]) throw new Error(`문구가 없는 단계입니다: ${id}`);
+  for (const step of [...item.steps, ...item.parts]) {
+    if (!known.some(({ id }) => id === step.id)) throw new Error(`종류에 넣지 않은 단계입니다: ${step.id}`);
     if (step.sources.length === 0) throw new Error(`출처가 없는 단계입니다: ${step.id}`);
     if (!PROMPTS[step.id]) throw new Error(`문구가 없는 단계입니다: ${step.id}`);
     if (step.fix && (step.fix.sources.length === 0 || !PROMPTS[step.id]?.fix)) {

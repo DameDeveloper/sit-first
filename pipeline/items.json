@@ -1,5 +1,6 @@
 [
   {"key": "chair", "name": "의자", "search": "사무용 의자", "match": "의자", "exclude": "안마|캠핑|유아|식탁", "questions": 10, "weeks": 4, "role": "test"},
   {"key": "mattress", "name": "매트리스", "search": "매트리스", "match": "매트리스", "exclude": "토퍼|렌탈|청소", "questions": 10, "weeks": 4, "role": "test"},
+  {"key": "motion", "name": "각도 조절 침대", "search": "매트리스", "match": "모션베드", "exclude": "렌탈", "questions": 1, "weeks": 4, "role": "part", "of": "mattress"},
   {"key": "laptop", "name": "노트북", "search": "노트북", "match": "노트북", "exclude": "가방|거치대|파우치|프로그램", "questions": 10, "weeks": 4, "role": "contrast"}
 ]

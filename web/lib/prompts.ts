@@ -91,6 +91,27 @@ export const PROMPTS: Record<string, Prompt> = {
     labels: ['편해요', '애매해요', '불편해요'],
     points: [{ x: 168, y: 206 }],
   },
+  'chair.part.headrest': {
+    short: '목받침',
+    question: '목받침이 목에 편하게 닿나요?',
+    how: '기대앉아 앞을 보세요. 머리가 앞으로 밀리면 맞지 않아요.',
+    labels: ['편해요', '애매해요', '밀거나 안 닿아요'],
+    points: [{ x: 128, y: 66 }],
+  },
+  'chair.part.recline': {
+    short: '등 젖히기',
+    question: '뒤로 기대도 편하게 받쳐 주나요?',
+    how: '등받이를 젖혀 허리가 뜨거나 확 넘어가지 않는지 보세요.',
+    labels: ['받쳐 줘요', '애매해요', '뜨거나 넘어가요'],
+    points: [{ x: 112, y: 110 }],
+  },
+  'chair.part.legrest': {
+    short: '다리 받침',
+    question: '다리 받침이 종아리를 편하게 받치나요?',
+    how: '받침을 펴고 다리를 올려 무릎 뒤가 눌리지 않는지 보세요.',
+    labels: ['편해요', '애매해요', '눌리거나 떠요'],
+    points: [{ x: 240, y: 236 }],
+  },
   'mattress.posture.usual': {
     short: '평소 자세',
     question: '평소 자는 자세로 편한가요?',
@@ -129,9 +150,39 @@ export const PROMPTS: Record<string, Prompt> = {
     labels: ['편해요', '애매해요', '불편해요'],
     points: [{ x: 200, y: 190 }],
   },
+  'motion.part.raise': {
+    short: '각도 올리기',
+    question: '상체를 올려도 허리와 목이 편한가요?',
+    how: '자주 쓸 각도로 올려 허리가 뜨지 않는지 보세요.',
+    labels: ['편해요', '애매해요', '뜨거나 불편해요'],
+    points: [{ x: 150, y: 188 }],
+  },
+  'motion.part.noise': {
+    short: '모터 소음',
+    question: '움직일 때 소리와 떨림이 괜찮나요?',
+    how: '누운 채로 각도를 끝까지 올렸다 내려 보세요.',
+    labels: ['괜찮아요', '애매해요', '거슬려요'],
+    points: [{ x: 180, y: 262 }],
+  },
+  'mattress.part.seam': {
+    short: '접히는 선',
+    question: '접히는 선이 배기지 않나요?',
+    how: '접히는 선이 등과 골반 아래에 오게 누워 보세요.',
+    labels: ['안 배겨요', '애매해요', '배겨요'],
+    points: [{ x: 134, y: 216 }, { x: 228, y: 216 }],
+  },
+  'mattress.part.floor': {
+    short: '바닥 느낌',
+    question: '바닥이 느껴지지 않나요?',
+    how: '옆으로 누워 어깨와 골반이 바닥에 닿는 느낌인지 보세요.',
+    labels: ['안 느껴져요', '애매해요', '느껴져요'],
+    points: [{ x: 212, y: 262 }],
+  },
 };
 
 export interface ItemWords {
+  /** 종류를 고르는 버튼 묶음의 이름 */
+  type: string;
   /** 첫 테스트 대상 */
   mine: string;
   /** 매장에서 견줄 대상 */
@@ -143,6 +194,7 @@ export interface ItemWords {
 
 export const WORDS: Record<ItemKey, ItemWords> = {
   chair: {
+    type: '의자 종류',
     mine: '지금 의자',
     store: '매장 의자',
     act: '앉아',
@@ -150,6 +202,7 @@ export const WORDS: Record<ItemKey, ItemWords> = {
     placeholder: '예: 매장 입구 검은 의자',
   },
   mattress: {
+    type: '매트리스 종류',
     mine: '집 매트리스',
     store: '매장 매트리스',
     act: '누워',

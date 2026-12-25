@@ -1,12 +1,15 @@
 import {
   AmbientLight,
+  type BufferGeometry,
   CanvasTexture,
   ConeGeometry,
   CylinderGeometry,
   DirectionalLight,
   Group,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
+  type MeshPhysicalMaterial,
   NeutralToneMapping,
   Object3D,
   PerspectiveCamera,
@@ -25,13 +28,18 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { ItemKey, Answer, Answers } from '@/lib/types';
+import { disposeOwn, raise, raiseBed } from './sceneParts';
 
 export interface View {
   kind: string;
+  /** 종류(shapes.ts의 TYPES). 게이밍 의자와 리클라이너는 모형이 따로 있다. */
+  type?: string;
   activeId: string | null;
   answers: Answers;
   /** 고치는 중이면 그 단계의 부품이 움직인다. */
   fixing: boolean;
+  /** 달린 부분(shapes.ts의 PARTS) */
+  parts: string[];
 }
 
 type Spot = [number, number, number];
@@ -39,13 +47,16 @@ type Spot = [number, number, number];
 /** 몸이 닿는 자리. 좌표는 m, Y가 위. 의자는 앞이 +Z, 매트리스는 머리가 -X다. */
 const SPOTS: Record<string, Spot[]> = {
   'chair.check.lumbar': [[0, 0.64, -0.16]],
-  'chair.check.knee-back': [[0, 0.43, 0.27]],
+  'chair.check.knee-back': [[-0.11, 0.43, 0.27]],
   'chair.check.feet': [[0.08, 0.09, 0.22]],
   'chair.check.armrest': [
     [-0.29, 0.67, 0.01],
     [0.29, 0.67, 0.01],
   ],
-  'chair.duration.stay': [[0, 0.46, 0.04]],
+  'chair.duration.stay': [[0.09, 0.48, 0]],
+  'chair.part.headrest': [[0, 1.2, -0.23]],
+  'chair.part.recline': [[0, 0.9, -0.24]],
+  'chair.part.legrest': [[0, 0.23, 0.29]],
   'mattress.posture.usual': [[0, 0.64, 0]],
   'mattress.move.turn-side': [[-0.4, 0.76, 0]],
   'mattress.check.back-gap': [[-0.1, 0.6, 0.1]],
@@ -54,6 +65,13 @@ const SPOTS: Record<string, Spot[]> = {
     [0.08, 0.62, 0.15],
   ],
   'mattress.duration.stay': [[0.45, 0.62, 0]],
+  'motion.part.raise': [[-0.2, 0.62, 0]],
+  'motion.part.noise': [[0.1, 0.16, 0.55]],
+  'mattress.part.seam': [
+    [-0.333, 0.38, 0.4],
+    [0.333, 0.38, 0.4],
+  ],
+  'mattress.part.floor': [[0.08, 0.32, 0.56]],
 };
 
 interface Motion {
@@ -62,16 +80,131 @@ interface Motion {
   by?: Spot;
   /** 직선 이동 대신 X축 피벗을 중심으로 기울이는 부품. 피벗(m)과 끝까지의 각(rad) */
   tilt?: { pivot: Spot; angle: number };
+  /** 기울이면서 앞(+Z)으로 밀려 나오는 거리(m)와, 다 나오는 각(rad). 받침대는 밀리기만 한다. */
+  slide?: { out: number; until: number; rail: string };
   /** 고치는 동안 표시를 둘 곳. 지금 확인하는 자리가 움직이는 부품 밖일 때만 적는다. */
   mark?: Spot;
+  /** 정면에서는 움직임이 안 보일 때 의자를 돌릴 각(rad) */
+  turn?: number;
+  /** 고칠 때가 아니라 확인할 때 움직인다. 제자리에서 한쪽으로만 간다. */
+  checking?: boolean;
+  /** 움직이는 부품에 얹혀 같이 움직일 표시 */
+  carries?: string[];
 }
 
+const rad = MathUtils.degToRad;
+
+/** 축과 범위는 모형과 함께 받은 pivots.md의 값이다. */
 const MOTIONS: Record<string, Motion> = {
   'chair.check.lumbar': { parts: ['lumbar'], tilt: { pivot: [0, 0.612, -0.746], angle: -0.1058 } },
-  'chair.check.knee-back': { parts: ['seat', 'seat_pan'], by: [0, 0, 0.05] },
+  'chair.check.knee-back': { parts: ['seat', 'seat_pan', 'legrest', 'legrest_arm'], by: [0, 0, 0.05], turn: 0.95 },
   'chair.check.feet': { parts: (name) => !/^(base|gas_sleeve|caster)/.test(name), by: [0, -0.06, 0], mark: [0, 0.46, 0.14] },
   'chair.check.armrest': { parts: ['arm_pad_l', 'arm_pad_r', 'arm_post_l', 'arm_post_r'], by: [0, 0.045, 0] },
+  'chair.part.recline': {
+    parts: ['back_frame', 'back_mesh', 'back_spine', 'lumbar', 'headrest', 'headrest_mount'],
+    tilt: { pivot: [0, 0.314, -0.092], angle: rad(-24) },
+    turn: 0.95,
+    checking: true,
+    carries: ['chair.check.lumbar', 'chair.part.headrest'],
+  },
+  'chair.part.legrest': {
+    parts: ['legrest', 'legrest_arm'],
+    tilt: { pivot: [0, 0.338, 0.235], angle: rad(-72) },
+    slide: { out: 0.042, until: rad(40), rail: 'legrest_arm' },
+    turn: 0.95,
+    checking: true,
+  },
 };
+
+/** 모형이 따로 있는 종류에서 달라지는 자리와 움직임. null은 그 의자에서 조절되지 않는 부품이다. */
+const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<string, Motion | null> }> = {
+  gaming: {
+    spots: {
+      'chair.check.lumbar': [[0, 0.64, -0.18]],
+      'chair.check.knee-back': [[-0.11, 0.46, 0.26]],
+      'chair.part.headrest': [[0, 1.16, -0.27]],
+      'chair.part.recline': [[0, 0.9, -0.23]],
+    },
+    motions: {
+      'chair.check.lumbar': { parts: ['lumbar'], tilt: { pivot: [0, 0.613, -0.746], angle: rad(-4.4) } },
+      'chair.check.knee-back': null,
+      'chair.part.recline': { ...MOTIONS['chair.part.recline']!, tilt: { pivot: [0, 0.418, -0.205], angle: rad(-30) } },
+      // 좌판이 더 앞으로 나와 있어 받침도 더 나와야 닿지 않는다.
+      'chair.part.legrest': {
+        ...MOTIONS['chair.part.legrest']!,
+        slide: { out: 0.08, until: rad(40), rail: 'legrest_arm' },
+      },
+    },
+  },
+  recliner: {
+    spots: {
+      'chair.check.lumbar': [[0, 0.56, -0.18]],
+      'chair.check.knee-back': [[-0.11, 0.44, 0.31]],
+      'chair.check.feet': [[0.08, 0.03, 0.4]],
+      'chair.check.armrest': [
+        [-0.348, 0.59, 0.05],
+        [0.348, 0.59, 0.05],
+      ],
+      'chair.duration.stay': [[0.09, 0.46, 0]],
+      'chair.part.headrest': [[0, 0.96, -0.33]],
+      'chair.part.recline': [[0, 0.78, -0.28]],
+      'chair.part.legrest': [[0, 0.19, 0.33]],
+    },
+    motions: {
+      'chair.check.lumbar': { parts: ['lumbar'], tilt: { pivot: [0, 0.457, -0.701], angle: rad(-4.7) } },
+      'chair.check.knee-back': null,
+      'chair.check.feet': null,
+      'chair.check.armrest': null,
+      'chair.part.recline': { ...MOTIONS['chair.part.recline']!, tilt: { pivot: [0, 0.408, -0.238], angle: rad(-34) } },
+      'chair.part.legrest': {
+        ...MOTIONS['chair.part.legrest']!,
+        tilt: { pivot: [0, 0.318, 0.252], angle: rad(-82) },
+        slide: { out: 0.078, until: rad(34), rail: 'legrest_arm' },
+      },
+    },
+  },
+};
+
+const spotsOf = ({ type = '' }: View, id: string) => VARIANTS[type]?.spots[id] ?? SPOTS[id] ?? [];
+
+function motionOf({ type = '' }: View, id: string): Motion | undefined {
+  const own = VARIANTS[type]?.motions[id];
+  return own === null ? undefined : (own ?? MOTIONS[id]);
+}
+
+/** 이만큼 기울었을 때 밀려 나온 거리(m) */
+const slid = ({ slide }: Motion, angle: number) =>
+  slide ? slide.out * MathUtils.smoothstep(Math.abs(angle), 0, slide.until) : 0;
+
+/** 부품을 축에서 기울인다. 받침대는 기울지 않고 밀려 나오기만 한다. */
+function lean(parts: Object3D[], motion: Motion, angle: number) {
+  const pivot = new Vector3(...motion.tilt!.pivot);
+  for (const part of parts) {
+    part.rotation.x = part.userData.part === motion.slide?.rail ? 0 : angle;
+    part.position.copy(pivot).sub(pivot.clone().applyEuler(part.rotation));
+    part.position.z += slid(motion, angle);
+  }
+}
+
+/** 받은 의자의 노란 천을 흔한 옅은 회색으로 바꾼다. 검은색은 어두운 무대에 묻힌다. */
+const UPHOLSTERY: Record<string, number> = {
+  pu_yellow: 0xa4a9b0,
+  fabric_yellow: 0xa4a9b0,
+  border_yellow: 0x999ea6,
+  thread_yellow: 0x7f858e,
+};
+
+function recolor(root: Group): Group {
+  root.traverse((node) => {
+    const color = node instanceof Mesh ? UPHOLSTERY[node.material.name] : undefined;
+    if (color === undefined) return;
+    const { material } = node as Mesh<BufferGeometry, MeshPhysicalMaterial>;
+    material.color.set(color);
+    // 천의 결에 도는 빛도 노란색이라 같이 바꾼다.
+    material.sheenColor?.set(color);
+  });
+  return root;
+}
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<Group>>();
@@ -79,7 +212,7 @@ const cache = new Map<string, Promise<Group>>();
 function fetchModel(name: string): Promise<Group> {
   let model = cache.get(name);
   if (!model) {
-    model = loader.loadAsync(`/models/${name}.glb`).then((gltf) => gltf.scene);
+    model = loader.loadAsync(`/models/${name}.glb`).then((gltf) => recolor(gltf.scene));
     model.catch(() => cache.delete(name));
     cache.set(name, model);
   }
@@ -97,29 +230,62 @@ function findParts(root: Object3D, parts: Motion['parts']): Object3D[] {
   return found;
 }
 
-async function build(item: ItemKey, view: View): Promise<Group> {
+const poseOf = ({ activeId }: View) =>
+  activeId === 'mattress.move.turn-side' || activeId === 'mattress.part.floor' ? 'side' : 'supine';
+
+/** 접이식은 침대틀 없이 바닥에 놓인 얇은 매트리스라 윗면이 이만큼 낮다(m). */
+const FOLD_DROP = 0.27;
+
+/** 매트리스 모형의 모양. 옆으로 누울 때는 각도를 내린다. */
+const bedOf = (view: View) =>
+  view.parts.includes('fold') ? 'fold' : view.parts.includes('adjust') && poseOf(view) === 'supine' ? 'adjust' : null;
+
+const modelOf = ({ type = '', kind }: View) => (type in VARIANTS ? type : kind);
+
+/** 일부 의자에만 달린 부분. 이름 앞부분이 shapes.ts의 PARTS와 같다. */
+const optional = (name: string) => /^(headrest|legrest)/.exec(name)?.[0];
+
+async function buildChair(view: View): Promise<Group> {
   const root = new Group();
-  if (item === 'chair') {
-    const chair = (await fetchModel(`chair-${view.kind}`)).clone();
+  const model = modelOf(view);
+  const files = [`chair-${model}`];
+  // 게이밍 의자에는 다리 받침이 없어 메시 의자의 것을 빌린다. 리클라이너에는 둘 다 있다.
+  if (model === 'gaming' ? view.parts.includes('legrest') : model !== 'recliner' && view.parts.some(optional)) {
+    files.push(`chair-${model === 'gaming' ? 'mesh' : model}-parts`);
+  }
+  const have = new Set<string>();
+  for (const source of await Promise.all(files.map(fetchModel))) {
+    const chair = source.clone();
     const top = chair.getObjectByName('chair') ?? chair;
     // glTF의 chair 노드가 mm, Z-up을 m, Y-up으로 바꾼다. 부품은 바깥 좌표에서 옮기도록 하나씩 감싼다.
     top.updateWorldMatrix(true, true);
-    for (const node of [...top.children]) {
+    const nodes = top.children.filter(({ name }) => {
+      const part = optional(name);
+      return !part || (view.parts.includes(part) && !have.has(part));
+    });
+    for (const node of nodes) {
       const holder = new Group();
       holder.userData.part = node.name;
       holder.attach(node);
       root.add(holder);
+      have.add(node.name);
     }
-    return root;
   }
-  const pose = view.activeId === 'mattress.move.turn-side' ? 'side' : 'supine';
-  const [bed, body] = await Promise.all([fetchModel(`${view.kind}-bed`), fetchModel(`${view.kind}-${pose}`)]);
+  return root;
+}
+
+async function build(item: ItemKey, view: View): Promise<Group> {
+  if (item === 'chair') return buildChair(view);
+  const root = new Group();
+  const shape = bedOf(view);
+  const kind = shape === 'fold' ? 'fold' : view.kind;
+  const [bed, body] = await Promise.all([fetchModel(`${kind}-bed`), fetchModel(`${kind}-${poseOf(view)}`)]);
   const flat = bed.clone();
   const top = flat.getObjectByName('top_flat');
   // 누운 모형에는 눌린 윗면이 따로 있어 평평한 윗면은 뺀다.
   if (top) top.visible = false;
   root.add(flat, body.clone());
-  return root;
+  return shape === 'adjust' ? raiseBed(root) : root;
 }
 
 function canvasTexture(size: number, draw: (context: CanvasRenderingContext2D) => void): CanvasTexture {
@@ -141,11 +307,11 @@ function markTexture(answer: Answer | null): CanvasTexture {
       context.fill();
     };
     circle(64, '#ffffff');
-    circle(56, '#17191a');
-    circle(42, answer === null ? '#ecc000' : '#ffffff');
-    if (answer === null) circle(20, '#17191a');
-    if (answer === 2) circle(42, '#17191a');
-    if (answer === 1) circle(42, '#17191a', Math.PI / 2, (Math.PI * 3) / 2);
+    circle(56, '#121a38');
+    circle(42, answer === null ? '#ffc71f' : '#ffffff');
+    if (answer === null) circle(20, '#121a38');
+    if (answer === 2) circle(42, '#121a38');
+    if (answer === 1) circle(42, '#121a38', Math.PI / 2, (Math.PI * 3) / 2);
   });
 }
 
@@ -158,10 +324,10 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  scene.environmentIntensity = item === 'chair' ? 0.9 : 0.55;
+  scene.environmentIntensity = item === 'chair' ? 0.65 : 0.55;
   // 누빔과 눌림이 보이도록 낮은 옆빛을 준다.
-  const side = new DirectionalLight(0xffffff, item === 'chair' ? 0.8 : 1.6);
-  side.position.set(-3, 1.6, 1.5);
+  const side = new DirectionalLight(0xffffff, item === 'chair' ? 1.8 : 1.6);
+  side.position.set(-3, item === 'chair' ? 2.4 : 1.6, 1.5);
   // 어두운 무대에서 짙은 부품의 윤곽이 보이도록 뒤에서도 비춘다.
   const rim = new DirectionalLight(0xffffff, 1.4);
   rim.position.set(2, 2.5, -2.5);
@@ -170,13 +336,36 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   const turntable = new Group();
   scene.add(turntable);
 
+  // 발밑의 밝은 바닥이 있어야 그림자가 보이고 모형이 공간에 선 것처럼 보인다.
+  const floor = new Mesh(
+    new PlaneGeometry(1, 1),
+    new MeshBasicMaterial({
+      map: canvasTexture(256, (context) => {
+        const glow = context.createRadialGradient(128, 128, 0, 128, 128, 128);
+        glow.addColorStop(0, 'rgba(170,190,255,0.3)');
+        glow.addColorStop(0.55, 'rgba(120,145,235,0.09)');
+        glow.addColorStop(1, 'rgba(120,145,235,0)');
+        context.fillStyle = glow;
+        context.fillRect(0, 0, 256, 256);
+      }),
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.003;
+  floor.renderOrder = -1;
+  // 캔버스 끝에서 잘리지 않을 만큼만 편다.
+  floor.scale.set(item === 'chair' ? 1.25 : 2.6, item === 'chair' ? 1.25 : 1.8, 1);
+  turntable.add(floor);
+
   const shadow = new Mesh(
     new PlaneGeometry(1, 1),
     new MeshBasicMaterial({
       map: canvasTexture(256, (context) => {
         const fade = context.createRadialGradient(128, 128, 20, 128, 128, 128);
-        fade.addColorStop(0, 'rgba(23,25,26,0.34)');
-        fade.addColorStop(1, 'rgba(23,25,26,0)');
+        fade.addColorStop(0, 'rgba(6,10,32,0.7)');
+        fade.addColorStop(1, 'rgba(6,10,32,0)');
         context.fillStyle = fade;
         context.fillRect(0, 0, 256, 256);
       }),
@@ -191,12 +380,12 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
 
   const marks = new Group();
   turntable.add(marks);
-  // 고치는 부품이 움직이는 방향. 흰 화살표에 어두운 테를 둘러 노란 부품 위에서도 보이게 한다.
+  // 고치는 부품이 움직이는 방향. 흰 화살표에 어두운 테를 둘러 밝은 부품 위에서도 보이게 한다.
   const arrows = new Group();
   turntable.add(arrows);
   const shaft = new CylinderGeometry(0.008, 0.008, 1, 8);
   const head = new ConeGeometry(0.028, 0.05, 16);
-  const inks = [0x17191a, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
+  const inks = [0x121a38, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
   const addArrow = (at: Vector3, towards: Vector3) => {
     const arrow = new Group();
     inks.forEach((ink, layer) => {
@@ -218,6 +407,15 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   };
 
   const textures = new Map<Answer | null, CanvasTexture>();
+  /** 휘거나 내려간 매트리스에 표시를 맞춘다. */
+  const place = (spot: Spot, view: View): Spot => {
+    const bed = item === 'mattress' && bedOf(view);
+    if (!bed) return spot;
+    const point = new Vector3(...spot);
+    if (bed === 'adjust' && spot[1] > 0.3) raise(point);
+    if (bed === 'fold') point.y -= FOLD_DROP;
+    return [point.x, point.y, point.z];
+  };
   const addMark = ([x, y, z]: Spot, answer: Answer | null) => {
     let map = textures.get(answer);
     if (!map) textures.set(answer, (map = markTexture(answer)));
@@ -228,9 +426,9 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     marks.add(sprite);
   };
 
-  // 의자는 앞 왼쪽에서, 매트리스는 옆에서 비스듬히 내려다본다.
+  // 의자는 정면에서, 매트리스는 옆에서 비스듬히 내려다본다.
   const camera = new PerspectiveCamera(24, 1, 0.1, 40);
-  const direction = (item === 'chair' ? new Vector3(-0.62, 0.34, 1) : new Vector3(-0.42, 0.62, 1)).normalize();
+  const direction = (item === 'chair' ? new Vector3(0, 0.34, 1) : new Vector3(-0.42, 0.62, 1)).normalize();
   const bounds = new Sphere(
     new Vector3(0, item === 'chair' ? 0.55 : 0.3, 0),
     item === 'chair' ? 0.72 : 1.14,
@@ -238,19 +436,24 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let yaw = 0;
-  let swaying = true;
+  // 의자는 돌며 들어온 뒤 정면에 멈춘다. 매트리스만 천천히 흔들린다.
+  let swaying = item === 'mattress';
+  let turn = 0;
+  let turned = 0;
   let entered = -Infinity;
   let marked = -Infinity;
   let move: ((amount: number) => void) | null = null;
 
   /** 지금 시각의 자세를 만들어 그린다. 동작 줄이기를 켠 사람에게는 끝난 모습만 보여 준다. */
   const draw = (now: number) => {
-    const eased = (since: number, length: number) =>
-      still.matches ? 1 : 1 - (1 - Math.min(1, Math.max(0, (now - since) / length))) ** 3;
-    const enter = eased(entered, 1100);
+    const eased = (since: number, length: number, power = 3) =>
+      still.matches ? 1 : 1 - (1 - Math.min(1, Math.max(0, (now - since) / length))) ** power;
+    const chair = item === 'chair';
+    const enter = eased(entered, chair ? 1600 : 1100, chair ? 4 : 3);
     const sway = still.matches || !swaying ? 0 : Math.sin(now / 2600) * 0.14;
-    turntable.rotation.y = yaw + sway - (1 - enter) * 1.6;
-    turntable.scale.setScalar(0.86 + 0.14 * enter);
+    turned += (turn - turned) * (still.matches ? 1 : 0.1);
+    turntable.rotation.y = yaw + turned + sway - (1 - enter) * (chair ? 4.4 : 1.6);
+    turntable.scale.setScalar(chair ? 0.72 + 0.28 * enter : 0.86 + 0.14 * enter);
     const half = (camera.fov * Math.PI) / 360;
     const pop = eased(marked, 420);
     const size = (2 * Math.tan(half)) / (canvas.clientHeight || 1);
@@ -312,48 +515,70 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
 
   async function show(view: View) {
     const current = ++token;
-    const key = `${view.kind}|${item === 'chair' ? '' : view.activeId === 'mattress.move.turn-side'}`;
+    const key = `${modelOf(view)}|${item === 'chair' ? view.parts.join() : `${poseOf(view)} ${bedOf(view)}`}`;
     if (key !== modelKey) {
       const next = await build(item, view);
       if (current !== token) return;
-      if (model) turntable.remove(model);
+      if (model) {
+        turntable.remove(model);
+        disposeOwn(model);
+      }
       turntable.add((model = next));
       // 처음 나오거나 종류를 바꿀 때만 돌며 들어온다.
-      if (modelKey.split('|')[0] !== view.kind) entered = performance.now();
+      if (modelKey.split('|')[0] !== modelOf(view)) {
+        entered = performance.now();
+        yaw = 0;
+        swaying = item === 'mattress';
+      }
       modelKey = key;
     }
     if (!model) return;
 
     move = null;
+    const known = view.activeId ? motionOf(view, view.activeId) : undefined;
+    const motion = known && (view.fixing || known.checking) ? known : undefined;
+    turn = motion?.turn ?? 0;
     if (item === 'chair') {
+      // 목받침이 있거나 등판이 높으면 그만큼 물러나서 본다.
+      const tall = view.type === 'gaming' || (view.type !== 'recliner' && view.parts.includes('headrest'));
+      bounds.set(new Vector3(0, tall ? 0.61 : 0.55, 0), tall ? 0.76 : 0.72);
       for (const child of model.children) {
         child.position.set(0, 0, 0);
         child.rotation.set(0, 0, 0);
       }
-    }
+    } else bounds.center.y = bedOf(view) === 'fold' ? 0.15 : 0.3;
     for (const child of marks.children) (child as Sprite).material.dispose();
     marks.clear();
     arrows.clear();
     for (const [id, answer] of Object.entries(view.answers)) {
-      if (id !== view.activeId) SPOTS[id]?.forEach((spot) => addMark(spot, answer));
+      if (id !== view.activeId) spotsOf(view, id).forEach((spot) => {
+        addMark(place(spot, view), answer);
+        marks.children.at(-1)!.userData.id = id;
+      });
     }
     marked = performance.now();
-    const motion = view.fixing && view.activeId ? MOTIONS[view.activeId] : undefined;
     if (view.activeId && !motion) {
-      SPOTS[view.activeId]?.forEach((spot) => {
-        addMark(spot, null);
+      spotsOf(view, view.activeId).forEach((spot) => {
+        addMark(place(spot, view), null);
         marks.children.at(-1)!.userData.now = true;
       });
     }
 
     if (motion) {
       const parts = findParts(model, motion.parts);
+      const legrest = motionOf(view, 'chair.part.legrest')!;
+      const legs = findParts(model, legrest.parts);
       const shift = (point: Vector3, amount: number) => {
         if (!motion.tilt) return point.clone().addScaledVector(new Vector3(...motion.by!), amount);
         const pivot = new Vector3(...motion.tilt.pivot);
-        return point.clone().sub(pivot).applyAxisAngle(new Vector3(1, 0, 0), motion.tilt.angle * amount).add(pivot);
+        const angle = motion.tilt.angle * amount;
+        const at = point.clone().sub(pivot).applyAxisAngle(new Vector3(1, 0, 0), angle).add(pivot);
+        at.z += slid(motion, angle);
+        return at;
       };
-      const bases = (motion.mark ? [motion.mark] : (SPOTS[view.activeId!] ?? [])).map((spot) => new Vector3(...spot));
+      const bases = (motion.mark ? [motion.mark] : spotsOf(view, view.activeId!)).map((spot) => new Vector3(...spot));
+      const carried = marks.children.filter((mark) => motion.carries?.includes(mark.userData.id));
+      const rests = carried.map((mark) => mark.position.clone());
       const moving = bases.map((base) => {
         addMark([base.x, base.y, base.z], null);
         const mark = marks.children.at(-1)!;
@@ -361,14 +586,17 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
         addArrow(base, shift(base, 1).sub(base));
         return mark;
       });
-      move = (amount: number) => {
+      move = (swing: number) => {
+        const amount = motion.checking ? (still.matches ? 1 : (1 - swing) / 2) : swing;
         moving.forEach((mark, index) => mark.position.copy(shift(bases[index]!, amount)));
-        for (const part of parts) {
-          if (motion.tilt) {
-            const pivot = new Vector3(...motion.tilt.pivot);
-            part.rotation.x = motion.tilt.angle * amount;
-            part.position.copy(pivot).sub(pivot.clone().applyEuler(part.rotation));
-          } else part.position.fromArray(motion.by!).multiplyScalar(amount);
+        carried.forEach((mark, index) => mark.position.copy(shift(rests[index]!, amount)));
+        if (motion.tilt) lean(parts, motion, motion.tilt.angle * amount);
+        else for (const part of parts) part.position.fromArray(motion.by!).multiplyScalar(amount);
+        if (view.activeId === 'chair.check.feet' && legs.length > 0) {
+          // 접은 다리 받침이 의자 다리에 닿지 않게, 낮춘 만큼(mm) 조금 편다.
+          const down = Math.max(0, amount * 60);
+          lean(legs, legrest, -rad(Math.min(down * 2.4, 8 + down / 3)));
+          for (const part of legs) part.position.y += motion.by![1] * amount;
         }
       };
     }
@@ -382,7 +610,10 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     from = event.clientX;
     canvas.setPointerCapture(event.pointerId);
     // 직접 돌려 보면 그 각도에 멈춰 있는다.
+    // 들어오는 중에 잡으면 그 각도에서 바로 멈춘다.
     yaw = turntable.rotation.y;
+    entered = -Infinity;
+    turn = turned = 0;
     swaying = false;
   };
   canvas.onpointermove = (event) => {
@@ -401,6 +632,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     resized.disconnect();
     seen.disconnect();
     // 모델의 형상과 재질은 다음 화면에서 다시 쓰도록 캐시에 남기고, GPU 쪽만 비운다.
+    if (model) disposeOwn(model);
     shaft.dispose();
     head.dispose();
     for (const ink of inks) ink.dispose();

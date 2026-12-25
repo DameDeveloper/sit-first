@@ -1,12 +1,17 @@
 :root {
-  --floor: #eef0f0;
-  --floor-deep: #c5cbcd;
-  --ink: #17191a;
-  --graphite: #23272a;
-  --steel: #4f575b;
-  --paper: #ffffff;
-  --yellow: #ecc000;
-  --text: 'Wanted Sans Variable', sans-serif;
+  --floor: #dfe5f5;
+  --floor-deep: #bcc6e2;
+  --ink: #121a38;
+  --graphite: #1c2862;
+  --steel: #444e78;
+  --paper: #fbfcff;
+  --yellow: #ffc71f;
+  /* 빛은 왼쪽 위 하나. 떠 있는 것은 그림자, 누를 것은 아래 모서리, 담는 곳은 안쪽 그늘. */
+  --lift-1: 0 1px 2px rgb(18 26 56 / 0.14), 2px 6px 14px -4px rgb(18 26 56 / 0.22);
+  --lift-2: 0 2px 4px rgb(18 26 56 / 0.1), 8px 24px 44px -16px rgb(18 26 56 / 0.45);
+  --key: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -3px 0 rgb(18 26 56 / 0.14), var(--lift-1);
+  --sunk: inset 0 2px 4px rgb(18 26 56 / 0.22);
+  --text: 'IBM Plex Sans KR', system-ui, sans-serif;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -20,7 +25,7 @@ body {
   overflow-x: clip;
   background: var(--floor);
   color: var(--ink);
-  font: 450 1rem/1.55 var(--text);
+  font: 400 1rem/1.6 var(--text);
   word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
@@ -78,7 +83,7 @@ h2[tabindex='-1']:focus {
 .brand {
   font-size: 1.125rem;
   font-weight: 900;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 
 .brand a {
@@ -121,7 +126,7 @@ h2[tabindex='-1']:focus {
   font-size: clamp(1.5rem, 6.6vw, 4rem);
   font-weight: 900;
   line-height: 1.12;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.015em;
   animation: rise 0.8s var(--out) both;
 }
 
@@ -187,34 +192,12 @@ h2[tabindex='-1']:focus {
   height: clamp(11rem, 28svh, 18rem);
   margin-block: 0 0.625rem;
   border-radius: 1.75rem;
-  background: radial-gradient(ellipse 85% 65% at 50% 55%, #6a7378, var(--graphite) 100%);
+  background: radial-gradient(ellipse 85% 62% at 46% 42%, #5a74d6, var(--graphite) 68%, #0b1238);
+  box-shadow: var(--lift-2), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 
 .done .model {
   height: 13rem;
-}
-
-.model::before {
-  content: attr(data-word);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: grid;
-  place-items: center;
-  color: rgb(255 255 255 / 0.09);
-  font-size: clamp(8rem, 40vw, 17rem);
-  font-weight: 1000;
-  letter-spacing: -0.07em;
-  line-height: 1;
-  white-space: nowrap;
-  animation: rise 1.2s var(--out) both;
-}
-
-/* 매트리스는 가로로 넓어 가운데를 가리므로 글자를 위에 둔다. */
-.model[data-word='누워']::before {
-  place-items: start center;
-  padding-top: 0.75rem;
-  font-size: clamp(5rem, 24vw, 11rem);
 }
 
 .model canvas {
@@ -245,7 +228,7 @@ h2[tabindex='-1']:focus {
 
 .model .figure {
   height: 100%;
-  background: #dde1e2;
+  background: var(--floor);
 }
 
 .loading {
@@ -302,6 +285,54 @@ h2[tabindex='-1']:focus {
 
 .kinds :focus-visible {
   outline-color: var(--paper);
+}
+
+/* 의자에 달린 부분. 켜면 모형에도 생긴다. */
+.parts button {
+  text-align: left;
+}
+
+.parts button::before {
+  content: '';
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0.375rem;
+  vertical-align: -0.125rem;
+  border: 2px solid currentColor;
+  border-radius: 0.25rem;
+}
+
+.parts button[aria-checked='true']::before {
+  border-color: var(--yellow);
+  background: var(--yellow) linear-gradient(var(--ink), var(--ink)) center / 0.375rem 0.375rem no-repeat;
+}
+
+/* 종류 고르기 */
+.types {
+  display: flex;
+  gap: 0.125rem;
+  margin-block: 0.375rem;
+  padding: 0.125rem;
+  border-radius: 999px;
+  background: var(--floor-deep);
+  box-shadow: var(--sunk);
+}
+
+.types button {
+  flex: 1;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background 0.25s;
+}
+
+.types button[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: var(--lift-1);
 }
 
 /* 대체 선 그림 */
@@ -464,18 +495,11 @@ h2[tabindex='-1']:focus {
   animation: slide 0.45s var(--out) both;
 }
 
-@keyframes slide {
-  from {
-    opacity: 0;
-    transform: translateX(2rem);
-  }
-}
-
 .question {
   font-size: clamp(1.375rem, 6vw, 2.5rem);
   font-weight: 850;
   line-height: 1.18;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
   margin-block: 0.125rem 0.375rem;
 }
 
@@ -623,7 +647,7 @@ a.button {
 .timer-left {
   font-size: 2.75rem;
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -708,7 +732,7 @@ a.button {
 
 .results thead th,
 .results td {
-  font-weight: 450;
+  font-weight: 400;
 }
 
 .results .better,
@@ -745,7 +769,7 @@ a.button {
   font: inherit;
 }
 
-.parts {
+p.parts {
   display: grid;
   font-weight: 700;
 }
@@ -756,7 +780,7 @@ a.button {
 
 .results small {
   display: block;
-  font-weight: 450;
+  font-weight: 400;
   font-size: 0.8125rem;
 }
 
@@ -797,7 +821,7 @@ a.button {
 }
 
 .next input::placeholder {
-  color: #5f686c;
+  color: #555f89;
 }
 
 .next .button {
@@ -844,7 +868,7 @@ a.button {
 .proof h2 {
   font-size: clamp(1.75rem, 6vw, 3rem);
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
   line-height: 1.15;
   margin-bottom: 0.75rem;
 }
@@ -867,7 +891,7 @@ a.button {
   margin-top: 0.625rem;
   font-size: 1.25rem;
   font-weight: 850;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
 /* 스크롤하면 점이 채워진다. 지원하지 않는 브라우저에서는 처음부터 채워져 있다. */
@@ -890,7 +914,7 @@ a.button {
 .proof ol h3 {
   font-size: 1.375rem;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
   line-height: 1.3;
 }
 
@@ -1139,9 +1163,10 @@ a.button {
 }
 
 .hero:has(~ .stage.underway) .finding {
-  font-size: 0.875rem;
+  /* 좁은 화면에서도 한 줄 */
+  font-size: min(0.875rem, 3.55vw);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   line-height: 1.4;
 }
 
@@ -1157,6 +1182,147 @@ a.button {
 
   .stage:not(.done) .model {
     height: 9rem;
+  }
+
+  .promise {
+    display: none;
+  }
+}
+
+/* 입체감: 바닥, 떠 있는 면, 누르는 것, 파인 곳 */
+body {
+  background: linear-gradient(#eef2fd, var(--floor) 44rem) var(--floor);
+}
+
+.top nav,
+.progress li {
+  box-shadow: var(--sunk);
+}
+
+.top nav {
+  background: var(--floor-deep);
+}
+
+.top nav a[aria-current] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), var(--lift-1);
+}
+
+.dots i.on {
+  background: radial-gradient(circle at 34% 30%, #6b7ab5, var(--ink) 72%);
+}
+
+.answer {
+  background: linear-gradient(170deg, #ffffff, #e9edfb);
+  box-shadow: var(--key);
+}
+
+.answer svg {
+  filter: drop-shadow(1px 3px 2px rgb(18 26 56 / 0.3));
+}
+
+.answer[aria-pressed='true'],
+.answer:active {
+  background: var(--yellow);
+}
+
+.answer:hover {
+  box-shadow: inset 0 -3px 0 rgb(18 26 56 / 0.14), var(--lift-2);
+}
+
+.button {
+  box-shadow: var(--key);
+  background-image: linear-gradient(rgb(255 255 255 / 0.35), transparent 60%);
+}
+
+.button.quiet {
+  background-color: var(--paper);
+}
+
+.answer:active,
+.button:active {
+  translate: 0 2px;
+  box-shadow: var(--sunk);
+}
+
+.next input,
+.results select {
+  box-shadow: var(--sunk);
+}
+
+.kinds {
+  box-shadow: var(--lift-1), inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.incoming,
+.notice:not(:empty),
+.proof blockquote {
+  box-shadow: var(--lift-2);
+}
+
+.proof {
+  background: linear-gradient(172deg, #ffd650, var(--yellow) 22rem);
+  box-shadow: 0 -18px 40px -22px rgb(18 26 56 / 0.5);
+}
+
+.versus figure {
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--paper);
+  box-shadow: var(--lift-2);
+}
+
+/* 답 버튼은 하나씩 앞으로 올라오고, 단계는 뒤에서 다가온다. */
+.answers .answer {
+  animation: key-in 0.5s var(--out) backwards;
+}
+
+.answers .answer:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.answers .answer:nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+@keyframes key-in {
+  from {
+    opacity: 0;
+    transform: perspective(600px) translateY(0.75rem) rotateX(-35deg);
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateZ(-90px);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .proof blockquote {
+    animation: card-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0.4;
+    transform: perspective(900px) translateY(2rem) rotateX(16deg);
+  }
+}
+
+@media (min-width: 52rem) {
+  .stage:not(.ask) > :last-child {
+    background: var(--paper);
+    box-shadow: var(--lift-2);
+  }
+}
+
+@media (max-height: 38rem) {
+  .timer-left {
+    font-size: 2rem;
   }
 }
 

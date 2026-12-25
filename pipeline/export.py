@@ -9,7 +9,7 @@ from check import ROOT, load_answers, load_items
 OUT = ROOT / "web" / "data" / "steps.json"
 MIN_ANSWERS = 2  # 답변 몇 편 이상에 나온 단계만 보여 줄지
 MAX_EXCERPTS = 2
-KIND_ORDER = ["gear", "posture", "move", "check", "duration"]
+KIND_ORDER = ["gear", "posture", "move", "check", "part", "duration"]
 # 건강 효과를 말한 문장은 발췌문으로 쓰지 않는다.
 HEALTH = re.compile(r"통증|혈액순환|디스크|협착|환자|예방")
 ASKS = re.compile(r"확인|살펴|보세요|누워보|앉아보|체험|중요")
@@ -106,6 +106,11 @@ def build() -> dict:
         if not answers:
             sys.exit(f"{item['name']} 답변이 없습니다. python pipeline/collect.py를 먼저 실행해 주세요.")
         weeks |= {answer["week"] for answer in answers}
+        steps = build_steps(item, answers)
+        if item["role"] == "part":
+            # 일부 모델에만 있는 부분을 물은 질문. 품목 전체의 답변 수에는 넣지 않는다.
+            next(found for found in result["items"] if found["key"] == item["of"])["parts"] += steps
+            continue
         result["questions"] += [
             build_question(item, question, [answer for answer in answers if answer["slug"] == question["slug"]])
             for question in item["chosen"]
@@ -119,7 +124,13 @@ def build() -> dict:
         if item["role"] == "contrast":
             result["contrast"] = summary
             continue
-        result["items"].append({**summary, "steps": build_steps(item, answers)})
+        result["items"].append(
+            {
+                **summary,
+                "steps": [step for step in steps if step["kind"] != "part"],
+                "parts": [step for step in steps if step["kind"] == "part"],
+            }
+        )
     result["weekFrom"], result["weekTo"] = min(weeks), max(weeks)
     return result
 
@@ -129,6 +140,7 @@ def write(result: dict) -> None:
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for item in result["items"]:
         print(f"{item['name']}: 단계 {len(item['steps'])}개 ({', '.join(s['id'] for s in item['steps'])})")
+        print(f"  종류별 단계 {len(item['parts'])}개 ({', '.join(s['id'] for s in item['parts'])})")
     print(f"{OUT.relative_to(ROOT)}에 저장했습니다.")
 
 

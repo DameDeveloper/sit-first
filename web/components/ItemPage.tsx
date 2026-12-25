@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { PROMPTS, WORDS } from '@/lib/prompts';
+import { allSteps } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
@@ -17,6 +18,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const item = getItem(itemKey);
   const { contrast } = DATA;
   const words = WORDS[itemKey];
+  const unsaid = allSteps(item).filter(({ sources }) => sources.length === 0);
   const asked = DATA.questions.filter((question) => question.item === itemKey).sort(byRate);
   const contrasted = DATA.questions.filter((question) => question.item === contrast.key);
   const most = asked[0];
@@ -96,6 +98,25 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   ))}
                 </>
               )}
+            </li>
+          ))}
+        </ol>
+        <h2>종류에 따라 더 확인하는 것</h2>
+        <p>
+          {unsaid.map(({ id }) => PROMPTS[id]?.short).join(', ')} 단계는 AI 답변에서 근거를 찾지 못해, 일반적인 확인으로
+          더했어요.
+        </p>
+        <ol>
+          {item.parts.map((step) => (
+            <li key={step.id}>
+              <h3>{PROMPTS[step.id]?.question}</h3>
+              <p className="count">
+                {step.answerTotal !== item.total && '모션베드를 물은 답변 '}
+                {step.answerTotal}편 중 {step.answerCount}편
+              </p>
+              {step.sources.map((source) => (
+                <Quote key={source.excerpt} source={source} />
+              ))}
             </li>
           ))}
         </ol>

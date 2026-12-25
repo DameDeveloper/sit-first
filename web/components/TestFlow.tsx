@@ -3,8 +3,9 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { compare, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
+import { allSteps, plainShape, shapeOf, stepsFor, TYPES } from '@/lib/shapes';
 import { EMPTY, FIRST_RUN, load, save, type Run, type Saved } from '@/lib/storage';
-import type { Answer, Answers, TestItem } from '@/lib/types';
+import type { Answer, Answers, Shape, TestItem } from '@/lib/types';
 import { Mark } from './Figure';
 import { Stage } from './Stage';
 import { Timer } from './Timer';
@@ -21,7 +22,8 @@ type Action =
   | { type: 'time'; startedAt: number | null }
   | { type: 'back' }
   | { type: 'quit' }
-  | { type: 'import'; answers: Answers };
+  | { type: 'import'; answers: Answers; shape: Shape }
+  | { type: 'shape'; shape: Shape; ids: string[] };
 
 const CHOICES: Answer[] = [2, 1, 0];
 
@@ -34,9 +36,9 @@ function advance(state: Saved, run: Run, answers: Answers, isLast: boolean): Sav
   if (!isLast) {
     return { ...state, run: { ...run, index: run.index + 1, answers, startedAt: null, fixing: false } };
   }
-  const { name, before } = run;
-  if (name === null) return { ...state, mine: answers, before, run: null };
-  return { ...state, trials: [{ name, answers, before }, ...state.trials], run: null };
+  const { name, before, shape } = run;
+  if (name === null) return { ...state, mine: answers, before, shape, run: null };
+  return { ...state, trials: [{ name, shape, answers, before }, ...state.trials], run: null };
 }
 
 /** 답 하나를 바꾼다. undefined면 지운다. */
@@ -53,10 +55,22 @@ function reduce(state: Saved, action: Action): Saved {
     case 'load':
       return action.saved;
     case 'start':
-      return { ...state, run: { ...FIRST_RUN, name: action.name } };
+      // 방금 고른 종류나 지난번에 잰 종류로 시작한다. 첫 단계에서 바꿀 수 있다.
+      return {
+        ...state,
+        run: { ...FIRST_RUN, name: action.name, shape: run?.shape ?? state.shape ?? state.trials[0]?.shape },
+      };
+    case 'shape': {
+      if (!run) return state;
+      // 빠진 부분에 남긴 답은 버린다.
+      const keep = (answers: Answers) =>
+        Object.fromEntries(Object.entries(answers).filter(([id]) => action.ids.includes(id)));
+      const before = run.before && keep(run.before);
+      return { ...state, run: { ...run, shape: action.shape, answers: keep(run.answers), before } };
+    }
     case 'import':
       // 매장에서 재던 것은 끊지 않는다.
-      return { ...state, mine: action.answers, before: undefined, run: run?.name ? run : null };
+      return { ...state, mine: action.answers, shape: action.shape, before: undefined, run: run?.name ? run : null };
     case 'quit':
       return { ...state, run: state.mine || state.trials.length > 0 ? null : FIRST_RUN };
     case 'time':
@@ -120,15 +134,16 @@ export function TestFlow({ item }: { item: TestItem }) {
   const moved = useRef(false);
   const words = WORDS[item.key];
   const { mine, trials, run } = saved;
+  const every = allSteps(item);
 
   useEffect(() => {
     const stored = load(item.key);
-    const linked = fromHash(location.hash, item.steps);
+    const linked = fromHash(location.hash, allSteps(item));
     if (linked) history.replaceState(null, '', location.pathname);
     if (stored) dispatch({ type: 'load', saved: stored });
     // 저장된 기준이 있거나 답하던 것이 있으면 바꾸기 전에 묻는다.
     if (linked && !stored?.mine && !(stored?.run && (stored.run.name !== null || started(stored.run)))) {
-      dispatch({ type: 'import', answers: linked });
+      dispatch({ type: 'import', answers: linked, shape: shapeOf(item.key, linked) });
       setNotice('링크에 담긴 기준을 불러왔어요.');
     } else if (linked) {
       setIncoming(linked);
@@ -192,7 +207,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         type="button"
         className="link"
         onClick={() => {
-          act({ type: 'import', answers: incoming });
+          act({ type: 'import', answers: incoming, shape: shapeOf(item.key, incoming) });
           setIncoming(null);
         }}
       >
@@ -229,13 +244,15 @@ export function TestFlow({ item }: { item: TestItem }) {
   );
 
   if (run) {
-    const index = Math.min(run.index, item.steps.length - 1);
-    const step = item.steps[index];
+    const shape = run.shape ?? plainShape(item.key);
+    const steps = stepsFor(item, shape.parts);
+    const index = Math.min(run.index, steps.length - 1);
+    const step = steps[index];
     const prompt = step && PROMPTS[step.id];
     if (!step || !prompt) {
       return <p className="panel">지금은 AI 답변에서 찾은 단계가 없어요. 다음 측정 주에 다시 확인해 주세요.</p>;
     }
-    const isLast = index === item.steps.length - 1;
+    const isLast = index === steps.length - 1;
     const fix = run.fixing && step.fix ? prompt.fix : undefined;
     const first = run.before?.[step.id];
     const retrying = first !== undefined && run.answers[step.id] === undefined;
@@ -243,12 +260,25 @@ export function TestFlow({ item }: { item: TestItem }) {
     const underway =
       index > 0 || fix !== undefined || first !== undefined || run.name !== null || mine !== null || trials.length > 0;
     const untouched = !underway && Object.keys(run.answers).length === 0;
-    const minutes = item.steps.find(({ minMinutes }) => minMinutes !== null)?.minMinutes;
+    // 종류는 첫 단계에서만 바꾼다. 중간에 바꾸면 지나온 단계가 달라진다.
+    const choosing = index === 0 && !fix;
+    const reshape = (next: Shape) => {
+      dispatch({ type: 'shape', shape: next, ids: stepsFor(item, next.parts).map(({ id }) => id) });
+    };
+    const minutes = steps.find(({ minMinutes }) => minMinutes !== null)?.minMinutes;
     const timing = () =>
       step.minMinutes !== null && run.startedAt !== null && Date.now() < run.startedAt + step.minMinutes * 60_000;
     return (
       <div className={underway ? 'stage underway' : 'stage'}>
-        <Stage item={item.key} activeId={step.id} answers={run.answers} fixing={fix !== undefined} />
+        <Stage
+          item={item.key}
+          activeId={step.id}
+          answers={run.answers}
+          fixing={fix !== undefined}
+          type={shape.type}
+          parts={shape.parts}
+          onParts={choosing && item.key === 'chair' ? (parts) => reshape({ ...shape, parts }) : undefined}
+        />
         <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
           <p className="target">
             <span>{run.name ?? words.mine}</span>
@@ -262,19 +292,28 @@ export function TestFlow({ item }: { item: TestItem }) {
               </button>
             )}
             <span>
-              {item.steps.length}단계 중 {index + 1}
+              {steps.length}단계 중 {index + 1}
             </span>
           </p>
           {incomingPrompt}
           <ol className="progress" aria-hidden="true">
-            {item.steps.map(({ id }, position) => (
+            {steps.map(({ id }, position) => (
               <li key={id} data-state={position < index ? 'done' : position === index ? 'now' : undefined} />
             ))}
           </ol>
+          {choosing && (
+            <div className="types" role="group" aria-label={words.type}>
+              {TYPES[item.key].map(({ type, name, parts }) => (
+                <button key={type} type="button" aria-pressed={type === shape.type} onClick={() => reshape({ type, parts })}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="step" key={`${step.id}${fix ? '-fix' : ''}`}>
           {untouched && (
-            <p className="basis">
-              집과 매장에서 같은 {item.steps.length}단계를 견줘요{minutes ? `. ${minutes}분 재기 포함` : ''}
+            <p className="basis promise">
+              집과 매장에서 같은 {steps.length}단계를 견줘요{minutes ? `. ${minutes}분 재기 포함` : ''}
             </p>
           )}
           <h2 ref={title} tabIndex={-1} className="question">
@@ -335,8 +374,16 @@ export function TestFlow({ item }: { item: TestItem }) {
                 </button>
               )}
               <p className="basis">
-                <a href={step.sources[0]?.url}>GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편</a>이
-                말한 단계
+                {step.sources[0] ? (
+                  <>
+                    <a href={step.sources[0].url}>
+                      GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편
+                    </a>
+                    이 말한 단계
+                  </>
+                ) : (
+                  'AI 답변에는 없는 일반 확인이에요'
+                )}
               </p>
             </>
           )}
@@ -375,12 +422,17 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   const trial = trials[picked] ?? trials[0];
   if (!mine && !trial) return null;
-  const result = mine && trial ? compare(item.steps, mine, trial.answers) : null;
+  const result = mine && trial ? compare(every, mine, trial.answers) : null;
   const fixed = trial
-    ? improved(item.steps, trial.answers, trial.before)
-    : improved(item.steps, mine ?? {}, saved.before);
-  const wanted = mine ? needs(item.steps, mine) : [];
-  const watched = mine ? watch(item.steps, mine) : [];
+    ? improved(every, trial.answers, trial.before)
+    : improved(every, mine ?? {}, saved.before);
+  const wanted = mine ? needs(every, mine) : [];
+  const watched = mine ? watch(every, mine) : [];
+  const mineShape = saved.shape ?? plainShape(item.key);
+  const trialShape = trial?.shape ?? plainShape(item.key);
+  const mineIds = stepsFor(item, mineShape.parts).map(({ id }) => id);
+  const trialIds = stepsFor(item, trialShape.parts).map(({ id }) => id);
+  const rows = every.filter(({ id }) => (mine && mineIds.includes(id)) || (trial && trialIds.includes(id)));
   const found = (id: string) => {
     const answer = trial?.answers[id];
     return answer === undefined ? '확인 안 함' : answer === 2 ? '찾음' : '못 찾음';
@@ -392,6 +444,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   };
   const cell = (id: string, answers: Answers, before: Answers, target: number | null) => {
     const prompt = PROMPTS[id];
+    if (!(target === null ? mineIds : trialIds).includes(id)) return '없는 부분';
     if (editing && prompt) {
       return (
         <select
@@ -435,7 +488,13 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   return (
     <div className="stage done">
-      <Stage item={item.key} activeId={null} answers={trial?.answers ?? mine ?? {}} picker />
+      <Stage
+        item={item.key}
+        activeId={null}
+        answers={trial?.answers ?? mine ?? {}}
+        {...(trial ? trialShape : mineShape)}
+        picker
+      />
       <section className="panel" aria-label="결과">
         {incomingPrompt}
         <p className="target">
@@ -468,7 +527,7 @@ export function TestFlow({ item }: { item: TestItem }) {
             </tr>
           </thead>
           <tbody>
-            {item.steps.map(({ id }, position) => {
+            {rows.map(({ id }, position) => {
               const better = verdict(id);
               return (
                 <tr key={id} style={{ animationDelay: `${position * 90}ms` }}>
@@ -587,7 +646,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                   >
                     {other.name}
                   </button>
-                  {mine && <span>{headline(item.key, compare(item.steps, mine, other.answers))}</span>}
+                  {mine && <span>{headline(item.key, compare(every, mine, other.answers))}</span>}
                 </li>
               ))}
             </ul>

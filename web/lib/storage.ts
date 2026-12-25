@@ -1,8 +1,9 @@
-import type { Answer, Answers, ItemKey, Trial } from './types';
+import type { Answer, Answers, ItemKey, Shape, Trial } from './types';
 
 /** 진행 중인 테스트. name이 null이면 내 기준을 만드는 중이다. */
 export interface Run {
   name: string | null;
+  shape?: Shape;
   index: number;
   answers: Answers;
   /** 시간을 재기 시작한 때(ms). 화면이 꺼졌다 켜져도 이 값으로 남은 시간을 계산한다. */
@@ -16,6 +17,8 @@ export interface Saved {
   mine: Answers | null;
   /** 내 기준을 만들며 고치기 전에 한 답 */
   before?: Answers;
+  /** 내 기준을 잰 의자나 매트리스의 구성 */
+  shape?: Shape;
   trials: Trial[];
   run: Run | null;
 }
@@ -35,8 +38,19 @@ function isAnswers(value: unknown): value is Answers {
 
 const isBefore = (value: unknown) => value === undefined || isAnswers(value);
 
+function isShape(value: unknown): value is Shape {
+  return (
+    isRecord(value) &&
+    typeof value.type === 'string' &&
+    Array.isArray(value.parts) &&
+    value.parts.every((part) => typeof part === 'string')
+  );
+}
+
+const isMaybeShape = (value: unknown) => value === undefined || isShape(value);
+
 function isTrial(value: unknown): value is Trial {
-  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers) && isBefore(value.before);
+  return isRecord(value) && typeof value.name === 'string' && isAnswers(value.answers) && isBefore(value.before) && isMaybeShape(value.shape);
 }
 
 function isRun(value: unknown): value is Run {
@@ -47,7 +61,8 @@ function isRun(value: unknown): value is Run {
     isAnswers(value.answers) &&
     (value.startedAt === null || typeof value.startedAt === 'number') &&
     (value.fixing === undefined || typeof value.fixing === 'boolean') &&
-    isBefore(value.before)
+    isBefore(value.before) &&
+    isMaybeShape(value.shape)
   );
 }
 
@@ -57,10 +72,11 @@ export function load(item: ItemKey): Saved | null {
     if (!isRecord(value)) return null;
     const mine = isAnswers(value.mine) ? value.mine : null;
     const before = mine && isAnswers(value.before) ? value.before : undefined;
+    const shape = isShape(value.shape) ? value.shape : undefined;
     const trials = Array.isArray(value.trials) ? value.trials.filter(isTrial) : [];
     const run = isRun(value.run) ? value.run : null;
     // 내 기준도 진행 중인 테스트도 없으면 처음부터 시작한다.
-    return { mine, before, trials, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
+    return { mine, before, shape, trials, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
   } catch {
     return null;
   }
