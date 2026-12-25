@@ -191,25 +191,33 @@ h2[tabindex='-1']:focus {
   display: grid;
   grid-template:
     'title' auto
-    'model' minmax(11rem, 1fr)
+    'model' minmax(clamp(11rem, 33svh, 15rem), 1fr)
     'foot' auto / minmax(0, 1fr);
   min-height: calc(100svh - 4rem);
   padding: 1.5rem var(--gutter) 1.5rem;
 }
 
-.finding {
+.pitch {
   grid-area: title;
   position: relative;
   z-index: 1;
+}
+
+.pitch h1 {
   font-size: clamp(2.125rem, 10vw, 3.5rem);
   line-height: 1.08;
   letter-spacing: -0.045em;
 }
 
-.finding a {
-  display: inline;
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.14em;
+.pitch h1 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.pitch p {
+  max-width: 30rem;
+  margin-top: 0.875rem;
+  text-wrap: pretty;
 }
 
 .hero .model {
@@ -219,6 +227,12 @@ h2[tabindex='-1']:focus {
   height: 100%;
   min-height: 0;
   margin-inline: calc(-1 * var(--gutter));
+}
+
+/* 창을 줄였을 때 캔버스가 예전 높이로 첫 화면을 밀어내지 않게 한다. */
+.hero .model canvas {
+  position: absolute;
+  inset: 0;
 }
 
 .hero-foot {
@@ -232,13 +246,27 @@ h2[tabindex='-1']:focus {
   gap: 1rem 2rem;
 }
 
-.stat {
-  font-size: clamp(4rem, 19vw, 11rem);
-  font-weight: 700;
-  line-height: 0.85;
-  letter-spacing: -0.06em;
+/* 제목을 받치는 근거. 제목이나 단추보다 눈에 띄지 않게 한다. */
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  width: 100%;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hair);
+  font-size: 0.875rem;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+}
+
+.evidence strong {
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.evidence > span {
+  margin-left: auto;
 }
 
 .how-counted {
@@ -283,16 +311,20 @@ h2[tabindex='-1']:focus {
     padding-block: clamp(2rem, 7vh, 5rem) clamp(1.5rem, 5vh, 3.5rem);
   }
 
-  .finding {
+  .pitch {
     /* 의자 앞까지 나와 겹친다. */
     margin-right: -4rem;
-    font-size: clamp(3rem, min(6.4vw, 11.5vh), 7rem);
-    line-height: 1.02;
     pointer-events: none;
   }
 
-  .finding a {
-    pointer-events: auto;
+  .pitch h1 {
+    font-size: clamp(3rem, min(6.4vw, 11.5vh), 7rem);
+    line-height: 1.02;
+  }
+
+  .pitch p {
+    margin-top: 1.75rem;
+    font-size: 1.125rem;
   }
 
   /* 그림자가 잘리지 않게 화면 끝까지 편다. */
@@ -308,17 +340,17 @@ h2[tabindex='-1']:focus {
     gap: 1.5rem 3rem;
   }
 
-  /* 큰 숫자를 가리지 않게 옆으로 펼친다. */
+  /* 아래 근거를 가리지 않게 옆으로 펼친다. */
   .how-counted p {
     position: absolute;
+    z-index: 1;
     bottom: 0;
     left: calc(100% + 1rem);
-    width: 16rem;
+    width: 18rem;
   }
 
-  .stat {
-    width: 100%;
-    font-size: clamp(6rem, min(13vw, 22vh), 14rem);
+  .evidence {
+    max-width: 30rem;
   }
 }
 

@@ -185,6 +185,11 @@ export interface ItemWords {
   type: string;
   /** 첫 테스트 대상 */
   mine: string;
+  /** 첫 화면 문구. 제목은 줄마다 나누고(“알 수 있으니까”는 끊기지 않게 붙임), 소개 뒤에는 단계 수가 붙는다. */
+  title: [string, string];
+  lead: string;
+  invite: string;
+  start: string;
   /** 매장에서 견줄 대상 */
   store: string;
   act: string;
@@ -196,6 +201,10 @@ export const WORDS: Record<ItemKey, ItemWords> = {
   chair: {
     type: '의자 종류',
     mine: '지금 의자',
+    title: ['좋은 의자는,', '직접 앉아\u00a0봐야 알\u00a0수\u00a0있으니까.'],
+    lead: '지금 사용하는 의자부터 매장에 있는 의자까지.',
+    invite: '직접 확인하고 비교해 보세요.',
+    start: '내 의자 기준 만들기',
     store: '매장 의자',
     act: '앉아',
     acted: '앉아 봤어요',
@@ -204,6 +213,10 @@ export const WORDS: Record<ItemKey, ItemWords> = {
   mattress: {
     type: '매트리스 종류',
     mine: '집 매트리스',
+    title: ['좋은 매트리스는,', '누워 봐야 알\u00a0수\u00a0있으니까.'],
+    lead: '평소 자는 자세부터 어깨와 골반의 압박감까지.',
+    invite: '직접 확인해 보세요.',
+    start: '내 수면 기준 만들기',
     store: '매장 매트리스',
     act: '누워',
     acted: '누워 봤어요',

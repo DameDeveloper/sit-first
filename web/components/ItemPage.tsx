@@ -13,9 +13,9 @@ import { PATHS, Shell } from './Shell';
 import { Spots } from './Spots';
 import { Stage } from './Stage';
 import { TestFlow } from './TestFlow';
-import { Ticker } from './Ticker';
 
 const NO_ANSWERS = {};
+const COUNTS = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 const byRate = (a: AskedQuestion, b: AskedQuestion) => b.tried / b.total - a.tried / a.total;
 
 export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
@@ -32,28 +32,40 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   return (
     <Shell current={itemKey}>
       <section className="hero">
-        <h1 className="finding">
-          {item.name}를 물으면 AI 답변{' '}
-          <a href="#asks">
-            {item.total}편 중 {item.tried}편
-          </a>
-          이 직접 {words.act} 보라고 해요
-        </h1>
+        <div className="pitch">
+          <h1>
+            {words.title[0]} <span>{words.title[1]}</span>
+          </h1>
+          <p>
+            {words.lead}{' '}
+            {item.steps.length > 0 && `${COUNTS[item.steps.length] ?? item.steps.length} 가지 기준으로 ${words.invite}`}
+          </p>
+        </div>
         <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} light />
         <div className="hero-foot">
-          <p className="stat">
-            <Ticker tried={item.tried} total={item.total} />
-          </p>
           <a href="#test" className="button">
-            {item.steps.length > 0 ? `${words.mine} 테스트 시작하기` : '아래로'}
+            {item.steps.length > 0 ? words.start : '아래로'}
             <ArrowDown size={18} aria-hidden="true" />
           </a>
           <details className="how-counted">
-            <summary>어떻게 셌나요</summary>
+            <summary>이 기준은 어떻게 만들었나요?</summary>
             <p>
-              {item.name} 답변 {item.total}편 중 {item.tried}편. 질문 {asked.length}개, {period}.
+              AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 확인해 보라고 한 것만 골랐어요.
+              질문 {asked.length}개, {period}의 답변이에요. <a href="#proof-title">근거 보기</a>
             </p>
           </details>
+          <p className="evidence">
+            <strong>
+              <span aria-hidden="true">
+                {item.tried} / {item.total}
+              </span>
+              <span className="sr">
+                {item.total}편 중 {item.tried}편
+              </span>
+            </strong>
+            <a href="#asks">직접 {words.act} 보기를 권한 AI 답변</a>
+            <span>{percent(item.tried, item.total)}</span>
+          </p>
         </div>
       </section>
       <div id="test">
