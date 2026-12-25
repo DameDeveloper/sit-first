@@ -19,10 +19,12 @@ export function pageMeta(path: string, title: string, description: string, image
 
 export const tryVerb = (item: AskedQuestion['item']) => (item === 'laptop' ? '해' : WORDS[item].act);
 
+export const percent = (tried: number, total: number) => `${((tried / total) * 100).toFixed(1)}%`;
+
 /** 질문 하나의 결과를 한 문장으로 */
 export function questionLine({ item, tried, total }: AskedQuestion): string {
   const verb = tryVerb(item);
   return tried > 0
     ? `AI 답변 ${total}편 중 ${tried}편이 직접 ${verb} 보라고 해요`
-    : `AI 답변 ${total}편 중 직접 ${verb} 보라는 답은 0편이에요`;
+    : `AI 답변 ${total}편에서 직접 ${verb} 보라는 말은 확인되지 않았어요`;
 }

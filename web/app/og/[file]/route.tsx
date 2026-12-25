@@ -32,8 +32,8 @@ function Dots({ question: { tried, total } }: { question: AskedQuestion }) {
             width: 64,
             height: 64,
             borderRadius: 32,
-            border: '6px solid #121a38',
-            background: index < tried ? '#121a38' : '#ffffff',
+            border: '6px solid #282923',
+            background: index < tried ? '#282923' : '#fbfaf6',
           }}
         />
       ))}
@@ -52,6 +52,7 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
     details = [
       `${item.name} 답변 ${item.total}편 중 ${item.tried}편.`,
       `${contrast.name}은 ${contrast.total}편 중 ${contrast.tried}편.`,
+      `질문이 서로 다른 답변이에요.`,
     ];
     picture = <img src={await artUrl(item.key)} width={508} height={460} style={{ borderRadius: 32 }} alt="" />;
   } else if (question) {
@@ -69,9 +70,9 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
         width: '100%',
         height: '100%',
         padding: '56px 72px 48px',
-        background: '#dfe5f5',
-        borderBottom: '24px solid #ffc71f',
-        color: '#121a38',
+        background: '#f2efe6',
+        borderBottom: '24px solid #b66f50',
+        color: '#282923',
         fontFamily: 'SitFirst Share',
         wordBreak: 'keep-all',
       }}

@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
+import { formatDay } from '@/lib/day';
+import { percent } from '@/lib/meta';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
@@ -23,6 +25,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const contrasted = DATA.questions.filter((question) => question.item === contrast.key);
   const most = asked[0];
   const least = asked.at(-1);
+  const period = `${formatDay(DATA.weekFrom)} 주부터 ${formatDay(DATA.weekTo)} 주까지`;
   return (
     <Shell current={itemKey}>
       <div className="hero">
@@ -35,7 +38,10 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         </h1>
         <div className="evidence">
           <Dots tried={item.tried} total={item.total} />
-          <p>점 하나가 {item.name} 답변 한 편이에요.</p>
+          <p>
+            점 하나가 {item.name} 답변 한 편이에요. {item.total}편 중 {item.tried}편({percent(item.tried, item.total)}), 질문{' '}
+            {asked.length}개, {period}
+          </p>
         </div>
       </div>
       {item.steps.length > 0 ? (
@@ -65,17 +71,30 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <p>
           AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
         </p>
-        <p>견주려고 {contrast.name}도 같은 방식으로 물어봤어요.</p>
+        <p>참고로 {contrast.name} 답변에서도 같은 말이 있는지 따로 세었어요.</p>
+        <p>
+          {item.name}와 {contrast.name}은 질문 수와 내용이 달라, 같은 조건으로 비교한 실험은 아니에요.
+        </p>
         <div className="versus">
-          {[item, contrast].map(({ name, tried, total }) => (
+          {[
+            { ...item, count: asked.length },
+            { ...contrast, count: contrasted.length },
+          ].map(({ name, tried, total, count }) => (
             <figure key={name}>
               <Dots tried={tried} total={total} />
               <figcaption>
-                {name} {total}편 중 {tried}편
+                {name} {total}편 중 {tried}편({percent(tried, total)})
+                <small>
+                  질문 {count}개, {period}
+                </small>
               </figcaption>
             </figure>
           ))}
         </div>
+        <p className="method">
+          단계는 답변 문장을 정해 둔 규칙으로 골랐고, 2편 미만이 말한 것은 뺐어요. 답변 하나가 여러 단계를 말할 수 있어
+          단계별 편수를 더하면 전체보다 클 수 있어요.
+        </p>
         <ol>
           {item.steps.map((step) => (
             <li key={step.id}>
@@ -133,7 +152,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         <QuestionList questions={asked} />
         <h3>
           {contrast.tried === 0
-            ? `직접 해 보라는 말이 없었던 ${contrast.name} 답변`
+            ? `직접 해 보라는 말이 확인되지 않은 ${contrast.name} 답변`
             : `직접 해 보라고 한 ${contrast.name} 답변`}
         </h3>
         <QuestionList questions={contrasted} />

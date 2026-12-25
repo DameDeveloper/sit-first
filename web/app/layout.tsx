@@ -8,7 +8,7 @@ import '@fontsource/ibm-plex-sans-kr/700.css';
 import './globals.css';
 
 export const metadata: Metadata = { metadataBase: new URL(SITE), applicationName: BRAND };
-export const viewport: Viewport = { themeColor: '#eef2fd' };
+export const viewport: Viewport = { themeColor: '#f2efe6' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

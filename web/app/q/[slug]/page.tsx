@@ -34,7 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description =
     steps.length > 0
       ? `“${text}”라고 물었을 때 AI가 직접 확인하라고 한 것은 ${parts}. 답변에서 옮긴 문장과 출처를 함께 봅니다.`
-      : `“${text}”라고 물으면 ${tried > 0 ? `${total}편 중 ${tried}편만 직접 ${tryVerb(item)} 보라고 하고, 무엇을 확인할지는 잘 말하지 않습니다` : '직접 해 보라는 답변이 없습니다'}. 다르게 물으면 답이 어떻게 달라지는지 견줍니다.`;
+      : `“${text}”라고 물으면 ${tried > 0 ? `${total}편 중 ${tried}편만 직접 ${tryVerb(item)} 보라고 하고, 무엇을 확인할지는 잘 말하지 않습니다` : '이번 수집 범위에서는 직접 해 보라는 답변이 확인되지 않았습니다'}. 다르게 물으면 답이 어떻게 달라지는지 견줍니다.`;
   return pageMeta(`/q/${slug}`, `“${text}” ${questionLine(question)}`, description, slug);
 }
 
@@ -99,10 +99,10 @@ function Said({ question }: { question: AskedQuestion }) {
   const chair = getItem('chair');
   return (
     <>
-      <h2>직접 해 보라는 답변이 없어요</h2>
+      <h2>직접 해 보라는 답변은 확인되지 않았어요</h2>
       <p>
-        써 보거나 들어 보라는 답변도 찾지 못했어요. 의자를 물으면 {chair.total}편 중 {chair.tried}편이 앉아 보라고 하는
-        것과 다릅니다.
+        이번 수집 범위에서는 써 보거나 들어 보라는 답변도 확인되지 않았어요. 참고로 의자 답변은 {chair.total}편 중{' '}
+        {chair.tried}편이 앉아 보라고 했지만, 질문이 달라 같은 조건의 비교는 아니에요.
       </p>
     </>
   );

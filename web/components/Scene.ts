@@ -321,11 +321,11 @@ function markTexture(answer: Answer | null): CanvasTexture {
       context.fill();
     };
     circle(64, '#ffffff');
-    circle(56, '#121a38');
-    circle(42, answer === null ? '#ffc71f' : '#ffffff');
-    if (answer === null) circle(20, '#121a38');
-    if (answer === 2) circle(42, '#121a38');
-    if (answer === 1) circle(42, '#121a38', Math.PI / 2, (Math.PI * 3) / 2);
+    circle(56, '#282923');
+    circle(42, answer === null ? '#b66f50' : '#ffffff');
+    if (answer === null) circle(20, '#282923');
+    if (answer === 2) circle(42, '#282923');
+    if (answer === 1) circle(42, '#282923', Math.PI / 2, (Math.PI * 3) / 2);
   });
 }
 
@@ -356,9 +356,9 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     new MeshBasicMaterial({
       map: canvasTexture(256, (context) => {
         const glow = context.createRadialGradient(128, 128, 0, 128, 128, 128);
-        glow.addColorStop(0, 'rgba(170,190,255,0.3)');
-        glow.addColorStop(0.55, 'rgba(120,145,235,0.09)');
-        glow.addColorStop(1, 'rgba(120,145,235,0)');
+        glow.addColorStop(0, 'rgba(255,250,235,0.14)');
+        glow.addColorStop(0.55, 'rgba(255,250,235,0.04)');
+        glow.addColorStop(1, 'rgba(255,250,235,0)');
         context.fillStyle = glow;
         context.fillRect(0, 0, 256, 256);
       }),
@@ -378,8 +378,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     new MeshBasicMaterial({
       map: canvasTexture(256, (context) => {
         const fade = context.createRadialGradient(128, 128, 20, 128, 128, 128);
-        fade.addColorStop(0, 'rgba(6,10,32,0.7)');
-        fade.addColorStop(1, 'rgba(6,10,32,0)');
+        fade.addColorStop(0, 'rgba(10,10,8,0.7)');
+        fade.addColorStop(1, 'rgba(10,10,8,0)');
         context.fillStyle = fade;
         context.fillRect(0, 0, 256, 256);
       }),
@@ -399,7 +399,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   turntable.add(arrows);
   const shaft = new CylinderGeometry(0.008, 0.008, 1, 8);
   const head = new ConeGeometry(0.028, 0.05, 16);
-  const inks = [0x121a38, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
+  const inks = [0x282923, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
   const addArrow = (at: Vector3, towards: Vector3) => {
     const arrow = new Group();
     inks.forEach((ink, layer) => {
