@@ -11,12 +11,14 @@ import {
   MeshBasicMaterial,
   type MeshPhysicalMaterial,
   NeutralToneMapping,
+  PCFShadowMap,
   Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   Quaternion,
   Scene as ThreeScene,
+  ShadowMaterial,
   Sphere,
   Sprite,
   SpriteMaterial,
@@ -197,21 +199,40 @@ function lean(parts: Object3D[], motion: Motion, angle: number) {
   }
 }
 
-/** 받은 의자의 노란 천을 흔한 옅은 회색으로 바꾼다. 검은색은 어두운 무대에 묻힌다. */
-const UPHOLSTERY: Record<string, number> = {
-  pu_yellow: 0xa4a9b0,
-  fabric_yellow: 0xa4a9b0,
-  border_yellow: 0x999ea6,
-  thread_yellow: 0x7f858e,
-};
+/**
+ * 받은 모형의 색을 화면 팔레트에 맞춘다. 천은 따뜻한 중간 회색으로 통일하고,
+ * 인체와 베개는 흰 커버와 구분되게 낮춘다. 검은색 천은 어두운 무대에 묻힌다.
+ */
+const COLORS: [RegExp, number][] = [
+  [/^(pu_yellow|fabric_(yellow|main|grey))$/, 0x8f887c],
+  [/^(border_(yellow|main)|fabric_grey2)$/, 0x817a6f],
+  [/^thread_(yellow|main|grey)$/, 0x6b655c],
+  [/^(net1|knit3)$/, 0x928a7d],
+  [/^binding$/, 0x4f4a43],
+  [/^side_dark$/, 0x3b3834],
+  [/^figure$/, 0x948e83],
+  [/^pillow$/, 0xded9cd],
+];
 
-function recolor(root: Group): Group {
+function finish(root: Group): Group {
   root.traverse((node) => {
-    const color = node instanceof Mesh ? UPHOLSTERY[node.material.name] : undefined;
-    if (color === undefined) return;
+    if (!(node instanceof Mesh)) return;
     const { material } = node as Mesh<BufferGeometry, MeshPhysicalMaterial>;
+    // 비쳐 보이는 메시는 통판 그림자를 만들어서 뺀다.
+    node.castShadow = !material.transparent;
+    node.receiveShadow = true;
+    // 비스듬히 보는 직물의 짜임이 뭉개지지 않게 한다.
+    for (const map of [material.map, material.normalMap]) if (map) map.anisotropy = 8;
+    // 크롬처럼 번쩍이지 않게 브러시드 금속에 가깝게 낮춘다. 가스봉은 실제로도 광택이 있어 덜 낮춘다.
+    const rough = /^alu/.test(material.name) ? 0.55 : material.name === 'chrome' ? 0.35 : undefined;
+    if (rough !== undefined) {
+      material.roughness = rough;
+      material.color.multiplyScalar(0.8);
+    }
+    const color = COLORS.find(([name]) => name.test(material.name))?.[1];
+    if (color === undefined) return;
     material.color.set(color);
-    // 천의 결에 도는 빛도 노란색이라 같이 바꾼다.
+    // 천의 결에 도는 빛도 원래 색이라 같이 바꾼다.
     material.sheenColor?.set(color);
   });
   return root;
@@ -223,7 +244,7 @@ const cache = new Map<string, Promise<Group>>();
 function fetchModel(name: string): Promise<Group> {
   let model = cache.get(name);
   if (!model) {
-    model = loader.loadAsync(`/models/${name}.glb`).then((gltf) => recolor(gltf.scene));
+    model = loader.loadAsync(`/models/${name}.glb`).then((gltf) => finish(gltf.scene));
     model.catch(() => cache.delete(name));
     cache.set(name, model);
   }
@@ -333,17 +354,27 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  // 그림자는 모형이 바뀌거나 움직일 때만 다시 그린다. 멈춘 화면에서 휴대폰이 두 번 그리지 않게 한다.
+  renderer.shadowMap.autoUpdate = false;
 
   const scene = new ThreeScene();
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  scene.environmentIntensity = item === 'chair' ? 0.65 : 0.55;
+  scene.environmentIntensity = item === 'chair' ? 0.45 : 0.4;
   // 누빔과 눌림이 보이도록 낮은 옆빛을 준다.
-  const side = new DirectionalLight(0xffffff, item === 'chair' ? 1.8 : 1.6);
-  side.position.set(-3, item === 'chair' ? 2.4 : 1.6, 1.5);
+  const side = new DirectionalLight(0xfff6e8, item === 'chair' ? 1.6 : 1.35);
+  side.position.set(-3, item === 'chair' ? 3.4 : 1.6, 1.5);
+  // 바퀴와 침대 다리가 떠 보이지 않게 바닥에 그림자를 떨어뜨린다.
+  side.castShadow = true;
+  side.shadow.mapSize.set(1024, 1024);
+  side.shadow.normalBias = 0.01;
+  side.shadow.radius = 4;
+  Object.assign(side.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 10 });
   // 어두운 무대에서 짙은 부품의 윤곽이 보이도록 뒤에서도 비춘다.
-  const rim = new DirectionalLight(0xffffff, 1.4);
+  const rim = new DirectionalLight(0xffffff, 1.0);
   rim.position.set(2, 2.5, -2.5);
   scene.add(side, rim, new AmbientLight(0xffffff, 0.15));
 
@@ -391,6 +422,12 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   if (item === 'chair') shadow.scale.set(1, 1, 1);
   else shadow.scale.set(2.5, 1.6, 1);
   turntable.add(shadow);
+
+  const ground = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: 0.45 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
 
   const marks = new Group();
   turntable.add(marks);
@@ -442,7 +479,9 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   );
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let yaw = 0;
+  // 의자는 비스듬히 서야 등판 두께와 팔걸이 연결이 보인다(rad).
+  const home = item === 'chair' ? 0.5 : 0;
+  let yaw = home;
   // 의자는 돌며 들어온 뒤 정면에 멈춘다. 매트리스만 천천히 흔들린다.
   let swaying = item === 'mattress';
   let turn = 0;
@@ -450,6 +489,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   let entered = -Infinity;
   let marked = -Infinity;
   let move: ((amount: number) => void) | null = null;
+  let cast = '';
 
   /** 지금 시각의 자세를 만들어 그린다. 동작 줄이기를 켠 사람에게는 끝난 모습만 보여 준다. */
   const draw = (now: number) => {
@@ -479,6 +519,9 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
       const seen = Math.max(0.4, along.cross(towards.normalize()).length());
       arrow.scale.set(scale, scale / seen, scale);
     }
+    const pose = `${turntable.rotation.y.toFixed(4)} ${turntable.scale.x.toFixed(4)}`;
+    if (move || pose !== cast) renderer.shadowMap.needsUpdate = true;
+    cast = pose;
     renderer.render(scene, camera);
   };
 
@@ -531,17 +574,20 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
       // 처음 나오거나 종류를 바꿀 때만 돌며 들어온다.
       if (modelKey.split('|')[0] !== modelOf(view)) {
         entered = performance.now();
-        yaw = 0;
+        yaw = home;
         swaying = item === 'mattress';
       }
       modelKey = key;
     }
     if (!model) return;
 
+    // 부품을 바꾸거나 제자리로 돌렸을 수 있다.
+    cast = '';
     move = null;
     const known = view.activeId ? motionOf(view, view.activeId) : undefined;
     const motion = known && (view.fixing || known.checking) ? known : undefined;
-    turn = motion?.turn ?? 0;
+    // motion.turn은 정면에서 잰 각이라, 이미 돌려 둔 만큼 뺀다.
+    turn = motion?.turn ? motion.turn - home : 0;
     if (item === 'chair') {
       // 목받침이 있거나 등판이 높으면 그만큼 물러나서 본다.
       const tall = view.type === 'gaming' || (view.type !== 'recliner' && view.parts.includes('headrest'));
@@ -639,6 +685,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
     shaft.dispose();
     head.dispose();
     for (const ink of inks) ink.dispose();
+    side.dispose();
     renderer.dispose();
   }
 
