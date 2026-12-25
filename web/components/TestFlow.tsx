@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
@@ -31,7 +31,8 @@ type Action =
 const CHOICES: Answer[] = [2, 1, 0];
 const VERDICTS: Partial<Record<Status, string>> = { better: '더 편함', same: '비슷함', worse: '더 불편', unknown: '미확인' };
 
-const toTest = () => document.getElementById('test')?.scrollIntoView();
+/** 테스트 화면을 여는 주소. 주소로 여닫아 휴대폰의 뒤로 가기로도 닫힌다. */
+const OPEN = '#test';
 
 /** 버리면 아까운 것이 있는지 */
 const started = (run: Run) =>
@@ -120,7 +121,8 @@ function reduce(state: Saved, action: Action): Saved {
     }
     case 'remove': {
       const trials = state.trials.filter((_, i) => i !== action.trial);
-      return { ...state, trials, run: state.mine || trials.length > 0 ? null : FIRST_RUN };
+      // 닫아 둔 테스트가 있으면 함께 버리지 않는다.
+      return { ...state, trials, run: run ?? (state.mine || trials.length > 0 ? null : FIRST_RUN) };
     }
   }
 }
@@ -150,20 +152,41 @@ export function TestFlow({ item }: { item: TestItem }) {
   const [picked, setPicked] = useState(0);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
+  const [asked, setAsked] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const outcome = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const refocus = useRef(false);
   const [way, setWay] = useState(1);
   const words = WORDS[item.key];
   const { mine, trials, run } = saved;
   const every = allSteps(item);
+  const open = ready && asked && run !== null;
+
+  const toResult = () => {
+    document.getElementById('result')?.scrollIntoView({ behavior: 'instant' });
+    outcome.current?.focus({ preventScroll: true });
+  };
+  /** 답하던 것은 저장된 채로 두고 화면만 닫는다. */
+  const close = () => {
+    setAsked(false);
+    if (location.hash === OPEN) history.replaceState(null, '', location.pathname + location.search);
+  };
+
+  useEffect(() => {
+    const follow = () => setAsked(location.hash === OPEN);
+    follow();
+    addEventListener('hashchange', follow);
+    return () => removeEventListener('hashchange', follow);
+  }, []);
 
   useEffect(() => {
     const stored = load(item.key);
     const linked = fromHash(location.hash, allSteps(item));
     if (linked) {
       history.replaceState(null, '', location.pathname);
-      toTest();
+      toResult();
     }
     if (stored) dispatch({ type: 'load', saved: stored });
     // 저장된 기준이 있거나 답하던 것이 있으면 바꾸기 전에 묻는다.
@@ -182,18 +205,51 @@ export function TestFlow({ item }: { item: TestItem }) {
     }
   }, [ready, item.key, saved]);
 
-  // 단계가 바뀌면 테스트 맨 위로 올리고 새 제목으로 초점을 옮겨, 화면 낭독기가 이어서 읽게 한다.
+  useEffect(() => {
+    if (open && !dialog.current?.open) {
+      dialog.current?.showModal();
+      title.current?.focus({ preventScroll: true });
+    } else if (!open && dialog.current?.open) {
+      dialog.current.close();
+    }
+  }, [open]);
+
+  // 테스트가 끝났거나, 할 것 없이 결과만 있으면 결과로 간다.
+  useEffect(() => {
+    if (!ready || !asked || run) return;
+    close();
+    toResult();
+  }, [ready, asked, run]);
+
+  // 단추의 말(Go)을 지금 상태에 맞춘다.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.test = !run ? 'result' : run.name !== null || started(run) ? 'resume' : 'start';
+    return () => {
+      delete root.dataset.test;
+    };
+  }, [run]);
+
+  // 단계가 바뀌면 맨 위로 올리고 새 제목으로 초점을 옮겨, 화면 낭독기가 이어서 읽게 한다.
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    toTest();
-    title.current?.focus({ preventScroll: true });
+    if (open) {
+      dialog.current?.scrollTo({ top: 0, behavior: 'instant' });
+      title.current?.focus({ preventScroll: true });
+    } else if (!asked) {
+      toResult();
+    }
   }, [saved]);
 
   const act = (action: Action) => {
     moved.current = refocus.current = true;
     setWay(action.type === 'back' ? -1 : 1);
     dispatch(action);
+    if (action.type === 'start') {
+      setAsked(true);
+      location.hash = OPEN;
+    }
     setNotice('');
     setEditing(false);
   };
@@ -269,7 +325,7 @@ export function TestFlow({ item }: { item: TestItem }) {
     </p>
   );
 
-  if (run) {
+  const test = (run: Run) => {
     const shape = run.shape ?? plainShape(item.key);
     const steps = stepsFor(item, shape.parts);
     const index = Math.min(run.index, steps.length - 1);
@@ -296,6 +352,18 @@ export function TestFlow({ item }: { item: TestItem }) {
       step.minMinutes !== null && run.startedAt !== null && Date.now() < run.startedAt + step.minMinutes * 60_000;
     return (
       <MotionConfig reducedMotion="user">
+        <div className="target">
+          <span>{run.name ?? words.mine}</span>
+          {untouched && (
+            <button type="button" className="link store-first" onClick={() => act({ type: 'start', name: `${words.store} 1` })}>
+              매장이면 {words.store}부터
+            </button>
+          )}
+          <button type="button" className="link" aria-label="닫기. 답한 것은 남아 있어요" onClick={close}>
+            닫기
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
         <div className="stage">
           <div className="scene">
             <Stage
@@ -331,22 +399,6 @@ export function TestFlow({ item }: { item: TestItem }) {
                 </li>
               ))}
             </ol>
-            <p className="target">
-              <span>{run.name ?? words.mine}</span>
-              {untouched && (
-                <button
-                  type="button"
-                  className="link store-first"
-                  onClick={() => act({ type: 'start', name: `${words.store} 1` })}
-                >
-                  매장이면 {words.store}부터
-                </button>
-              )}
-              <span>
-                {steps.length}단계 중 {index + 1}
-              </span>
-            </p>
-            {incomingPrompt}
             <AnimatePresence mode="wait" initial={false} custom={way}>
               <Pane
                 key={`${step.id}${fix ? '-fix' : ''}`}
@@ -485,10 +537,30 @@ export function TestFlow({ item }: { item: TestItem }) {
         </div>
       </MotionConfig>
     );
-  }
+  };
+
+  const resume = run && (
+    <a href={OPEN} className="button">
+      {run.name ?? words.mine} 이어서 하기
+    </a>
+  );
+
+  const nothing = (
+    <div className="nothing">
+      <h2 ref={outcome} tabIndex={-1}>
+        {run && started(run) ? '하던 테스트가 있어요' : '아직 내 기준이 없어요'}
+      </h2>
+      <div>
+        <p>테스트를 끝내면 여기에 내 기준이 남아요. {words.store}도 재면 어디가 더 편한지 한곳씩 견줘 드려요.</p>
+        {run && (run.name !== null || started(run)) && resume}
+        {incomingPrompt}
+        {!open && noticeLine}
+      </div>
+    </div>
+  );
 
   const trial = trials[picked] ?? trials[0];
-  if (!mine && !trial) return null;
+  const board = () => {
   const fixed = trial
     ? improved(every, trial.answers, trial.before)
     : improved(every, mine ?? {}, saved.before);
@@ -583,7 +655,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         <p className="target">
           <span>{trial?.name ?? words.mine}</span>
         </p>
-        <h2 ref={title} tabIndex={-1} className="question">
+        <h2 ref={outcome} tabIndex={-1} className="question">
           {result ? headline(item.key, result) : trial ? `${words.store} 기록을 남겼어요` : mineTitle}
         </h2>
         {result && (
@@ -595,8 +667,9 @@ export function TestFlow({ item }: { item: TestItem }) {
             <small>{counted(result)}. 직접 답한 체감 기록이에요.</small>
           </p>
         )}
-        {!trial && nameForm(true, false)}
-        {!mine && (
+        {resume}
+        {!run && !trial && nameForm(true, false)}
+        {!run && !mine && (
           <>
             <p className="how">{words.mine}도 같은 순서로 재면 어디가 나은지 견줘 드려요.</p>
             <button type="button" className="button" onClick={() => act({ type: 'start', name: null })}>
@@ -712,7 +785,7 @@ export function TestFlow({ item }: { item: TestItem }) {
           </button>
         )}
 
-        {trial && nameForm(false, !mine)}
+        {!run && trial && nameForm(false, !mine)}
 
         {trials.length > 1 && (
           <div className="others">
@@ -726,8 +799,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                     aria-pressed={other === trial}
                     onClick={() => {
                       setPicked(position);
-                      title.current?.scrollIntoView({ block: 'start' });
-                      title.current?.focus({ preventScroll: true });
+                      toResult();
                     }}
                   >
                     {other.name}
@@ -760,14 +832,28 @@ export function TestFlow({ item }: { item: TestItem }) {
             내 기준을 휴대폰으로 보내기
           </button>
           )}
-          <button type="button" className="link" onClick={() => act({ type: 'start', name: null })}>
-            {words.mine} 다시 재기
-          </button>
-          {trials.length > 0 && <p className="basis">다시 재면 지난 비교도 새 기준으로 다시 계산돼요.</p>}
+          {!run && (
+            <button type="button" className="link" onClick={() => act({ type: 'start', name: null })}>
+              {words.mine} 다시 재기
+            </button>
+          )}
+          {!run && trials.length > 0 && <p className="basis">다시 재면 지난 비교도 새 기준으로 다시 계산돼요.</p>}
         </div>
         )}
-        {noticeLine}
+        {!open && noticeLine}
       </section>
     </div>
+  );
+  };
+
+  return (
+    <>
+      <section id="result" aria-label="내 결과">
+        {mine || trial ? board() : nothing}
+      </section>
+      <dialog ref={dialog} className="focus" aria-label={`${run?.name ?? words.mine} 테스트`} onClose={close}>
+        {open && test(run)}
+      </dialog>
+    </>
   );
 }

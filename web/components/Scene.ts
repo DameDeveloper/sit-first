@@ -634,7 +634,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
   let loop = 0;
   let onScreen = true;
   const tick = (now: number) => {
-    draw(now);
+    // 테스트 화면에 가려진 모형은 그리지 않는다.
+    if (canvas.closest('dialog') || !document.querySelector('dialog[open]')) draw(now);
     loop = requestAnimationFrame(tick);
   };
   const run = () => {

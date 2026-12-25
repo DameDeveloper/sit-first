@@ -120,16 +120,16 @@ export default async function QuestionPage(props: Props) {
   const same = others.filter(({ item }) => item === question.item);
   const rest = others.filter(({ item }) => item !== question.item);
   return (
-    <Shell>
+    <Shell test={testKey}>
       <div className="ask">
         <div>
           <p>AI에게 이렇게 물으면</p>
           <h1 className="question">“{question.text}”</h1>
           <p className="lead">{questionLine(question)}.</p>
-          <Link href={PATHS[testKey]} className="button">
+          <a href={`${PATHS[testKey]}#test`} className="button">
             {question.item === 'laptop' && '대신 '}
             {WORDS[testKey].mine}로 해 보기
-          </Link>
+          </a>
           <p className="basis">
             <a href={question.url}>GenRank.com에서 이 질문의 답변 보기</a>
           </p>

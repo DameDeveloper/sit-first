@@ -1,4 +1,4 @@
-import { ArrowDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { formatDay } from '@/lib/day';
@@ -7,6 +7,7 @@ import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
+import { Go } from './Go';
 import { QuestionList } from './QuestionList';
 import { Row } from './Report';
 import { PATHS, Shell } from './Shell';
@@ -29,6 +30,8 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const least = asked.at(-1);
   const period = `${formatDay(DATA.weekFrom)} 주부터 ${formatDay(DATA.weekTo)} 주까지`;
   const mostSaid = Math.max(...item.steps.map(({ answerCount }) => answerCount));
+  const top = item.steps.find(({ answerCount }) => answerCount === mostSaid);
+  const steps = COUNTS[item.steps.length] ?? item.steps.length;
   return (
     <Shell current={itemKey}>
       <section className="hero">
@@ -38,15 +41,12 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </h1>
           <p>
             {words.lead}{' '}
-            {item.steps.length > 0 && `${COUNTS[item.steps.length] ?? item.steps.length} 가지 기준으로 ${words.invite}`}
+            {item.steps.length > 0 && `${steps} 가지 기준으로 ${words.invite}`}
           </p>
         </div>
         <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} light />
         <div className="hero-foot">
-          <a href="#test" className="button">
-            {item.steps.length > 0 ? words.start : '아래로'}
-            <ArrowDown size={18} aria-hidden="true" />
-          </a>
+          {item.steps.length > 0 && <Go start={words.start} arrow />}
           <details className="how-counted">
             <summary>이 기준은 어떻게 만들었나요?</summary>
             <p>
@@ -68,9 +68,61 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </p>
         </div>
       </section>
-      <div id="test">
+      {top && (
+        <section className="tale" aria-labelledby="why">
+          <h2 id="why">
+            {words.act} 보라고는 하는데, <span>무엇을 볼지는 흩어져 있어요</span>
+          </h2>
+          <ol className="facts">
+            <li>
+              <strong>
+                {item.tried}
+                <span>/{item.total}</span>
+              </strong>
+              <p>{item.name}를 추천해 달라고 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요.</p>
+            </li>
+            <li>
+              <strong>
+                {top.answerCount}
+                <span>/{top.answerTotal}</span>
+              </strong>
+              <p>
+                가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
+                쉬워요.
+              </p>
+            </li>
+            <li>
+              <strong>{item.steps.length}단계</strong>
+              <p>그래서 흩어진 말을 모아 순서를 만들었어요. 느낌으로 고르지 않고, 내 몸으로 잰 기록으로 고르도록요.</p>
+            </li>
+          </ol>
+        </section>
+      )}
       {item.steps.length > 0 ? (
-        <TestFlow key={itemKey} item={item} />
+        <>
+          <section className="tale" aria-labelledby="how">
+            <div>
+              <h2 id="how">{steps} 단계로 재 보세요</h2>
+              <p>
+                {words.mine}로 먼저 재면 그게 내 기준이 돼요. {words.store}도 같은 순서로 재면 어디가 더 편한지 견줄 수
+                있어요.
+              </p>
+              <Go start="테스트 시작하기" arrow />
+            </div>
+            <ol className="course">
+              {item.steps.map((step, index) => (
+                <li key={step.id}>
+                  <span aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
+                    <p>{PROMPTS[step.id]?.how}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <TestFlow key={itemKey} item={item} />
+        </>
       ) : (
         <div className="stage">
           <div className="scene">
@@ -92,8 +144,6 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </div>
         </div>
       )}
-      </div>
-      <Freshness weekTo={DATA.weekTo} />
       <section className="report" aria-labelledby="proof-title">
         <div className="opening">
           <h2 id="proof-title" className="report-title">
@@ -125,11 +175,6 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             />
           ))}
         </ol>
-        <p className="method">
-          단계는 답변 문장을 정해 둔 규칙으로 골랐고, 2편 미만이 말한 것은 뺐어요. 답변 하나가 여러 단계를 말할 수 있어
-          단계별 편수를 더하면 전체보다 클 수 있어요.
-        </p>
-
         {item.parts.length > 0 && (
           <>
             <h2 className="sub-title">AI가 종류에 따라 더 말한 것</h2>
@@ -149,9 +194,50 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             </ol>
           </>
         )}
-
+      </section>
+      {unsaid.length > 0 && (
+        <section className="added" aria-labelledby="added">
+          <h2 id="added">저희가 더한 확인</h2>
+          <div>
+            <p>AI 답변에서는 근거를 찾지 못했지만, 이런 종류라면 확인할 만해서 테스트에 넣었어요.</p>
+            <ul>
+              {unsaid.map(({ id }) => (
+                <li key={id}>
+                  <strong>{PROMPTS[id]?.question}</strong>
+                  <span>{PROMPTS[id]?.how}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      <section className="asked" aria-labelledby="sources">
+        <h2 id="sources" className="section-title">
+          어디서 왔고, 어떻게 골랐나요
+        </h2>
+        <div className="method">
+          <p>
+            AI의 답변을 매주 모으는 <a href="https://www.genrank.com">GenRank.com</a>에서 {period} 4주 동안의 답변을 받았어요.
+          </p>
+          <p>
+            단계는 답변 문장을 정해 둔 규칙으로 골랐고, 2편 미만이 말한 것은 뺐어요. 답변 하나가 여러 단계를 말할 수 있어
+            단계별 편수를 더하면 전체보다 클 수 있어요.
+          </p>
+          <Freshness weekTo={DATA.weekTo} />
+        </div>
+        <h3 id="asks">AI에게 물은 말</h3>
+        {most && least && most !== least && (
+          <p className="intro">
+            같은 {item.name}도 묻는 말에 따라 달라요. “{most.text}”에는 {most.total}편 중 {most.tried}편이 {words.act}{' '}
+            보라고 했고, “{least.text}”에는 {least.total}편 중 {least.tried}편이었어요.
+          </p>
+        )}
+        <h4>
+          직접 {words.act} 보라고 한 {item.name} 답변
+        </h4>
+        <QuestionList questions={asked} />
         <aside className="aside" aria-labelledby="contrast">
-          <h2 id="contrast">다른 제품군의 답변도 살펴봤어요</h2>
+          <h3 id="contrast">다른 제품군의 답변도 살펴봤어요</h3>
           <p>질문 수와 내용이 서로 달라요. 같은 조건으로 비교한 실험이 아니니 참고로만 봐 주세요.</p>
           <ul>
             {[
@@ -170,43 +256,14 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
               </li>
             ))}
           </ul>
-          <p>{period}의 답변이에요.</p>
+          <details className="fold">
+            <summary>
+              {contrast.name}에 대해 물은 말 {contrasted.length}개 보기
+              <Plus aria-hidden="true" />
+            </summary>
+            <QuestionList questions={contrasted} />
+          </details>
         </aside>
-      </section>
-      {unsaid.length > 0 && (
-        <section className="added" aria-labelledby="added">
-          <h2 id="added">저희가 더한 확인</h2>
-          <div>
-            <p>AI 답변에서는 근거를 찾지 못했지만, 이런 종류라면 확인할 만해서 테스트에 넣었어요.</p>
-            <ul>
-              {unsaid.map(({ id }) => (
-                <li key={id}>
-                  <strong>{PROMPTS[id]?.question}</strong>
-                  <span>{PROMPTS[id]?.how}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-      <section className="asked" aria-labelledby="asks">
-        <h2 id="asks" className="section-title">AI에게 물은 말</h2>
-        {most && least && most !== least && (
-          <p className="intro">
-            같은 {item.name}도 묻는 말에 따라 달라요. “{most.text}”에는 {most.total}편 중 {most.tried}편이 {words.act}{' '}
-            보라고 했고, “{least.text}”에는 {least.total}편 중 {least.tried}편이었어요.
-          </p>
-        )}
-        <h3>
-          직접 {words.act} 보라고 한 {item.name} 답변
-        </h3>
-        <QuestionList questions={asked} />
-        <h3>
-          {contrast.tried === 0
-            ? `직접 해 보라는 말이 확인되지 않은 ${contrast.name} 답변`
-            : `직접 해 보라고 한 ${contrast.name} 답변`}
-        </h3>
-        <QuestionList questions={contrasted} />
       </section>
     </Shell>
   );
