@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "framer-motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
