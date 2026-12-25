@@ -1373,6 +1373,12 @@ p.parts {
     margin: 0 0.5rem 0 0;
   }
 
+  /* 버튼 줄이 옆에 서면 그림이 좁아져 왼쪽 위 전환 버튼이 사람을 가린다. 버튼 높이만큼 그림을 내린다. */
+  .model[data-word='앉아'].drawing:has(.kinds) .figure {
+    box-sizing: border-box;
+    padding-top: 3.25rem;
+  }
+
   /* 매트리스 그림은 낮아서, 답이 많은 첫 화면에서도 버튼이 보이게 조금 줄인다. */
   .stage:not(.done) .model[data-word='누워'].drawing {
     height: clamp(10rem, 25svh, 18rem);
