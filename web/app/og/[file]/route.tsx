@@ -4,7 +4,8 @@ import { ImageResponse } from 'next/og';
 import type { ReactNode } from 'react';
 import { DATA } from '@/lib/data';
 import { formatDay } from '@/lib/day';
-import { BRAND, questionLine, tryVerb } from '@/lib/meta';
+import { BRAND, questionLine } from '@/lib/meta';
+import { WORDS } from '@/lib/prompts';
 import type { AskedQuestion, ItemKey, TestItem } from '@/lib/types';
 
 export const dynamic = 'force-static';
@@ -43,20 +44,19 @@ function Dots({ question: { tried, total } }: { question: AskedQuestion }) {
 
 async function draw(item: TestItem | undefined, question: AskedQuestion | undefined) {
   const source = `출처: GenRank.com, ${formatDay(DATA.weekFrom)} 주부터 ${formatDay(DATA.weekTo)} 주까지`;
-  let headline = '';
+  let headline: string[] = [];
   let details: string[] = [];
   let picture: ReactNode = null;
   if (item) {
-    const { contrast } = DATA;
-    headline = `AI가 직접 ${tryVerb(item.key)} 보라길래`;
+    const { title, act } = WORDS[item.key];
+    headline = title;
     details = [
-      `${item.name} 답변 ${item.total}편 중 ${item.tried}편.`,
-      `${contrast.name}은 ${contrast.total}편 중 ${contrast.tried}편.`,
-      `질문이 서로 다른 답변이에요.`,
+      `AI 답변 ${item.total}편 중 ${item.tried}편이`,
+      `직접 ${act} 보기를 권했어요.`,
     ];
     picture = <img src={await artUrl(item.key)} width={508} height={460} alt="" />;
   } else if (question) {
-    headline = `“${question.text}”`;
+    headline = [`“${question.text}”`];
     details = [questionLine(question)];
     picture = <Dots question={question} />;
   }
@@ -86,9 +86,13 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
           flexGrow: 1,
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', width: item ? 500 : 1056 }}>
-          <div style={{ fontSize: item ? 92 : 72, lineHeight: 1.15, textWrap: 'balance' }}>{headline}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', fontSize: item ? 40 : 42, lineHeight: 1.35, marginTop: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', width: item ? 540 : 1056 }}>
+          {headline.map((line) => (
+            <div key={line} style={{ fontSize: item ? 76 : 72, lineHeight: 1.15, textWrap: 'balance' }}>
+              {line}
+            </div>
+          ))}
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: item ? 36 : 42, lineHeight: 1.35, marginTop: item ? 28 : 20 }}>
             {details.map((line) => (
               <div key={line}>{line}</div>
             ))}
