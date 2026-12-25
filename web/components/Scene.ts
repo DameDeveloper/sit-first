@@ -288,14 +288,17 @@ async function buildChair(view: View): Promise<Group> {
 async function build(item: ItemKey, view: View): Promise<Group> {
   if (item === 'chair') return buildChair(view);
   const root = new Group();
-  // shortcut: 각도 조절 침대를 내린 모형이 없어 옆으로 누울 때는 메모리폼 침대를 쓴다. adjust-flat-bed.glb를 받으면 바꾼다.
-  const kind = bedOf(view) ?? (view.parts.includes('adjust') ? 'foam' : view.kind);
-  const [bed, body] = await Promise.all([fetchModel(`${kind}-bed`), fetchModel(`${kind}-${poseOf(view)}`)]);
-  const flat = bed.clone();
+  // 각도 조절 침대를 내리면 매트리스는 메모리폼과 같아 침대틀만 바꾼다.
+  const lowered = view.parts.includes('adjust') && !bedOf(view);
+  const kind = lowered ? 'foam' : (bedOf(view) ?? view.kind);
+  const files = [`${kind}-bed`, `${kind}-${poseOf(view)}`, ...(lowered ? ['adjust-frame-flat'] : [])];
+  const [bed, ...others] = await Promise.all(files.map(fetchModel));
+  const flat = bed!.clone();
   const top = flat.getObjectByName('top_flat');
   // 누운 모형에는 눌린 윗면이 따로 있어 평평한 윗면은 뺀다.
   if (top) top.visible = false;
-  root.add(flat, body.clone());
+  if (lowered) for (const name of ['bed_frame', 'bed_legs']) flat.getObjectByName(name)!.visible = false;
+  root.add(flat, ...others.map((model) => model.clone()));
   return root;
 }
 
