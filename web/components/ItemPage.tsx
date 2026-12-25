@@ -95,13 +95,15 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
       </div>
       <Freshness weekTo={DATA.weekTo} />
       <section className="report" aria-labelledby="proof-title">
-        <h2 id="proof-title" className="report-title">
-          AI가 해 보라고 한 것
-        </h2>
-        <p className="intro">
-          AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
-        </p>
-        {item.steps.length > 0 && <Spots item={itemKey} steps={item.steps} />}
+        <div className="opening">
+          <h2 id="proof-title" className="report-title">
+            AI가 해 보라고 한 것
+          </h2>
+          <p className="intro">
+            AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
+          </p>
+          {item.steps.length > 0 && <Spots item={itemKey} steps={item.steps} />}
+        </div>
         <ol className="rows">
           {item.steps.map((step) => (
             <Row

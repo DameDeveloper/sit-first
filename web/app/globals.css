@@ -1192,29 +1192,29 @@ h2[tabindex='-1']:focus {
 .report {
   --muted: #a8a7a1;
   --hair: rgb(255 255 255 / 0.18);
-  padding: clamp(6rem, 14vw, 12rem) var(--gutter);
+  padding: clamp(3.5rem, 6vw, 5rem) var(--gutter);
   background: var(--ink);
   color: var(--bg);
 }
 
 .report-title,
 .section-title {
-  font-size: clamp(3rem, 10.5vw, 10rem);
+  font-size: clamp(2.75rem, 5.4vw, 6rem);
   line-height: 0.98;
   letter-spacing: -0.055em;
 }
 
 .intro {
   max-width: 36rem;
-  margin-top: 2.5rem;
-  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  margin-top: 1.5rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
 }
 
 /* 많이 말한 자리일수록 원이 크다. */
 .spots {
   position: relative;
   max-width: min(60rem, 100svh);
-  margin: clamp(3rem, 7vw, 6rem) auto 0;
+  margin: 3rem auto 0;
 }
 
 .spots .figure {
@@ -1227,14 +1227,15 @@ h2[tabindex='-1']:focus {
 }
 
 .spots .count {
-  margin-top: 3rem;
+  margin-top: 2rem;
 }
 
 .over {
+  /* 아래 설명글 높이는 빼고 도면에만 맞춘다. */
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow: visible;
 }
 
@@ -1279,19 +1280,19 @@ h2[tabindex='-1']:focus {
 }
 
 .rows {
-  margin-top: clamp(4rem, 9vw, 8rem);
+  margin-top: clamp(3rem, 5vw, 4.5rem);
 }
 
 .row {
   display: grid;
-  gap: 2.5rem 0;
-  padding-block: clamp(3rem, 7vw, 7rem);
+  gap: 2rem 0;
+  padding-block: clamp(2.5rem, 3.2vw, 3.5rem);
   border-top: 1px solid var(--hair);
 }
 
 /* 많이 말한 단계일수록 숫자가 크다. */
 .ratio {
-  font-size: calc((0.42 + 0.58 * var(--weight)) * clamp(9rem, 20vw, 18rem));
+  font-size: calc((0.42 + 0.58 * var(--weight)) * clamp(8rem, 12vw, 11rem));
   font-weight: 700;
   line-height: 0.8;
   letter-spacing: -0.035em;
@@ -1309,7 +1310,7 @@ h2[tabindex='-1']:focus {
 }
 
 .row .dots {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 
 .count {
@@ -1319,12 +1320,12 @@ h2[tabindex='-1']:focus {
 }
 
 .row h3 {
-  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+  font-size: clamp(1.5rem, 2vw, 2rem);
   line-height: 1.15;
 }
 
 .quote {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
   font-family: var(--quote);
 }
 
@@ -1344,8 +1345,8 @@ h2[tabindex='-1']:focus {
 
 /* 첫 인용문만 크게 뽑는다. */
 .pull p {
-  padding-top: 3.5rem;
-  font-size: clamp(1.5rem, 2.9vw, 2.75rem);
+  padding-top: 2.25rem;
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: -0.03em;
@@ -1355,9 +1356,9 @@ h2[tabindex='-1']:focus {
   position: absolute;
   top: 0;
   left: -0.05em;
-  height: 3.5rem;
+  height: 2.25rem;
   overflow: hidden;
-  font-size: 7rem;
+  font-size: 4.5rem;
   line-height: 1;
 }
 
@@ -1367,7 +1368,7 @@ h2[tabindex='-1']:focus {
 }
 
 .fold {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
   border-block: 1px solid var(--hair);
 }
 
@@ -1381,7 +1382,7 @@ h2[tabindex='-1']:focus {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  min-height: 4rem;
+  min-height: 3.25rem;
   cursor: pointer;
   font-weight: 700;
   list-style: none;
@@ -1409,20 +1410,20 @@ h2[tabindex='-1']:focus {
 }
 
 .sub-title {
-  margin-top: clamp(6rem, 12vw, 10rem);
-  font-size: clamp(2.25rem, 6vw, 5.5rem);
+  margin-top: clamp(4rem, 6vw, 5.5rem);
+  font-size: clamp(2rem, 4vw, 4rem);
   line-height: 1.02;
   letter-spacing: -0.05em;
 }
 
 .sub-title + .intro + .rows {
-  margin-top: 4rem;
+  margin-top: 2.5rem;
 }
 
 /* 본문보다 낮춘 참고 자료. 비교 실험처럼 보이지 않게 숫자를 키우지 않는다. */
 .aside {
   max-width: 44rem;
-  margin-top: clamp(5rem, 9vw, 8rem);
+  margin-top: clamp(3rem, 5vw, 4.5rem);
   padding-top: 2rem;
   border-top: 1px solid var(--hair);
   font-size: 0.9375rem;
@@ -1472,12 +1473,12 @@ h2[tabindex='-1']:focus {
 .added {
   display: grid;
   gap: 2rem;
-  padding: clamp(5rem, 9vw, 8rem) var(--gutter);
+  padding: clamp(3.5rem, 6vw, 5rem) var(--gutter);
   border-bottom: 1px solid var(--hair);
 }
 
 .added h2 {
-  font-size: clamp(2rem, 4.5vw, 4rem);
+  font-size: clamp(2rem, 4vw, 3.5rem);
   line-height: 1.05;
 }
 
@@ -1510,8 +1511,26 @@ h2[tabindex='-1']:focus {
     grid-template-columns: 1fr 1fr;
   }
 
-  .report > .intro {
-    margin-left: 50%;
+  /* 제목과 그림을 나란히 놓고, 그림 높이를 화면에 맞춰 한 번에 보이게 한다. */
+  .opening {
+    display: grid;
+    grid-template: 'title spots' auto 'intro spots' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 4rem;
+  }
+
+  .opening .report-title {
+    grid-area: title;
+    text-wrap: balance;
+  }
+
+  .opening .intro {
+    grid-area: intro;
+  }
+
+  .spots {
+    grid-area: spots;
+    width: min(100%, (100svh - 14rem) * 1.18);
+    margin-top: 0;
   }
 
   .row {
@@ -1542,18 +1561,23 @@ h2[tabindex='-1']:focus {
   }
 }
 
+/* 다음 질문이 옆에서 들어올 때 화면이 옆으로 늘어나지 않게 한다. */
+#test {
+  overflow-x: clip;
+}
+
 /* AI에게 물은 말 */
 
 .asked {
-  padding: clamp(6rem, 12vw, 10rem) var(--gutter);
+  padding: clamp(3.5rem, 6vw, 5rem) var(--gutter);
 }
 
 .section-title {
-  font-size: clamp(2.75rem, 8vw, 7.5rem);
+  font-size: clamp(2.5rem, 5vw, 5rem);
 }
 
 .asked h3 {
-  margin-top: 5rem;
+  margin-top: 2.5rem;
   font-size: 1.25rem;
 }
 
@@ -1571,12 +1595,12 @@ h2[tabindex='-1']:focus {
 }
 
 .asks a {
-  padding-block: 1.25rem;
+  padding-block: 0.875rem;
   text-decoration: none;
 }
 
 .asks a:first-child {
-  font-size: clamp(1.125rem, 2.2vw, 2rem);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.03em;
@@ -1598,12 +1622,12 @@ h2[tabindex='-1']:focus {
 .ask {
   display: grid;
   gap: 4rem;
-  padding: clamp(3rem, 8vw, 7rem) var(--gutter) clamp(6rem, 10vw, 8rem);
+  padding: clamp(3rem, 5vw, 4.5rem) var(--gutter) clamp(3.5rem, 6vw, 5rem);
 }
 
 .ask .question {
   margin-top: 1rem;
-  font-size: clamp(2.5rem, 7.4vw, 7rem);
+  font-size: clamp(2.5rem, 5vw, 5rem);
   line-height: 1.04;
 }
 
@@ -1654,7 +1678,7 @@ h2[tabindex='-1']:focus {
 }
 
 .foot {
-  padding-block: 6rem 3rem;
+  padding-block: 3rem;
   border-top: 1px solid var(--hair);
 }
 
