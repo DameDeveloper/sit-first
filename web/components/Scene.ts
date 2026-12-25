@@ -2,6 +2,7 @@ import {
   AmbientLight,
   type BufferGeometry,
   CanvasTexture,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -50,7 +51,7 @@ type Spot = [number, number, number];
 const SPOTS: Record<string, Spot[]> = {
   'chair.check.lumbar': [[0, 0.64, -0.16]],
   'chair.check.knee-back': [[-0.11, 0.43, 0.27]],
-  'chair.check.feet': [[0.08, 0.09, 0.22]],
+  'chair.check.feet': [[0.1, 0.01, 0.42]],
   'chair.check.armrest': [
     [-0.29, 0.67, 0.01],
     [0.29, 0.67, 0.01],
@@ -142,7 +143,7 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
     spots: {
       'chair.check.lumbar': [[0, 0.56, -0.18]],
       'chair.check.knee-back': [[-0.11, 0.44, 0.31]],
-      'chair.check.feet': [[0.08, 0.08, 0.38]],
+      'chair.check.feet': [[0.1, 0.01, 0.52]],
       'chair.check.armrest': [
         [-0.348, 0.59, 0.05],
         [0.348, 0.59, 0.05],
@@ -171,14 +172,14 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
 const LIT: Record<string, RegExp> = {
   'chair.check.lumbar': /^lumbar$/,
   'chair.check.knee-back': /^seat$/,
-  'chair.check.feet': /^(base|gas_)/,
+  'chair.check.feet': /^gas_/,
   'chair.check.armrest': /^arm_pad/,
   'chair.duration.stay': /^(seat|lumbar|back_mesh)$/,
   'chair.part.headrest': /^headrest$/,
   'chair.part.recline': /^(back_mesh|lumbar)$/,
   'chair.part.legrest': /^legrest$/,
   'mattress.posture.usual': /^supine_/,
-  'mattress.move.turn-side': /^side_/,
+  'mattress.move.turn-side': /^side_(torso|pelvis)/,
   'mattress.check.back-gap': /^supine_torso/,
   'mattress.check.pressure': /^supine_(torso|pelvis)/,
   'mattress.duration.stay': /^supine_/,
@@ -190,7 +191,7 @@ const LIT: Record<string, RegExp> = {
 /** 첫 화면에서 색을 입히는 부품. 몸이 직접 닿는 곳이다. */
 const HERO: Record<ItemKey, RegExp> = { chair: /^(seat|lumbar)$/, mattress: /^supine_/ };
 /** 한 곳이 아니라 몸 전체로 느끼는 단계라 다가가지 않는다. */
-const WHOLE = /(usual|stay|turn-side|noise)$/;
+const WHOLE = /(usual|stay|noise)$/;
 /** 조명을 받아 밝아진 뒤에 화면의 #ff4d00으로 보이도록 조금 노랗고 어둡게 칠한다. */
 const ACCENT = new Color(0xff5f0a).multiplyScalar(0.82);
 
@@ -460,6 +461,21 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
   ground.receiveShadow = true;
   scene.add(ground);
 
+  // 의자 모형에는 사람이 없어, 발이 닿는 바닥을 발자국 두 개로 보여 준다.
+  const soles = new Group();
+  const sole = new Mesh(new CircleGeometry(1, 32), new MeshBasicMaterial({ color: 0xff4d00, toneMapped: false }));
+  sole.rotation.x = -Math.PI / 2;
+  sole.scale.set(0.045, 0.12, 1);
+  for (const x of [-0.1, 0.1]) {
+    const foot = sole.clone();
+    foot.position.x = x;
+    soles.add(foot);
+  }
+  // 바닥 그림자와 겹쳐 얼룩지지 않게 살짝 띄운다.
+  soles.position.y = 0.01;
+  soles.visible = false;
+  turntable.add(soles);
+
   const marks = new Group();
   turntable.add(marks);
   // 고치는 부품이 움직이는 방향. 흰 화살표에 어두운 테를 둘러 밝은 부품 위에서도 보이게 한다.
@@ -680,6 +696,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     turn = motion?.turn ? motion.turn - home : 0;
     const on = view.activeId ? LIT[view.activeId] : lit;
     colour(on, light ? 1 : 0.5);
+    soles.visible = view.activeId === 'chair.check.feet';
+    if (soles.visible) soles.position.z = spotsOf(view, 'chair.check.feet')[0]![2];
     const spots = view.activeId && !WHOLE.test(view.activeId) ? spotsOf(view, view.activeId) : [];
     nearing = spots.length > 0 ? 1 : 0;
     if (spots.length > 0) {
@@ -784,6 +802,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     resized.disconnect();
     seen.disconnect();
     // 모델의 형상과 재질은 다음 화면에서 다시 쓰도록 캐시에 남기고, GPU 쪽만 비운다.
+    sole.geometry.dispose();
+    sole.material.dispose();
     shaft.dispose();
     head.dispose();
     for (const ink of inks) ink.dispose();

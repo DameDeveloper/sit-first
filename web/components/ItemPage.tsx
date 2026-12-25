@@ -2,12 +2,12 @@ import { ArrowDown } from 'lucide-react';
 import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { formatDay } from '@/lib/day';
+import { percent } from '@/lib/meta';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
-import { Bar } from './Bar';
 import { Row } from './Report';
 import { PATHS, Shell } from './Shell';
 import { Spots } from './Spots';
@@ -116,54 +116,65 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           단계별 편수를 더하면 전체보다 클 수 있어요.
         </p>
 
-        <h2 className="sub-title">종류에 따라 더 확인하는 것</h2>
-        <p className="intro">
-          {unsaid.map(({ id }) => PROMPTS[id]?.short).join(', ')} 단계는 AI 답변에서 근거를 찾지 못해, 일반적인 확인으로
-          더했어요.
-        </p>
-        <ol className="rows">
-          {item.parts.map((step) => (
-            <Row
-              key={step.id}
-              title={PROMPTS[step.id]?.question}
-              count={step.answerCount}
-              total={step.answerTotal}
-              most={mostSaid}
-              note={`${step.answerTotal === item.total ? '' : '모션베드를 물은 답변 '}${step.answerTotal}편 중 ${step.answerCount}편`}
-              sources={step.sources}
-            />
-          ))}
-        </ol>
+        {item.parts.length > 0 && (
+          <>
+            <h2 className="sub-title">AI가 종류에 따라 더 말한 것</h2>
+            <p className="intro">모든 {item.name}에 있지는 않은 기능이에요. 이것도 AI 답변에서 찾았어요.</p>
+            <ol className="rows">
+              {item.parts.map((step) => (
+                <Row
+                  key={step.id}
+                  title={PROMPTS[step.id]?.question}
+                  count={step.answerCount}
+                  total={step.answerTotal}
+                  most={mostSaid}
+                  note={`${step.answerTotal === item.total ? '' : '모션베드를 물은 답변 '}${step.answerTotal}편 중 ${step.answerCount}편`}
+                  sources={step.sources}
+                />
+              ))}
+            </ol>
+          </>
+        )}
 
-        <h2 className="sub-title">
-          {item.name}와 {contrast.name}
-        </h2>
-        <p className="intro">
-          {contrast.name} 답변에서도 같은 말이 있는지 따로 세었어요. 질문 수와 내용이 달라, 같은 조건으로 비교한 실험은
-          아니에요.
-        </p>
-        <div className="versus">
-          {[
-            { ...item, count: asked.length },
-            { ...contrast, count: contrasted.length },
-          ].map(({ name, tried, total, count }) => (
-            <figure key={name}>
-              <Bar part={tried / total} />
-              <figcaption>
-                <b>
-                  <Ticker tried={tried} total={total} />
-                </b>
-                <strong>
-                  {name} {total}편 중 {tried}편
-                </strong>
-                <small>
-                  질문 {count}개, {period}
-                </small>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <aside className="aside" aria-labelledby="contrast">
+          <h2 id="contrast">다른 제품군의 답변도 살펴봤어요</h2>
+          <p>질문 수와 내용이 서로 달라요. 같은 조건으로 비교한 실험이 아니니 참고로만 봐 주세요.</p>
+          <ul>
+            {[
+              { ...item, count: asked.length },
+              { ...contrast, count: contrasted.length },
+            ].map(({ name, tried, total, count }) => (
+              <li key={name}>
+                <strong>{name}</strong>
+                <span className="meter" aria-hidden="true">
+                  <i style={{ width: percent(tried, total) }} />
+                </span>
+                <span>
+                  {total}편 중 {tried}편 ({percent(tried, total)})
+                </span>
+                <small>질문 {count}개</small>
+              </li>
+            ))}
+          </ul>
+          <p>{period}의 답변이에요.</p>
+        </aside>
       </section>
+      {unsaid.length > 0 && (
+        <section className="added" aria-labelledby="added">
+          <h2 id="added">저희가 더한 확인</h2>
+          <div>
+            <p>AI 답변에서는 근거를 찾지 못했지만, 이런 종류라면 확인할 만해서 테스트에 넣었어요.</p>
+            <ul>
+              {unsaid.map(({ id }) => (
+                <li key={id}>
+                  <strong>{PROMPTS[id]?.question}</strong>
+                  <span>{PROMPTS[id]?.how}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
       <section className="asked" aria-labelledby="asks">
         <h2 id="asks" className="section-title">AI에게 물은 말</h2>
         {most && least && most !== least && (

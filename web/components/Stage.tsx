@@ -106,7 +106,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
       {activeId !== null && state !== 'failed' && (
         <button type="button" className="view" onClick={() => setWant3d(!want3d)}>
           {want3d ? <DraftingCompass size={16} aria-hidden="true" /> : <Rotate3d size={16} aria-hidden="true" />}
-          {want3d ? '도면 보기' : '3D로 보기'}
+          {want3d ? '도면으로 보기' : '3D로 보기'}
         </button>
       )}
       {onParts && (

@@ -19,6 +19,7 @@ interface RowProps {
 
 /** 단계 하나를 큰 숫자, 점, 답변에서 옮긴 문장으로 보여 준다. */
 export function Row({ id, title, count, total, most, note, sources, fix }: RowProps) {
+  const [lead, ...others] = sources;
   return (
     <li id={id} className="row" style={{ '--weight': count / most } as CSSProperties}>
       <div>
@@ -31,11 +32,20 @@ export function Row({ id, title, count, total, most, note, sources, fix }: RowPr
       </div>
       <div>
         <h3>{title}</h3>
-        {sources.map((source, index) => (
-          <Quote key={source.excerpt} source={source} pull={index === 0} />
-        ))}
+        {lead && <Quote source={lead} pull />}
+        {others.length > 0 && (
+          <details className="fold">
+            <summary>
+              근거 {others.length}개 더 보기
+              <Plus aria-hidden="true" />
+            </summary>
+            {others.map((source) => (
+              <Quote key={source.excerpt} source={source} />
+            ))}
+          </details>
+        )}
         {fix && (
-          <details className="fix">
+          <details className="fold">
             <summary>
               안 맞으면 {fix.action}
               <Plus aria-hidden="true" />

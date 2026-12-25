@@ -318,16 +318,16 @@ export function TestFlow({ item }: { item: TestItem }) {
             )}
           </div>
           <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
-            <ol className="stepper" aria-hidden="true">
+            <ol className="stepper" aria-label="테스트 단계">
               {steps.map(({ id }, position) => (
-                <li key={id} data-state={position < index ? 'done' : position === index ? 'now' : undefined}>
+                <li
+                  key={id}
+                  aria-current={position === index ? 'step' : undefined}
+                  data-state={position < index ? 'done' : position === index ? 'now' : undefined}
+                >
                   {String(position + 1).padStart(2, '0')}
-                  {position === index && (
-                    <>
-                      <span>{prompt.short}</span>
-                      <motion.i layoutId="step" />
-                    </>
-                  )}
+                  <span>{PROMPTS[id]?.short}</span>
+                  {position === index && <motion.i layoutId="step" />}
                 </li>
               ))}
             </ol>

@@ -259,7 +259,7 @@ h2[tabindex='-1']:focus {
 }
 
 .how-counted summary::-webkit-details-marker,
-.fix summary::-webkit-details-marker {
+.fold summary::-webkit-details-marker {
   display: none;
 }
 
@@ -658,6 +658,28 @@ h2[tabindex='-1']:focus {
   font-weight: 700;
 }
 
+/* 좁은 화면에는 지금 단계의 이름만 보인다. 나머지 이름은 낭독기에만 읽힌다. */
+@media (max-width: 51.99rem) {
+  .stepper li:not([data-state='now']) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 52rem) {
+  .stepper li,
+  .stepper li[data-state='now'] {
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.35;
+    white-space: normal;
+  }
+}
+
 .stepper i {
   position: absolute;
   inset: auto 0 -2px;
@@ -672,6 +694,10 @@ h2[tabindex='-1']:focus {
   gap: 1rem;
   min-height: 2.75rem;
   font-size: 0.875rem;
+}
+
+.target span {
+  flex: none;
 }
 
 .target span:first-child {
@@ -1308,12 +1334,17 @@ h2[tabindex='-1']:focus {
   color: var(--muted);
 }
 
-.fix {
+.fold {
   margin-top: 2rem;
   border-block: 1px solid var(--hair);
 }
 
-.fix summary {
+.fold + .fold {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.fold summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1324,24 +1355,24 @@ h2[tabindex='-1']:focus {
   list-style: none;
 }
 
-.fix summary svg {
+.fold summary svg {
   flex: none;
   transition: rotate 0.3s var(--out);
 }
 
-.fix[open] summary svg {
+.fold[open] summary svg {
   rotate: 45deg;
 }
 
-.fix[open] {
+.fold[open] {
   padding-bottom: 1.5rem;
 }
 
-.fix .count {
+.fold .count {
   margin-top: 0;
 }
 
-.fix .quote {
+.fold .quote {
   margin-top: 1rem;
 }
 
@@ -1356,66 +1387,83 @@ h2[tabindex='-1']:focus {
   margin-top: 4rem;
 }
 
-.versus {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1rem, 4vw, 4rem);
-  margin-top: 4rem;
-}
-
-.versus figure {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.bar {
-  position: relative;
-  height: clamp(16rem, 60vh, 36rem);
-  border: 1px solid var(--hair);
-  border-bottom: 3px solid var(--bg);
-}
-
-.bar i {
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform: scaleY(var(--part));
-  transform-origin: bottom;
-  transition: transform 1.4s var(--out);
-}
-
-.bar.wait i {
-  transform: scaleY(0);
-  transition: none;
-}
-
-.versus figcaption {
-  margin-top: 1.5rem;
-}
-
-.versus b {
-  display: block;
-  font-size: clamp(3rem, 12.5vw, 13rem);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.versus figure:first-child b {
-  color: var(--accent);
-}
-
-.versus strong {
-  display: block;
-  margin-top: 1.25rem;
-  font-size: clamp(1rem, 1.6vw, 1.5rem);
-}
-
-.versus small {
-  font-size: 0.8125rem;
+/* 본문보다 낮춘 참고 자료. 비교 실험처럼 보이지 않게 숫자를 키우지 않는다. */
+.aside {
+  max-width: 44rem;
+  margin-top: clamp(5rem, 9vw, 8rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--hair);
+  font-size: 0.9375rem;
   color: var(--muted);
+}
+
+.aside h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  color: var(--bg);
+}
+
+.aside ul {
+  margin-block: 1.5rem;
+}
+
+.aside li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding-block: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.aside small {
+  grid-column: 1 / -1;
+  text-align: right;
+  font-size: 0.8125rem;
+}
+
+.meter {
+  grid-column: 1 / -1;
+  order: 1;
+  margin-top: 0.5rem;
+  height: 4px;
+  background: var(--hair);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+
+/* 답변에서 찾은 것과 섞이지 않게 검은 리포트 밖에 둔다. */
+.added {
+  display: grid;
+  gap: 2rem;
+  padding: clamp(5rem, 9vw, 8rem) var(--gutter);
+  border-bottom: 1px solid var(--hair);
+}
+
+.added h2 {
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  line-height: 1.05;
+}
+
+.added ul {
+  margin-top: 2rem;
+  border-top: 1px solid var(--ink);
+}
+
+.added li {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.added strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
 }
 
 .method {
@@ -1426,6 +1474,10 @@ h2[tabindex='-1']:focus {
 }
 
 @media (min-width: 52rem) {
+  .added {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .report > .intro {
     margin-left: 50%;
   }
