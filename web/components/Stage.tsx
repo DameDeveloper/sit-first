@@ -1,5 +1,6 @@
 'use client';
 
+import { DraftingCompass, Rotate3d } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { PARTS } from '@/lib/shapes';
@@ -36,10 +37,12 @@ interface StageProps {
   onParts?: (parts: string[]) => void;
   /** 모형 모양 고르기. 답에 영향이 없어 테스트 중에는 감춘다. */
   picker?: boolean;
+  /** 밝은 바탕에 배경 없이 놓는다. */
+  light?: boolean;
 }
 
 /** 테스트 중에는 2D 도면을 먼저 보여 주고, 3D는 눌러서 본다. 결과 화면은 3D다. 3D를 그릴 수 없으면 도면으로 대신한다. */
-export function Stage({ item, activeId, answers, fixing = false, type, parts = NO_PARTS, onParts, picker = false }: StageProps) {
+export function Stage({ item, activeId, answers, fixing = false, type, parts = NO_PARTS, onParts, picker = false, light = false }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<ReturnType<typeof createScene> | null>(null);
   const [kind, setKind] = useState(KINDS[item][0]![0]);
@@ -57,7 +60,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
     import('./Scene')
       .then(({ createScene }) => {
         if (left || !canvas.current) return;
-        made = createScene(canvas.current, item);
+        made = createScene(canvas.current, item, light);
         setScene(made);
       })
       .catch(() => setState('failed'));
@@ -65,7 +68,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
       left = true;
       made?.dispose();
     };
-  }, [item, used3d]);
+  }, [item, used3d, light]);
 
   useEffect(() => {
     // 늦게 끝난 이전 요청이 지금 고른 모형의 상태를 덮지 않게 한다.
@@ -98,9 +101,15 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
           parts={parts}
         />
       )}
+      {drawn && (
+        <span className="caption" aria-hidden="true">
+          개념도
+        </span>
+      )}
       {show3d && state === 'loading' && <p className="loading">모형을 불러오는 중이에요</p>}
       {activeId !== null && state !== 'failed' && (
         <button type="button" className="view" onClick={() => setWant3d(!want3d)}>
+          {want3d ? <DraftingCompass size={16} aria-hidden="true" /> : <Rotate3d size={16} aria-hidden="true" />}
           {want3d ? '도면 보기' : '3D로 보기'}
         </button>
       )}

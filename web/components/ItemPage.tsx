@@ -1,17 +1,18 @@
+import { ArrowDown } from 'lucide-react';
 import Link from 'next/link';
 import { DATA, getItem } from '@/lib/data';
 import { formatDay } from '@/lib/day';
-import { percent } from '@/lib/meta';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
 import { QuestionList } from './QuestionList';
-import { Quote } from './Quote';
-import { Dots } from './Dots';
+import { Bar } from './Bar';
+import { Row } from './Report';
 import { PATHS, Shell } from './Shell';
 import { Stage } from './Stage';
 import { TestFlow } from './TestFlow';
+import { Ticker } from './Ticker';
 
 const NO_ANSWERS = {};
 const byRate = (a: AskedQuestion, b: AskedQuestion) => b.tried / b.total - a.tried / a.total;
@@ -26,9 +27,10 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const most = asked[0];
   const least = asked.at(-1);
   const period = `${formatDay(DATA.weekFrom)} 주부터 ${formatDay(DATA.weekTo)} 주까지`;
+  const mostSaid = Math.max(...item.steps.map(({ answerCount }) => answerCount));
   return (
     <Shell current={itemKey}>
-      <div className="hero">
+      <section className="hero">
         <h1 className="finding">
           {item.name}를 물으면 AI 답변{' '}
           <a href="#asks">
@@ -36,20 +38,32 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </a>
           이 직접 {words.act} 보라고 해요
         </h1>
-        <div className="evidence">
-          <Dots tried={item.tried} total={item.total} />
-          <p>
-            점 하나가 {item.name} 답변 한 편이에요. {item.total}편 중 {item.tried}편({percent(item.tried, item.total)}), 질문{' '}
-            {asked.length}개, {period}
+        <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} light />
+        <div className="hero-foot">
+          <p className="stat">
+            <Ticker tried={item.tried} total={item.total} />
           </p>
+          <a href="#test" className="button">
+            {item.steps.length > 0 ? `${words.mine} 테스트 시작하기` : '아래로'}
+            <ArrowDown size={18} aria-hidden="true" />
+          </a>
+          <details className="how-counted">
+            <summary>어떻게 셌나요</summary>
+            <p>
+              {item.name} 답변 {item.total}편 중 {item.tried}편. 질문 {asked.length}개, {period}.
+            </p>
+          </details>
         </div>
-      </div>
+      </section>
+      <div id="test">
       {item.steps.length > 0 ? (
         <TestFlow key={itemKey} item={item} />
       ) : (
         <div className="stage">
-          <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} picker />
-          <div>
+          <div className="scene">
+            <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} picker />
+          </div>
+          <div className="panel">
             <h2 className="question">지금은 해 볼 단계가 없어요</h2>
             <p className="empty">
               최근 4주 {item.name} 답변에서 2편 이상이 함께 말한 단계를 찾지 못했어요. 다음 측정 주에 답변이 더해지면
@@ -65,15 +79,65 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </div>
         </div>
       )}
+      </div>
       <Freshness weekTo={DATA.weekTo} />
-      <section className="proof" aria-labelledby="proof-title">
-        <h2 id="proof-title">AI가 해 보라고 한 것</h2>
-        <p>
+      <section className="report" aria-labelledby="proof-title">
+        <h2 id="proof-title" className="report-title">
+          AI가 해 보라고 한 것
+        </h2>
+        <p className="intro">
           AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
         </p>
-        <p>참고로 {contrast.name} 답변에서도 같은 말이 있는지 따로 세었어요.</p>
-        <p>
-          {item.name}와 {contrast.name}은 질문 수와 내용이 달라, 같은 조건으로 비교한 실험은 아니에요.
+        <ol className="rows">
+          {item.steps.map((step) => (
+            <Row
+              key={step.id}
+              title={PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}
+              count={step.answerCount}
+              total={step.answerTotal}
+              most={mostSaid}
+              note={`${step.answerTotal}편 중 ${step.answerCount}편${
+                step.minMinutes === null ? '' : `, 말한 시간은 ${step.minMinutes}~${step.maxMinutes}분`
+              }`}
+              sources={step.sources}
+              fix={
+                step.fix
+                  ? { action: PROMPTS[step.id]?.fix?.action ?? '', count: step.fix.answerCount, sources: step.fix.sources }
+                  : undefined
+              }
+            />
+          ))}
+        </ol>
+        <p className="method">
+          단계는 답변 문장을 정해 둔 규칙으로 골랐고, 2편 미만이 말한 것은 뺐어요. 답변 하나가 여러 단계를 말할 수 있어
+          단계별 편수를 더하면 전체보다 클 수 있어요.
+        </p>
+
+        <h2 className="sub-title">종류에 따라 더 확인하는 것</h2>
+        <p className="intro">
+          {unsaid.map(({ id }) => PROMPTS[id]?.short).join(', ')} 단계는 AI 답변에서 근거를 찾지 못해, 일반적인 확인으로
+          더했어요.
+        </p>
+        <ol className="rows">
+          {item.parts.map((step) => (
+            <Row
+              key={step.id}
+              title={PROMPTS[step.id]?.question}
+              count={step.answerCount}
+              total={step.answerTotal}
+              most={mostSaid}
+              note={`${step.answerTotal === item.total ? '' : '모션베드를 물은 답변 '}${step.answerTotal}편 중 ${step.answerCount}편`}
+              sources={step.sources}
+            />
+          ))}
+        </ol>
+
+        <h2 className="sub-title">
+          {item.name}와 {contrast.name}
+        </h2>
+        <p className="intro">
+          {contrast.name} 답변에서도 같은 말이 있는지 따로 세었어요. 질문 수와 내용이 달라, 같은 조건으로 비교한 실험은
+          아니에요.
         </p>
         <div className="versus">
           {[
@@ -81,9 +145,14 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             { ...contrast, count: contrasted.length },
           ].map(({ name, tried, total, count }) => (
             <figure key={name}>
-              <Dots tried={tried} total={total} />
+              <Bar part={tried / total} />
               <figcaption>
-                {name} {total}편 중 {tried}편({percent(tried, total)})
+                <b>
+                  <Ticker tried={tried} total={total} />
+                </b>
+                <strong>
+                  {name} {total}편 중 {tried}편
+                </strong>
                 <small>
                   질문 {count}개, {period}
                 </small>
@@ -91,57 +160,11 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             </figure>
           ))}
         </div>
-        <p className="method">
-          단계는 답변 문장을 정해 둔 규칙으로 골랐고, 2편 미만이 말한 것은 뺐어요. 답변 하나가 여러 단계를 말할 수 있어
-          단계별 편수를 더하면 전체보다 클 수 있어요.
-        </p>
-        <ol>
-          {item.steps.map((step) => (
-            <li key={step.id}>
-              <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
-              <p className="count">
-                {step.answerTotal}편 중 {step.answerCount}편
-                {step.minMinutes !== null && `, 말한 시간은 ${step.minMinutes}~${step.maxMinutes}분`}
-              </p>
-              {step.sources.map((source) => (
-                <Quote key={source.excerpt} source={source} />
-              ))}
-              {step.fix && (
-                <>
-                  <h4>안 맞으면 {PROMPTS[step.id]?.fix?.action}</h4>
-                  <p className="count">
-                    {step.answerTotal}편 중 {step.fix.answerCount}편
-                  </p>
-                  {step.fix.sources.map((source) => (
-                    <Quote key={source.excerpt} source={source} />
-                  ))}
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
-        <h2>종류에 따라 더 확인하는 것</h2>
-        <p>
-          {unsaid.map(({ id }) => PROMPTS[id]?.short).join(', ')} 단계는 AI 답변에서 근거를 찾지 못해, 일반적인 확인으로
-          더했어요.
-        </p>
-        <ol>
-          {item.parts.map((step) => (
-            <li key={step.id}>
-              <h3>{PROMPTS[step.id]?.question}</h3>
-              <p className="count">
-                {step.answerTotal !== item.total && '모션베드를 물은 답변 '}
-                {step.answerTotal}편 중 {step.answerCount}편
-              </p>
-              {step.sources.map((source) => (
-                <Quote key={source.excerpt} source={source} />
-              ))}
-            </li>
-          ))}
-        </ol>
-        <h2 id="asks">AI에게 물은 말</h2>
+      </section>
+      <section className="asked" aria-labelledby="asks">
+        <h2 id="asks" className="section-title">AI에게 물은 말</h2>
         {most && least && most !== least && (
-          <p>
+          <p className="intro">
             같은 {item.name}도 묻는 말에 따라 달라요. “{most.text}”에는 {most.total}편 중 {most.tried}편이 {words.act}{' '}
             보라고 했고, “{least.text}”에는 {least.total}편 중 {least.tried}편이었어요.
           </p>

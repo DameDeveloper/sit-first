@@ -342,15 +342,16 @@ function markTexture(answer: Answer | null): CanvasTexture {
       context.fill();
     };
     circle(64, '#ffffff');
-    circle(56, '#282923');
-    circle(42, answer === null ? '#b66f50' : '#ffffff');
-    if (answer === null) circle(20, '#282923');
-    if (answer === 2) circle(42, '#282923');
-    if (answer === 1) circle(42, '#282923', Math.PI / 2, (Math.PI * 3) / 2);
+    circle(56, '#111111');
+    circle(42, answer === null ? '#ff4d00' : '#ffffff');
+    if (answer === null) circle(20, '#111111');
+    if (answer === 2) circle(42, '#111111');
+    if (answer === 1) circle(42, '#111111', Math.PI / 2, (Math.PI * 3) / 2);
   });
 }
 
-export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
+/** light = 밝은 바탕에 놓인 장면. 어두운 무대에 맞춘 바닥빛과 짙은 그림자를 덜어 낸다. */
+export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = false) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = NeutralToneMapping;
@@ -402,7 +403,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   floor.renderOrder = -1;
   // 캔버스 끝에서 잘리지 않을 만큼만 편다.
   floor.scale.set(item === 'chair' ? 1.25 : 2.6, item === 'chair' ? 1.25 : 1.8, 1);
-  turntable.add(floor);
+  if (!light) turntable.add(floor);
 
   const shadow = new Mesh(
     new PlaneGeometry(1, 1),
@@ -415,6 +416,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
         context.fillRect(0, 0, 256, 256);
       }),
       transparent: true,
+      opacity: light ? 0.3 : 1,
       depthWrite: false,
     }),
   );
@@ -423,7 +425,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   else shadow.scale.set(2.5, 1.6, 1);
   turntable.add(shadow);
 
-  const ground = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: 0.45 }));
+  const ground = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: light ? 0.16 : 0.45 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.001;
   ground.receiveShadow = true;
@@ -436,7 +438,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey) {
   turntable.add(arrows);
   const shaft = new CylinderGeometry(0.008, 0.008, 1, 8);
   const head = new ConeGeometry(0.028, 0.05, 16);
-  const inks = [0x282923, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
+  const inks = [0x111111, 0xffffff].map((color) => new MeshBasicMaterial({ color, depthTest: false }));
   const addArrow = (at: Vector3, towards: Vector3) => {
     const arrow = new Group();
     inks.forEach((ink, layer) => {

@@ -1,3 +1,7 @@
+'use client';
+
+import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { PROMPTS, type FixPrompt } from '@/lib/prompts';
 import type { Answer, Answers, ItemKey } from '@/lib/types';
 
@@ -334,12 +338,36 @@ interface FigureProps {
   parts?: string[];
 }
 
+/** 지금 확인하는 자리로 다가간 화면 틀. 그 자리는 틀 안에서 같은 비율의 위치에 남는다. */
+function frame(item: ItemKey, activeId: string | null, zoom: number): string {
+  const [x, y, width, height] = item === 'chair' ? [8, 16, 340, 288] : [8, 76, 340, 232];
+  const point = activeId ? PROMPTS[activeId]?.points[0] : undefined;
+  if (!point) return `${x} ${y} ${width} ${height}`;
+  return [point.x - (point.x - x) / zoom, point.y - (point.y - y) / zoom, width / zoom, height / zoom].join(' ');
+}
+
 export function Figure({ item, activeId, answers, arrow, type, parts = [] }: FigureProps) {
   // 허리 밑 틈은 점이 가려서 치수선만 둔다.
   const active =
     activeId && !arrow && activeId !== 'mattress.check.back-gap' ? (PROMPTS[activeId]?.points ?? []) : [];
+  // 좁은 화면의 그림과 옆으로 긴 매트리스는 이미 틀에 꽉 차서, 다가가면 머리나 발이 잘린다.
+  const [zoom, setZoom] = useState(1);
+  const still = useReducedMotion();
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 52rem)');
+    const fit = () => setZoom(wide.matches && item === 'chair' ? 1.15 : 1);
+    fit();
+    wide.addEventListener('change', fit);
+    return () => wide.removeEventListener('change', fit);
+  }, [item]);
   return (
-    <svg viewBox={item === 'chair' ? '8 16 340 288' : '8 76 340 232'} className="figure" aria-hidden="true">
+    <motion.svg
+      initial={false}
+      animate={{ viewBox: frame(item, activeId, zoom) }}
+      transition={{ duration: still ? 0 : 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className="figure"
+      aria-hidden="true"
+    >
       {item === 'chair' ? (
         <ChairScene type={type} parts={parts} activeId={activeId} />
       ) : (
@@ -366,9 +394,6 @@ export function Figure({ item, activeId, answers, arrow, type, parts = [] }: Fig
           className="adjust"
         />
       )}
-      <text x="344" y={item === 'chair' ? 36 : 96} textAnchor="end" className="draw-caption">
-        개념도
-      </text>
-    </svg>
+    </motion.svg>
   );
 }

@@ -1,0 +1,52 @@
+import { Plus } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
+import type { StepSource } from '@/lib/types';
+import { Dots } from './Dots';
+import { Quote } from './Quote';
+
+interface RowProps {
+  title: ReactNode;
+  count: number;
+  total: number;
+  /** 이 목록에서 가장 많이 말한 편수. 숫자 크기를 여기에 맞춘다. */
+  most: number;
+  note: string;
+  sources: StepSource[];
+  fix?: { action: string; count: number; sources: StepSource[] };
+}
+
+/** 단계 하나를 큰 숫자, 점, 답변에서 옮긴 문장으로 보여 준다. */
+export function Row({ title, count, total, most, note, sources, fix }: RowProps) {
+  return (
+    <li className="row" style={{ '--weight': count / most } as CSSProperties}>
+      <div>
+        <p className="ratio" aria-hidden="true">
+          {count}
+          <span>/{total}</span>
+        </p>
+        <Dots tried={count} total={total} />
+        <p className="count">{note}</p>
+      </div>
+      <div>
+        <h3>{title}</h3>
+        {sources.map((source, index) => (
+          <Quote key={source.excerpt} source={source} pull={index === 0} />
+        ))}
+        {fix && (
+          <details className="fix">
+            <summary>
+              안 맞으면 {fix.action}
+              <Plus aria-hidden="true" />
+            </summary>
+            <p className="count">
+              {total}편 중 {fix.count}편
+            </p>
+            {fix.sources.map((source) => (
+              <Quote key={source.excerpt} source={source} />
+            ))}
+          </details>
+        )}
+      </div>
+    </li>
+  );
+}

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Freshness } from '@/components/Freshness';
 import { Mark } from '@/components/Figure';
 import { QuestionList } from '@/components/QuestionList';
+import { Row } from '@/components/Report';
 import { Quote } from '@/components/Quote';
 import { PATHS, Shell } from '@/components/Shell';
 import { DATA, getItem } from '@/lib/data';
@@ -69,17 +70,19 @@ function Said({ question }: { question: AskedQuestion }) {
   if (steps.length > 0) {
     return (
       <>
-        <h2>{verb} 보고 확인하라고 한 것</h2>
-        <p>이 질문의 답변 가운데 2편 이상이 말한 것만 뽑았어요.</p>
-        <ol>
+        <h2 className="report-title">{verb} 보고 확인하라고 한 것</h2>
+        <p className="intro">이 질문의 답변 가운데 2편 이상이 말한 것만 뽑았어요.</p>
+        <ol className="rows">
           {steps.map((step) => (
-            <li key={step.id}>
-              <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
-              <p className="count">
-                {total}편 중 {step.answerCount}편
-              </p>
-              <Quote source={step.source} />
-            </li>
+            <Row
+              key={step.id}
+              title={PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}
+              count={step.answerCount}
+              total={total}
+              most={Math.max(...steps.map(({ answerCount }) => answerCount))}
+              note={`${total}편 중 ${step.answerCount}편`}
+              sources={[step.source]}
+            />
           ))}
         </ol>
       </>
@@ -88,19 +91,19 @@ function Said({ question }: { question: AskedQuestion }) {
   if (tryExcerpt) {
     return (
       <>
-        <h2>무엇을 확인할지는 잘 말하지 않아요</h2>
-        <p>
+        <h2 className="report-title">무엇을 확인할지는 잘 말하지 않아요</h2>
+        <p className="intro">
           {verb} 보라고 한 답변은 {total}편 중 {tried}편이고, 어디를 확인할지까지 같은 말을 한 답변은 2편이 안 돼요.
         </p>
-        <Quote source={tryExcerpt} />
+        <Quote source={tryExcerpt} pull />
       </>
     );
   }
   const chair = getItem('chair');
   return (
     <>
-      <h2>직접 해 보라는 답변은 확인되지 않았어요</h2>
-      <p>
+      <h2 className="report-title">직접 해 보라는 답변은 확인되지 않았어요</h2>
+      <p className="intro">
         이번 수집 범위에서는 써 보거나 들어 보라는 답변도 확인되지 않았어요. 참고로 의자 답변은 {chair.total}편 중{' '}
         {chair.tried}편이 앉아 보라고 했지만, 질문이 달라 같은 조건의 비교는 아니에요.
       </p>
@@ -118,7 +121,7 @@ export default async function QuestionPage(props: Props) {
   const rest = others.filter(({ item }) => item !== question.item);
   return (
     <Shell>
-      <div className="stage ask">
+      <div className="ask">
         <div>
           <p>AI에게 이렇게 물으면</p>
           <h1 className="question">“{question.text}”</h1>
@@ -134,10 +137,12 @@ export default async function QuestionPage(props: Props) {
         <Tally weeks={question.weeks} item={question.item} />
       </div>
       <Freshness weekTo={DATA.weekTo} />
-      <section className="proof">
+      <section className="report">
         <Said question={question} />
-        <h2>다르게 물으면</h2>
-        <p>직접 해 보라고 한 답변이 많은 순서예요.</p>
+      </section>
+      <section className="asked">
+        <h2 className="section-title">다르게 물으면</h2>
+        <p className="intro">직접 해 보라고 한 답변이 많은 순서예요.</p>
         {same.length > 0 && (
           <>
             <h3>같은 품목</h3>

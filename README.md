@@ -136,5 +136,5 @@ npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --com
 ## 쓴 도구
 
 - Claude Code: 데이터 수집·추출 스크립트, 화면 코드와 그림, 문서 초안 작성
-- Next.js, React, TypeScript, three.js, Python 표준 라이브러리
-- 글꼴: 화면은 IBM Plex Sans KR (IBM, SIL OFL), 공유 그림은 Wanted Sans (원티드랩, SIL OFL)
+- Next.js, React, TypeScript, three.js, Framer Motion, Lucide, Python 표준 라이브러리
+- 글꼴: 화면은 IBM Plex Sans KR (IBM, SIL OFL), 인용문은 Noto Serif KR (Google, SIL OFL), 공유 그림은 Wanted Sans (원티드랩, SIL OFL)

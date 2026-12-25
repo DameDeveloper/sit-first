@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps, plainShape, shapeOf, stepsFor, TYPES } from '@/lib/shapes';
@@ -28,6 +30,8 @@ type Action =
 
 const CHOICES: Answer[] = [2, 1, 0];
 const VERDICTS: Partial<Record<Status, string>> = { better: '더 편함', same: '비슷함', worse: '더 불편', unknown: '미확인' };
+
+const toTest = () => document.getElementById('test')?.scrollIntoView();
 
 /** 버리면 아까운 것이 있는지 */
 const started = (run: Run) =>
@@ -121,6 +125,24 @@ function reduce(state: Saved, action: Action): Saved {
   }
 }
 
+const SLIDE = {
+  enter: (way: number) => ({ x: way * 72, opacity: 0 }),
+  rest: { x: 0, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 30 } },
+  leave: (way: number) => ({ x: way * -72, opacity: 0, transition: { duration: 0.16 } }),
+} as const;
+
+/** 질문 하나. 나가는 동안에는 눌리지 않게 해, 두 번 눌러 단계를 건너뛰는 일을 막는다. */
+function Pane({ way, onShown, children }: { way: number; onShown: () => void; children: ReactNode }) {
+  const present = useIsPresent();
+  // 새 질문은 앞 질문이 나간 뒤에 생기므로, 초점은 생겼을 때 한 번만 옮긴다.
+  useEffect(onShown, []);
+  return (
+    <motion.div className="step" custom={way} variants={SLIDE} initial="enter" animate="rest" exit="leave" inert={!present}>
+      {children}
+    </motion.div>
+  );
+}
+
 export function TestFlow({ item }: { item: TestItem }) {
   const [saved, dispatch] = useReducer(reduce, EMPTY);
   const [ready, setReady] = useState(false);
@@ -130,6 +152,8 @@ export function TestFlow({ item }: { item: TestItem }) {
   const [notice, setNotice] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const refocus = useRef(false);
+  const [way, setWay] = useState(1);
   const words = WORDS[item.key];
   const { mine, trials, run } = saved;
   const every = allSteps(item);
@@ -137,7 +161,10 @@ export function TestFlow({ item }: { item: TestItem }) {
   useEffect(() => {
     const stored = load(item.key);
     const linked = fromHash(location.hash, allSteps(item));
-    if (linked) history.replaceState(null, '', location.pathname);
+    if (linked) {
+      history.replaceState(null, '', location.pathname);
+      toTest();
+    }
     if (stored) dispatch({ type: 'load', saved: stored });
     // 저장된 기준이 있거나 답하던 것이 있으면 바꾸기 전에 묻는다.
     if (linked && !stored?.mine && !(stored?.run && (stored.run.name !== null || started(stored.run)))) {
@@ -155,16 +182,17 @@ export function TestFlow({ item }: { item: TestItem }) {
     }
   }, [ready, item.key, saved]);
 
-  // 단계가 바뀌면 맨 위로 올리고 새 제목으로 초점을 옮겨, 화면 낭독기가 이어서 읽게 한다.
+  // 단계가 바뀌면 테스트 맨 위로 올리고 새 제목으로 초점을 옮겨, 화면 낭독기가 이어서 읽게 한다.
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    window.scrollTo(0, 0);
+    toTest();
     title.current?.focus({ preventScroll: true });
   }, [saved]);
 
   const act = (action: Action) => {
-    moved.current = true;
+    moved.current = refocus.current = true;
+    setWay(action.type === 'back' ? -1 : 1);
     dispatch(action);
     setNotice('');
     setEditing(false);
@@ -267,165 +295,190 @@ export function TestFlow({ item }: { item: TestItem }) {
     const timing = () =>
       step.minMinutes !== null && run.startedAt !== null && Date.now() < run.startedAt + step.minMinutes * 60_000;
     return (
-      <div className={underway ? 'stage underway' : 'stage'}>
-        <Stage
-          item={item.key}
-          activeId={step.id}
-          answers={run.answers}
-          fixing={fix !== undefined}
-          type={shape.type}
-          parts={shape.parts}
-          onParts={choosing && item.key === 'chair' ? (parts) => reshape({ ...shape, parts }) : undefined}
-        />
-        <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
-          <p className="target">
-            <span>{run.name ?? words.mine}</span>
-            {untouched && (
-              <button
-                type="button"
-                className="link store-first"
-                onClick={() => act({ type: 'start', name: `${words.store} 1` })}
-              >
-                매장이면 {words.store}부터
-              </button>
-            )}
-            <span>
-              {steps.length}단계 중 {index + 1}
-            </span>
-          </p>
-          {incomingPrompt}
-          <ol className="progress" aria-hidden="true">
-            {steps.map(({ id }, position) => (
-              <li key={id} data-state={position < index ? 'done' : position === index ? 'now' : undefined} />
-            ))}
-          </ol>
-          {choosing && (
-            <div className="types" role="group" aria-label={words.type}>
-              {TYPES[item.key].map(({ type, name, parts }) => (
-                <button key={type} type="button" aria-pressed={type === shape.type} onClick={() => reshape({ type, parts })}>
-                  {name}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="step" key={`${step.id}${fix ? '-fix' : ''}`}>
-          {untouched && (
-            <p className="basis promise">
-              집과 매장에서 같은 {steps.length}단계를 견줘요{minutes ? `. ${minutes}분 재기 포함` : ''}
-            </p>
-          )}
-          <h2 ref={title} tabIndex={-1} className="question">
-            {fix ? fix.action : prompt.question.replace('{min}', String(step.minMinutes ?? ''))}
-          </h2>
-          {fix ? (
-            <>
-              <p className="how">{fix.fit}</p>
-              <div className="fixes">
-                <button type="button" className="button" onClick={() => act({ type: 'fixed', id: step.id })}>
-                  고쳤어요
-                </button>
-                <button type="button" className="button quiet" onClick={() => act({ type: 'skip', isLast })}>
-                  못 고쳐요
-                </button>
-              </div>
-              {run.name === null && <p className="how">못 고치면 매장에서 찾을 것으로 적어 둘게요.</p>}
-              <p className="basis">
-                <a href={step.fix?.sources[0]?.url}>
-                  GenRank.com AI 답변 {step.answerTotal}편 중 {step.fix?.answerCount}편
-                </a>
-                이 말한 기준
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="how">
-                {retrying
-                  ? `고친 대로 다시 ${words.act} 답해 주세요. 아까는 ‘${prompt.labels[CHOICES.indexOf(first)]}’였어요.`
-                  : prompt.how}
-              </p>
-              {step.minMinutes !== null && (
-                <Timer
-                  minutes={step.minMinutes}
-                  startedAt={run.startedAt}
-                  onChange={(startedAt) => dispatch({ type: 'time', startedAt })}
-                />
-              )}
-              <div className="answers">
-                {CHOICES.map((answer, position) => (
-                  <button
-                    key={answer}
-                    type="button"
-                    className="answer"
-                    aria-pressed={run.answers[step.id] === answer}
-                    onClick={() => act({ type: 'answer', id: step.id, answer, isLast, canFix: step.fix !== null })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <Mark answer={answer} />
-                    </svg>
-                    {prompt.labels[position]}
+      <MotionConfig reducedMotion="user">
+        <div className="stage">
+          <div className="scene">
+            <Stage
+              item={item.key}
+              activeId={step.id}
+              answers={run.answers}
+              fixing={fix !== undefined}
+              type={shape.type}
+              parts={shape.parts}
+              onParts={choosing && item.key === 'chair' ? (parts) => reshape({ ...shape, parts }) : undefined}
+            />
+            {choosing && (
+              <div className="types" role="group" aria-label={words.type}>
+                {TYPES[item.key].map(({ type, name, parts }) => (
+                  <button key={type} type="button" aria-pressed={type === shape.type} onClick={() => reshape({ type, parts })}>
+                    {name}
                   </button>
                 ))}
               </div>
-              {prompt.absent && (
+            )}
+          </div>
+          <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
+            <ol className="stepper" aria-hidden="true">
+              {steps.map(({ id }, position) => (
+                <li key={id} data-state={position < index ? 'done' : position === index ? 'now' : undefined}>
+                  {String(position + 1).padStart(2, '0')}
+                  {position === index && (
+                    <>
+                      <span>{prompt.short}</span>
+                      <motion.i layoutId="step" />
+                    </>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="target">
+              <span>{run.name ?? words.mine}</span>
+              {untouched && (
+                <button
+                  type="button"
+                  className="link store-first"
+                  onClick={() => act({ type: 'start', name: `${words.store} 1` })}
+                >
+                  매장이면 {words.store}부터
+                </button>
+              )}
+              <span>
+                {steps.length}단계 중 {index + 1}
+              </span>
+            </p>
+            {incomingPrompt}
+            <AnimatePresence mode="wait" initial={false} custom={way}>
+              <Pane
+                key={`${step.id}${fix ? '-fix' : ''}`}
+                way={way}
+                onShown={() => {
+                  if (!refocus.current) return;
+                  refocus.current = false;
+                  title.current?.focus({ preventScroll: true });
+                }}
+              >
+                {untouched && (
+                  <p className="basis promise">
+                    집과 매장에서 같은 {steps.length}단계를 견줘요{minutes ? `. ${minutes}분 재기 포함` : ''}
+                  </p>
+                )}
+                <h2 ref={title} tabIndex={-1} className="question">
+                  {fix ? fix.action : prompt.question.replace('{min}', String(step.minMinutes ?? ''))}
+                </h2>
+                {fix ? (
+                  <>
+                    <p className="how">{fix.fit}</p>
+                    <div className="fixes">
+                      <button type="button" className="button" onClick={() => act({ type: 'fixed', id: step.id })}>
+                        고쳤어요
+                      </button>
+                      <button type="button" className="button quiet" onClick={() => act({ type: 'skip', isLast })}>
+                        못 고쳐요
+                      </button>
+                    </div>
+                    {run.name === null && <p className="how">못 고치면 매장에서 찾을 것으로 적어 둘게요.</p>}
+                    <p className="basis">
+                      <a href={step.fix?.sources[0]?.url}>
+                        GenRank.com AI 답변 {step.answerTotal}편 중 {step.fix?.answerCount}편
+                      </a>
+                      이 말한 기준
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="how">
+                      {retrying
+                        ? `고친 대로 다시 ${words.act} 답해 주세요. 아까는 ‘${prompt.labels[CHOICES.indexOf(first)]}’였어요.`
+                        : prompt.how}
+                    </p>
+                    {step.minMinutes !== null && (
+                      <Timer
+                        minutes={step.minMinutes}
+                        startedAt={run.startedAt}
+                        onChange={(startedAt) => dispatch({ type: 'time', startedAt })}
+                      />
+                    )}
+                    <div className="answers">
+                      {CHOICES.map((answer, position) => (
+                        <button
+                          key={answer}
+                          type="button"
+                          className="answer"
+                          aria-pressed={run.answers[step.id] === answer}
+                          onClick={() => act({ type: 'answer', id: step.id, answer, isLast, canFix: step.fix !== null })}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <Mark answer={answer} />
+                          </svg>
+                          {prompt.labels[position]}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="passes">
+                      {prompt.absent && (
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => act({ type: 'pass', id: step.id, reason: 'absent', isLast })}
+                        >
+                          {prompt.absent}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="link pass"
+                        onClick={() => act({ type: 'pass', id: step.id, reason: 'untested', isLast })}
+                      >
+                        못 해 봤거나 모르겠어요
+                      </button>
+                    </div>
+                    <p className="basis">
+                      {step.sources[0] ? (
+                        <>
+                          <a href={step.sources[0].url}>
+                            GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편
+                          </a>
+                          이 말한 단계
+                        </>
+                      ) : (
+                        'AI 답변에는 없는 일반 확인이에요'
+                      )}
+                    </p>
+                  </>
+                )}
+              </Pane>
+            </AnimatePresence>
+            <div className="moves">
+              {(fix || index > 0) && (
                 <button
                   type="button"
                   className="link"
-                  onClick={() => act({ type: 'pass', id: step.id, reason: 'absent', isLast })}
+                  onClick={() => {
+                    if (!fix && timing() && !window.confirm('시간 재기를 멈추고 이전 단계로 갈까요?')) return;
+                    act({ type: 'back' });
+                  }}
                 >
-                  {prompt.absent}
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  {fix ? '다시 답하기' : '이전 단계'}
                 </button>
               )}
-              <button
-                type="button"
-                className="link pass"
-                onClick={() => act({ type: 'pass', id: step.id, reason: 'untested', isLast })}
-              >
-                못 해 봤거나 모르겠어요
-              </button>
-              <p className="basis">
-                {step.sources[0] ? (
-                  <>
-                    <a href={step.sources[0].url}>
-                      GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편
-                    </a>
-                    이 말한 단계
-                  </>
-                ) : (
-                  'AI 답변에는 없는 일반 확인이에요'
-                )}
-              </p>
-            </>
-          )}
-          </div>
-          <div className="moves">
-            {(fix || index > 0) && (
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  if (!fix && timing() && !window.confirm('시간 재기를 멈추고 이전 단계로 갈까요?')) return;
-                  act({ type: 'back' });
-                }}
-              >
-                {fix ? '다시 답하기' : '이전 단계'}
-              </button>
-            )}
-            {(mine || trials.length > 0 || run.name !== null) && (
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  if (started(run) && !window.confirm('지금 답하던 것을 버리고 그만할까요?')) return;
-                  act({ type: 'quit' });
-                }}
-              >
-                테스트 그만하기
-              </button>
-            )}
-          </div>
-          {noticeLine}
-        </section>
-      </div>
+              {(mine || trials.length > 0 || run.name !== null) && (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    if (started(run) && !window.confirm('지금 답하던 것을 버리고 그만할까요?')) return;
+                    act({ type: 'quit' });
+                  }}
+                >
+                  테스트 그만하기
+                </button>
+              )}
+            </div>
+            {noticeLine}
+          </section>
+        </div>
+      </MotionConfig>
     );
   }
 
@@ -511,13 +564,15 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   return (
     <div className="stage done">
-      <Stage
-        item={item.key}
-        activeId={null}
-        answers={trial?.answers ?? mine ?? {}}
-        {...(trial ? trialShape : mineShape)}
-        picker
-      />
+      <div className="scene">
+        <Stage
+          item={item.key}
+          activeId={null}
+          answers={trial?.answers ?? mine ?? {}}
+          {...(trial ? trialShape : mineShape)}
+          picker
+        />
+      </div>
       <section className="panel" aria-label="결과">
         {incomingPrompt}
         <p className="target">
@@ -527,7 +582,7 @@ export function TestFlow({ item }: { item: TestItem }) {
           {result ? headline(item.key, result) : trial ? `${words.store} 기록을 남겼어요` : mineTitle}
         </h2>
         {result && (
-          <p className="parts">
+          <p className="parts-list">
             {result.better.length > 0 && <span>더 편한 곳: {result.better.join(', ')}</span>}
             {result.worse.length > 0 && <span>더 불편한 곳: {result.worse.join(', ')}</span>}
             {result.same.length > 0 && <span>비슷한 곳: {result.same.join(', ')}</span>}
@@ -553,10 +608,10 @@ export function TestFlow({ item }: { item: TestItem }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ id }, position) => {
+            {rows.map(({ id }) => {
               const found = verdict(id);
               return (
-                <tr key={id} style={{ animationDelay: `${position * 90}ms` }}>
+                <tr key={id}>
                   <th scope="row">{PROMPTS[id]?.short}</th>
                   {mine && <td>{cell(id, mine, saved.before ?? {}, saved.skipped, null)}</td>}
                   {trial && (

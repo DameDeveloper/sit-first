@@ -19,7 +19,10 @@ export function Springy() {
         (event) => {
           const element = (event.target as Element).closest<HTMLElement>('a, button:not(:disabled)');
           const next = element && scale(event);
-          if (element && next !== null) animate(element, { scale: next }, SPRING);
+          if (!element || next === null) return;
+          // 넓은 단추는 같은 배율이면 화면 밖으로 나가므로, 움직이는 폭을 비슷하게 맞춘다.
+          const soften = Math.min(1, 160 / element.offsetWidth);
+          animate(element, { scale: 1 + (next - 1) * soften }, SPRING);
         },
         { signal: stop.signal },
       );
