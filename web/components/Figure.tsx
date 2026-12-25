@@ -40,7 +40,13 @@ function Floor({ horizon, shades }: { horizon: number; shades: [x: number, y: nu
 
 const BACK = 'M 100 60 C 88 104 120 138 114 166 C 110 190 112 206 120 220';
 
-function ChairScene({ type, parts, raised }: { type?: string; parts: string[]; raised: boolean }) {
+/** 게이밍 의자는 머리까지 올라오는 두꺼운 등받이다. */
+const TALL_BACK = 'M 102 36 C 98 84 116 130 114 166 C 112 190 114 206 120 220';
+
+function ChairScene({ type, parts, activeId }: { type?: string; parts: string[]; activeId: string | null }) {
+  const raised = activeId === 'chair.part.legrest';
+  const gaming = type === 'gaming';
+  const back = gaming ? TALL_BACK : BACK;
   return (
     <>
       <Floor horizon={262} shades={raised ? [[166, 296, 92]] : [[166, 296, 92], [258, 290, 26]]} />
@@ -55,7 +61,8 @@ function ChairScene({ type, parts, raised }: { type?: string; parts: string[]; r
           ))}
         </>
       )}
-      <Solid kind="gear" limbs={[[BACK, 12]]} />
+      <Solid kind="gear" limbs={[[back, gaming ? 20 : 12]]} />
+      {activeId === 'chair.part.recline' && <path d={back} transform="rotate(-24 120 220)" className="draw-dash" />}
       <rect x="116" y="214" width="96" height="18" rx="8" className="draw-part" />
       <path d="M 117 224 H 211 A 7 7 0 0 1 204 231 H 124 A 7 7 0 0 1 117 224 Z" className="draw-under" />
       {parts.includes('headrest') && <rect x="108" y="46" width="22" height="40" rx="9" className="draw-part" />}
@@ -73,6 +80,8 @@ function ChairScene({ type, parts, raised }: { type?: string; parts: string[]; r
           [raised ? 'M 304 217 L 310 196' : 'M 244 283 L 264 284', 9],
         ]}
       />
+      {/* 어깨를 감싸는 옆 날개 */}
+      {gaming && <path d="M 106 82 L 138 96 Q 143 99 142 105 L 138 130 Q 137 135 132 137 L 118 142 Z" className="draw-part" />}
       <path d="M 158 174 V 214" className="draw-line" />
       <rect x="146" y="166" width="66" height="9" rx="4" className="draw-part" />
       <Solid kind="body" limbs={[['M 150 108 L 170 154 L 222 150', 13]]} />
@@ -228,7 +237,6 @@ const NOTES: Record<string, React.ReactNode> = {
   ),
   'chair.part.recline': (
     <>
-      <path d={BACK} transform="rotate(-24 120 220)" className="draw-dash" />
       <path d="M 88 82 C 70 84 52 94 42 110 M 40 98 L 42 111 L 55 110" className="draw-mark" />
       <Note x={56} y={150}>
         젖히기
@@ -333,7 +341,7 @@ export function Figure({ item, activeId, answers, arrow, type, parts = [] }: Fig
   return (
     <svg viewBox={item === 'chair' ? '8 16 340 288' : '8 76 340 232'} className="figure" aria-hidden="true">
       {item === 'chair' ? (
-        <ChairScene type={type} parts={parts} raised={activeId === 'chair.part.legrest'} />
+        <ChairScene type={type} parts={parts} activeId={activeId} />
       ) : (
         <MattressScene activeId={activeId} parts={parts} />
       )}

@@ -1382,6 +1382,12 @@ p.parts {
     padding-top: 3.25rem;
   }
 
+  /* 부분 버튼이 없는 단계에서는 그림을 오른쪽으로 옮겨, 전환 버튼이 젖히는 화살표를 가리지 않게 한다. */
+  .model[data-word='앉아'].drawing:not(:has(.kinds)) .figure {
+    box-sizing: border-box;
+    padding-left: 5rem;
+  }
+
   /* 매트리스 그림은 낮아서, 답이 많은 첫 화면에서도 버튼이 보이게 조금 줄인다. */
   .stage:not(.done) .model[data-word='누워'].drawing {
     height: clamp(10rem, 25svh, 18rem);
