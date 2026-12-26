@@ -35,7 +35,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description =
     steps.length > 0
       ? `“${text}”라고 물었을 때 AI가 직접 확인하라고 한 것은 ${parts}. 답변에서 옮긴 문장과 출처를 함께 봅니다.`
-      : `“${text}”라고 물으면 ${tried > 0 ? `${total}편 중 ${tried}편만 직접 ${tryVerb(item)} 보라고 하고, 무엇을 확인할지는 잘 말하지 않습니다` : '이번 수집 범위에서는 직접 해 보라는 답변이 확인되지 않았습니다'}. 다르게 물으면 답이 어떻게 달라지는지 견줍니다.`;
+      : `“${text}”라고 물으면 ${tried > 0 ? `${total}편 중 ${tried}편만 직접 ${tryVerb(item)} 보라고 하고, 무엇을 확인할지는 잘 말하지 않습니다` : '이번 수집 범위에서는 직접 해 보라는 답변이 확인되지 않았습니다'}. 다르게 물으면 답이 어떻게 달라지는지 비교합니다.`;
   return pageMeta(`/q/${slug}`, `“${text}” ${questionLine(question)}`, description, slug);
 }
 

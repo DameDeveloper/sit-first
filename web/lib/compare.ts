@@ -21,9 +21,9 @@ export function compare(steps: TestStep[], mine: Answers, other: Answers, absent
   return result;
 }
 
-/** "견준 곳 3개, 미확인 2개" */
+/** "비교한 곳 3개, 미확인 2개" */
 export function counted({ better, worse, same, unknown }: Comparison): string {
-  const done = `견준 곳 ${better.length + worse.length + same.length}개`;
+  const done = `비교한 곳 ${better.length + worse.length + same.length}개`;
   return unknown.length > 0 ? `${done}, 미확인 ${unknown.length}개` : done;
 }
 
@@ -58,8 +58,8 @@ export function watch(steps: TestStep[], mine: Answers): string[] {
 
 export function headline(key: ItemKey, { better, worse, same }: Comparison): string {
   const { mine } = WORDS[key];
-  if (better.length + worse.length + same.length === 0) return '견줄 수 있는 답이 없어요';
-  if (better.length === 0 && worse.length === 0) return `견준 ${same.length}곳은 ${mine}와 비슷해요`;
+  if (better.length + worse.length + same.length === 0) return '비교할 수 있는 답이 없어요';
+  if (better.length === 0 && worse.length === 0) return `비교한 ${same.length}곳은 ${mine}와 비슷해요`;
   if (worse.length === 0) return `${mine}보다 ${better.length}곳이 더 편해요`;
   if (better.length === 0) return `${mine}보다 ${worse.length}곳이 더 불편해요`;
   return `${mine}보다 ${better.length}곳은 더 편하고 ${worse.length}곳은 더 불편해요`;
@@ -75,8 +75,8 @@ export function shareSentence(
   const { mine, act, acted } = WORDS[key];
   const opening = `AI가 직접 ${act} 보라길래 ${acted}. ${trial.name}, `;
   const missed = unknown.length > 0 ? ` 확인 못 한 곳은 ${unknown.join(', ')}.` : '';
-  const closing = `${missed}${fixed.length > 0 ? ` 고쳐서 나아진 곳은 ${fixed.join(', ')}.` : ''}`;
-  if (better.length === 0 && worse.length === 0) return `${opening}견준 ${same.length}곳은 ${mine}와 비슷해요.${closing}`;
+  const closing = `${missed}${fixed.length > 0 ? ` 조절해서 나아진 곳은 ${fixed.join(', ')}.` : ''}`;
+  if (better.length === 0 && worse.length === 0) return `${opening}비교한 ${same.length}곳은 ${mine}와 비슷해요.${closing}`;
   const parts = [
     better.length > 0 ? `더 편한 곳은 ${better.join(', ')}` : '',
     worse.length > 0 ? `더 불편한 곳은 ${worse.join(', ')}` : '',
@@ -88,7 +88,7 @@ export function shareSentence(
 export function shareMine(key: ItemKey, fixed: string[], wanted: string[], watched: string[]): string {
   const { mine, act, acted } = WORDS[key];
   const parts = [
-    fixed.length > 0 ? `고쳐서 나아진 곳은 ${fixed.join(', ')}.` : '',
+    fixed.length > 0 ? `조절해서 나아진 곳은 ${fixed.join(', ')}.` : '',
     wanted.length > 0 ? `매장에서 찾을 것은 ${wanted.join(', ')}.` : '',
     watched.length > 0 ? `매장에서 특히 확인할 곳은 ${watched.join(', ')}.` : '',
   ].filter(Boolean);

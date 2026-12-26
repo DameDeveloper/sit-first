@@ -54,7 +54,7 @@ const steps = ['chair.check.lumbar', 'chair.check.feet', 'chair.check.armrest'].
 test('미확인은 세고, 없는 부분은 뺀다', () => {
   const result = compare(steps, { 'chair.check.lumbar': 1 }, { 'chair.check.lumbar': 2 }, new Set(['chair.check.armrest']));
   assert.deepEqual(result, { better: ['허리받침'], worse: [], same: [], unknown: ['발바닥'] });
-  assert.equal(counted(result), '견준 곳 1개, 미확인 1개');
+  assert.equal(counted(result), '비교한 곳 1개, 미확인 1개');
 });
 
 test('링크는 없는 부분까지 옮기고, 예전 링크도 읽는다', () => {

@@ -32,6 +32,15 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const mostSaid = Math.max(...item.steps.map(({ answerCount }) => answerCount));
   const top = item.steps.find(({ answerCount }) => answerCount === mostSaid);
   const steps = COUNTS[item.steps.length] ?? item.steps.length;
+  // 질문이 하나뿐이면 그 말을 그대로 보여 준다. 줄여 말하면 묻지 않은 것까지 답한 것처럼 보인다.
+  const only = asked.length === 1 ? asked[0] : undefined;
+  const askedAs = only ? `“${only.text}”라고` : `${item.name}를 추천해 달라고`;
+  const origin = (
+    <>
+      출처: GenRank.com, {period}.{' '}
+      {only ? <a href={only.url}>원본 답변 보기</a> : <a href="#asks">질문 {asked.length}개와 원본 보기</a>}
+    </>
+  );
   return (
     <Shell current={itemKey}>
       <section className="hero">
@@ -41,7 +50,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </h1>
           <p>
             {words.lead}{' '}
-            {item.steps.length > 0 && `${steps} 가지 기준으로 ${words.invite}`}
+            {item.steps.length > 0 && `${steps} 가지 질문으로 ${words.store}와 비교해 드려요.`}
           </p>
         </div>
         <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} light />
@@ -50,7 +59,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           <details className="how-counted">
             <summary>이 기준은 어떻게 만들었나요?</summary>
             <p>
-              AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 확인해 보라고 한 것만 골랐어요.
+              AI에게 {askedAs} 물은 답변 {item.total}편에서, 2편 이상이 확인해 보라고 한 것만 골랐어요.
               질문 {asked.length}개, {period}의 답변이에요. <a href="#proof-title">근거 보기</a>
             </p>
           </details>
@@ -65,6 +74,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             </strong>
             <a href="#asks">직접 {words.act} 보기를 권한 AI 답변</a>
             <span>{percent(item.tried, item.total)}</span>
+            <small>{origin}</small>
           </p>
         </div>
       </section>
@@ -73,36 +83,39 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           <h2 id="why">
             {words.act} 보라고는 하는데, <span>무엇을 볼지는 흩어져 있어요</span>
           </h2>
-          <ol className="facts">
-            <li>
-              <strong>
-                {item.tried}
-                <span>/{item.total}</span>
-              </strong>
-              <p>{item.name}를 추천해 달라고 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요.</p>
-            </li>
-            <li>
-              <strong>
-                {top.answerCount}
-                <span>/{top.answerTotal}</span>
-              </strong>
-              <p>
-                가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
-                쉬워요.
-              </p>
-            </li>
-            <li>
-              <strong>{item.steps.length}단계</strong>
-              <p>그래서 흩어진 말을 모아 순서를 만들었어요. 느낌으로 고르지 않고, 내 몸으로 잰 기록으로 고르도록요.</p>
-            </li>
-          </ol>
+          <div>
+            <ol className="facts">
+              <li>
+                <strong>
+                  {item.tried}
+                  <span>/{item.total}</span>
+                </strong>
+                <p>{askedAs} 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요.</p>
+              </li>
+              <li>
+                <strong>
+                  {top.answerCount}
+                  <span>/{top.answerTotal}</span>
+                </strong>
+                <p>
+                  가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
+                  쉬워요.
+                </p>
+              </li>
+              <li>
+                <strong>{item.steps.length}단계</strong>
+                <p>그래서 흩어진 말을 모아 순서를 만들었어요. 기억에만 기대지 않고, {words.act}서 답한 기록으로 고르도록요.</p>
+              </li>
+            </ol>
+            <p className="basis">{origin}</p>
+          </div>
         </section>
       )}
       {item.steps.length > 0 ? (
         <>
           <section id="steps" className="tale" aria-labelledby="how">
             <div>
-              <h2 id="how">{steps} 단계로 재 보세요</h2>
+              <h2 id="how">{steps} 단계로 확인해 보세요</h2>
               <p>
                 한 화면에 질문 하나씩 나와요. 중간에 닫아도 답은 이 기기에 남아서 이어서 할 수 있어요.
               </p>
@@ -122,7 +135,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </section>
           <section id="compare" className="tale" aria-labelledby="versus">
             <h2 id="versus">
-              집과 매장을 <span>한곳씩 견줘요</span>
+              집과 매장을 <span>한곳씩 비교해요</span>
             </h2>
             <ol className="course">
               <li>
@@ -135,8 +148,8 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
               <li>
                 <span aria-hidden="true">2</span>
                 <div>
-                  <h3>{words.store}도 같은 순서로 재요</h3>
-                  <p>질문과 답이 같아서 기억에 기대지 않고 견줄 수 있어요.</p>
+                  <h3>{words.store}도 같은 순서로 확인해요</h3>
+                  <p>질문과 답이 같아서 그대로 비교할 수 있어요.</p>
                 </div>
               </li>
               <li>
@@ -177,7 +190,8 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             AI가 해 보라고 한 것
           </h2>
           <p className="intro">
-            AI에게 {item.name}를 추천해 달라고 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
+            AI에게 {askedAs} 물은 답변 {item.total}편에서, 2편 이상이 말한 것만 뽑았어요.
+            <small className="basis">{origin}</small>
           </p>
           {item.steps.length > 0 && <Spots item={itemKey} steps={item.steps} />}
         </div>

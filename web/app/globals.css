@@ -427,6 +427,7 @@ summary,
 }
 
 .basis a,
+.evidence small a,
 .quote footer a {
   padding-block: 0.875rem;
 }
@@ -513,6 +514,20 @@ summary,
 
 .evidence > span {
   margin-left: auto;
+}
+
+.evidence small {
+  width: 100%;
+  font-size: 0.8125rem;
+}
+
+.facts + .basis {
+  margin-top: 1rem;
+}
+
+.intro .basis {
+  display: block;
+  margin-top: 0.75rem;
 }
 
 .how-counted {
@@ -1301,6 +1316,12 @@ summary,
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   margin-top: 1.5rem;
+}
+
+/* 320px에서도 단추의 말이 꺾이지 않게 한다. */
+.fixes .button {
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
 }
 
 .moves {
