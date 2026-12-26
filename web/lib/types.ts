@@ -58,7 +58,7 @@ export interface StepsFile {
   questions: AskedQuestion[];
 }
 
-/** 매일 새 측정 주를 확인하는 작업이 남기는 상태(public/refresh.json) */
+/** 새 측정 주를 확인하는 작업이 남기는 상태(public/refresh.json) */
 export interface RefreshStatus {
   checkedAt: string;
   /** current = 최신, held = 새 주의 답변이 평소와 달라 사람이 확인하는 중, failed = 답변을 받지 못함 */

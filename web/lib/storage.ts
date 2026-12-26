@@ -29,7 +29,7 @@ export interface Saved {
 export const FIRST_RUN: Run = { name: null, index: 0, answers: {}, startedAt: null };
 export const EMPTY: Saved = { mine: null, trials: [], run: FIRST_RUN };
 
-const keyOf = (item: ItemKey) => `sit-first.v1.${item}`;
+export const keyOf = (item: ItemKey) => `sit-first.v1.${item}`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -40,7 +40,7 @@ npm install
 npm run dev
 ```
 
-테스트는 `npm test`로 실행합니다. TypeScript 파일을 바로 읽으므로 Node.js 22.18 이상이 필요합니다.
+테스트는 `npm test`로 실행합니다(답변 받기는 저장소 맨 위에서 `python -m unittest discover pipeline`). TypeScript 파일을 바로 읽으므로 Node.js 22.18 이상이 필요합니다.
 
 ### 자료 다시 만들기
 
@@ -69,7 +69,7 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
 
 ### 매주 자동으로 바꾸기
 
-GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까지 하루 한 번 `pipeline/refresh.py`를 실행합니다. 새 측정 주가 끝났으면 답변을 받아 `web/data/steps.json`을 다시 만들고, 빌드가 되면 커밋합니다.
+만든 사람의 PC에 걸어 둔 예약 작업이 월·수·금요일에 `pipeline/refresh.py`를 실행합니다. 새 측정 주가 끝났으면 답변을 받아 `web/data/steps.json`을 다시 만들고, 테스트와 빌드가 되면 커밋해 올립니다.
 
 다음 가운데 하나라도 있으면 자료를 바꾸지 않고 사람이 확인할 때까지 멈춥니다.
 
@@ -80,14 +80,16 @@ GitHub Actions(`.github/workflows/refresh.yml`)가 월요일부터 토요일까�
 
 멈춘 주는 이렇게 확인합니다.
 
-1. Actions 실행 기록의 "새 답변 확인" 단계에서 멈춘 이유를 봅니다.
+1. 멈춘 실행이 남긴 출력에서 이유를 봅니다.
 2. `python pipeline/collect.py`와 `python pipeline/check.py`를 실행하고 `data/raw/review.txt`에서 근거 문장을 읽습니다. 잘못 센 문장이 있으면 `pipeline/extract.py`를 고칩니다.
 3. 새로 생긴 단계가 있으면 화면에서 묻는 말을 `web/lib/prompts.ts`에 적습니다. 없으면 빌드가 멈춥니다.
-4. Actions 화면에서 `accept`를 켜고 실행합니다.
+4. `python pipeline/refresh.py --accept`를 실행하고, 바뀐 `web/data/steps.json`과 `web/public/refresh.json`을 커밋합니다.
 
 결과는 `web/public/refresh.json`에 남고, 화면은 이 파일을 읽어 새 답변이 있는지, 갱신이 늦어지거나 실패했는지 알립니다. 이 파일을 읽지 못해도 테스트는 그대로 할 수 있습니다.
 
-레포 Settings의 Secrets and variables > Actions에 `GENRANK_API_KEY`를 등록해야 실행됩니다.
+GenRank.com이 어떤 주에 재지 않은 질문은 그 주의 답변이 없는 것으로 두고 셉니다. 그 주가 새 주이면 답변이 모자란 것으로 보고 멈춥니다.
+
+GitHub Actions(`.github/workflows/refresh.yml`)에서도 손으로 실행할 수 있습니다. 레포 Settings의 Secrets and variables > Actions에 `GENRANK_API_KEY`를 등록해야 합니다.
 
 ## 도면과 3D 모형
 

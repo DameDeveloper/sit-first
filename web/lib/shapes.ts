@@ -67,7 +67,7 @@ export const allSteps = (item: TestItem) =>
     PARTS[item.key].map(({ key }) => key),
   );
 
-/** 링크에는 답만 담기므로, 답한 단계를 보고 구성을 알아낸다. */
+/** 구성이 담기지 않은 예전 링크에서, 답한 단계를 보고 구성을 알아낸다. */
 export function shapeOf(item: ItemKey, answers: Answers): Shape {
   const parts = PARTS[item].filter(({ steps }) => steps.some((id) => id in answers)).map(({ key }) => key);
   const type = TYPES[item].findLast((candidate) => candidate.parts.every((part) => parts.includes(part)));

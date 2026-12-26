@@ -1,6 +1,7 @@
 import { PROMPTS, WORDS } from './prompts.ts';
+import { allSteps, PARTS, shapeOf, TYPES } from './shapes.ts';
 import { status } from './status.ts';
-import type { Answer, Answers, ItemKey, Skips, TestStep, Trial } from './types';
+import type { Answer, Answers, ItemKey, Shape, Skip, Skips, TestItem, TestStep, Trial } from './types';
 
 export interface Comparison {
   better: string[];
@@ -95,17 +96,25 @@ export function shareMine(key: ItemKey, fixed: string[], wanted: string[], watch
   return `AI가 직접 ${act} 보라길래 ${mine}에 ${acted}. ${parts.join(' ')}`;
 }
 
+const MARKS: Record<Skip, string> = { absent: 'x', untested: 'u' };
+
 /** 내 기준을 주소 뒤(#)에 담는다. # 뒤는 서버로 보내지지 않는다. */
-export function toHash(answers: Answers, skipped: Skips = {}): string {
-  // 없는 부분(x)도 담아야 옮긴 기기에서 '미확인'으로 바뀌지 않는다.
-  const absent = Object.keys(skipped).filter((id) => skipped[id] === 'absent');
-  const pairs = [...Object.entries(answers).map(([id, answer]) => `${id}:${answer}`), ...absent.map((id) => `${id}:x`)];
+export function toHash(answers: Answers, skipped: Skips, shape: Shape): string {
+  // 답하지 않은 까닭과 구성도 담아야 옮긴 기기에서 '없는 부분'과 '미확인'이 서로 바뀌지 않는다.
+  const pairs = [
+    ...Object.entries(answers).map(([id, answer]) => `${id}:${answer}`),
+    ...Object.entries(skipped).map(([id, reason]) => `${id}:${MARKS[reason]}`),
+    `type:${shape.type}`,
+    ...shape.parts.map((part) => `part:${part}`),
+  ];
   return `#mine=${pairs.join(',')}`;
 }
 
-export function fromHash(hash: string, steps: TestStep[]): { answers: Answers; skipped: Skips } | null {
+export function fromHash(hash: string, item: TestItem): { answers: Answers; skipped: Skips; shape: Shape } | null {
   if (!hash.startsWith('#mine=')) return null;
-  const known = new Set(steps.map((step) => step.id));
+  const known = new Set(allSteps(item).map((step) => step.id));
+  let type: string | undefined;
+  const parts: string[] = [];
   const answers: Answers = {};
   const skipped: Skips = {};
   // 메신저를 거치며 쉼표와 쌍점이 %2C, %3A로 바뀐 링크도 읽는다.
@@ -113,7 +122,12 @@ export function fromHash(hash: string, steps: TestStep[]): { answers: Answers; s
   for (const pair of plain.split(',')) {
     const [id = '', value = ''] = pair.split(':');
     if (known.has(id) && /^[012]$/.test(value)) answers[id] = Number(value) as Answer;
-    else if (known.has(id) && value === 'x') skipped[id] = 'absent';
+    else if (known.has(id) && value === MARKS.absent) skipped[id] = 'absent';
+    else if (known.has(id) && value === MARKS.untested) skipped[id] = 'untested';
+    else if (id === 'type' && TYPES[item.key].some((one) => one.type === value)) type = value;
+    else if (id === 'part' && PARTS[item.key].some(({ key }) => key === value)) parts.push(value);
   }
-  return Object.keys(answers).length > 0 ? { answers, skipped } : null;
+  if (Object.keys(answers).length === 0) return null;
+  // 예전 링크에는 구성이 없어 답을 보고 짐작한다.
+  return { answers, skipped, shape: type ? { type, parts } : shapeOf(item.key, answers) };
 }

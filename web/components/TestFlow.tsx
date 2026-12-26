@@ -5,18 +5,19 @@ import { ArrowLeft, ArrowRight, Check, Pencil, RotateCcw, Share2, Smartphone, Tr
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
-import { allSteps, plainShape, shapeOf, stepsFor, TYPES } from '@/lib/shapes';
-import { EMPTY, FIRST_RUN, load, save, type Run, type Saved } from '@/lib/storage';
+import { allSteps, plainShape, stepsFor, TYPES } from '@/lib/shapes';
+import { EMPTY, FIRST_RUN, keyOf, load, save, type Run, type Saved } from '@/lib/storage';
 import { mark, nextStep, status, type Status } from '@/lib/status';
 import type { Answer, Answers, Shape, Skip, Skips, TestItem, Trial } from '@/lib/types';
 import { Mark } from './Figure';
 import { Go } from './Go';
 import { Segments } from './Segments';
 import { Stage } from './Stage';
-import { Timer } from './Timer';
+import { Alarm, Timer } from './Timer';
 
 type Action =
   | { type: 'load'; saved: Saved }
+  | { type: 'sync'; saved: Saved; testing: boolean }
   | { type: 'start'; name: string | null }
   | { type: 'answer'; id: string; answer: Answer; ids: string[]; canFix: boolean }
   | { type: 'fixed'; id: string }
@@ -57,6 +58,11 @@ function reduce(state: Saved, action: Action): Saved {
   switch (action.type) {
     case 'load':
       return action.saved;
+    case 'sync': {
+      // 여기서 답하던 것은 두고 기록만 받는다. 같으면 그대로 두어, 두 탭이 번갈아 저장하지 않게 한다.
+      const next = action.testing ? { ...action.saved, run } : action.saved;
+      return JSON.stringify(next) === JSON.stringify(state) ? state : next;
+    }
     case 'start':
       // 방금 고른 종류나 지난번에 잰 종류로 시작한다. 첫 단계에서 바꿀 수 있다.
       return {
@@ -160,6 +166,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   const [notice, setNotice] = useState('');
   const [asked, setAsked] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const audio = useRef<AudioContext | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const outcome = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -169,6 +176,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   const { mine, trials, run } = saved;
   const every = allSteps(item);
   const open = ready && asked && run !== null;
+  const timed = item.steps.find(({ minMinutes }) => minMinutes !== null)?.minMinutes;
 
   const toResult = () => {
     document.getElementById('result')?.scrollIntoView({ behavior: 'instant' });
@@ -180,30 +188,54 @@ export function TestFlow({ item }: { item: TestItem }) {
     if (location.hash === OPEN) history.replaceState(null, '', location.pathname + location.search);
   };
 
-  useEffect(() => {
-    const follow = () => setAsked(location.hash === OPEN);
-    follow();
-    addEventListener('hashchange', follow);
-    return () => removeEventListener('hashchange', follow);
-  }, []);
+  /** 주소에 내 기준이 담겨 있으면 불러온다. */
+  const receive = (now: Saved | null) => {
+    const linked = fromHash(location.hash, item);
+    if (!linked) return;
+    history.replaceState(null, '', location.pathname);
+    // 테스트 화면이 열려 있으면 뒤의 본문으로 초점을 옮길 수 없다.
+    dialog.current?.close();
+    toResult();
+    // 저장된 기준이 있거나 답하던 것이 있으면 바꾸기 전에 묻는다.
+    if (now?.mine || (now?.run && (now.run.name !== null || started(now.run)))) {
+      setIncoming(linked);
+    } else {
+      dispatch({ type: 'import', ...linked });
+      setIncoming(null);
+      setNotice('링크에 담긴 기준을 불러왔어요.');
+    }
+  };
 
   useEffect(() => {
     const stored = load(item.key);
-    const linked = fromHash(location.hash, allSteps(item));
-    if (linked) {
-      history.replaceState(null, '', location.pathname);
-      toResult();
-    }
+    setAsked(location.hash === OPEN);
     if (stored) dispatch({ type: 'load', saved: stored });
-    // 저장된 기준이 있거나 답하던 것이 있으면 바꾸기 전에 묻는다.
-    if (linked && !stored?.mine && !(stored?.run && (stored.run.name !== null || started(stored.run)))) {
-      dispatch({ type: 'import', ...linked, shape: shapeOf(item.key, linked.answers) });
-      setNotice('링크에 담긴 기준을 불러왔어요.');
-    } else if (linked) {
-      setIncoming(linked);
-    }
+    receive(stored);
     setReady(true);
   }, [item]);
+
+  // 열어 둔 탭에서 주소의 # 뒤만 바뀌면 페이지가 새로 열리지 않는다.
+  useEffect(() => {
+    const follow = () => {
+      setAsked(location.hash === OPEN);
+      receive(saved);
+    };
+    addEventListener('hashchange', follow);
+    return () => removeEventListener('hashchange', follow);
+  }, [item, saved]);
+
+  // 다른 탭에서 남긴 기록을 받아, 이 탭의 옛 상태로 덮어쓰지 않게 한다.
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      const stored = event.key === keyOf(item.key) ? load(item.key) : null;
+      if (stored) dispatch({ type: 'sync', saved: stored, testing: open });
+    };
+    addEventListener('storage', sync);
+    return () => removeEventListener('storage', sync);
+  }, [item.key, open]);
+
+  // 새 기록은 맨 앞에 들어가 번호가 밀리므로, 수가 바뀌면 가장 최근 것을 보여 준다.
+  useEffect(() => setPicked(0), [trials.length]);
 
   useEffect(() => {
     if (ready && !save(item.key, saved)) {
@@ -306,7 +338,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         type="button"
         className="link"
         onClick={() => {
-          act({ type: 'import', ...incoming, shape: shapeOf(item.key, incoming.answers) });
+          act({ type: 'import', ...incoming });
           setIncoming(null);
         }}
       >
@@ -495,6 +527,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                       <Timer
                         minutes={step.minMinutes}
                         startedAt={run.startedAt}
+                        audio={audio}
                         onChange={(startedAt) => dispatch({ type: 'time', startedAt })}
                       />
                     )}
@@ -582,6 +615,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                   onClick={() => {
                     if (started(run) && !window.confirm('지금 답하던 것을 버리고 그만할까요?')) return;
                     act({ type: 'quit' });
+                    close();
                   }}
                 >
                   테스트 그만하기
@@ -903,7 +937,7 @@ export function TestFlow({ item }: { item: TestItem }) {
             className="link"
             onClick={() =>
               share(
-                { title: '내 기준 옮기기', url: location.origin + location.pathname + toHash(mine, saved.skipped) },
+                { title: '내 기준 옮기기', url: location.origin + location.pathname + toHash(mine, saved.skipped ?? {}, mineShape) },
                 '내 기준이 담긴 링크를 복사했어요. 휴대폰에서 열면 이어집니다.',
               )
             }
@@ -929,6 +963,8 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   return (
     <>
+      {/* 테스트 화면을 닫아도 울리도록 밖에 둔다. */}
+      {timed && run?.startedAt ? <Alarm endsAt={run.startedAt + timed * 60_000} audio={audio} /> : null}
       <section id="result" aria-label="내 결과">
         {mine || trial ? board() : nothing}
       </section>

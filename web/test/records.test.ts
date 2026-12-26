@@ -57,9 +57,20 @@ test('미확인은 세고, 없는 부분은 뺀다', () => {
   assert.equal(counted(result), '비교한 곳 1개, 미확인 1개');
 });
 
-test('링크는 없는 부분까지 옮기고, 예전 링크도 읽는다', () => {
+test('링크는 구성과 답하지 않은 까닭까지 옮기고, 예전 링크도 읽는다', () => {
+  const item = { key: 'chair', steps, parts: [] } as unknown as Parameters<typeof fromHash>[1];
   const answers = { 'chair.check.lumbar': 2 } as const;
-  const skipped = { 'chair.check.armrest': 'absent', 'chair.check.feet': 'untested' } as const;
-  assert.deepEqual(fromHash(toHash(answers, skipped), steps), { answers, skipped: { 'chair.check.armrest': 'absent' } });
-  assert.deepEqual(fromHash('#mine=chair.check.lumbar:2', steps), { answers, skipped: {} });
+  const skipped = { 'chair.check.armrest': 'absent', 'chair.part.recline': 'untested' } as const;
+  const shape = { type: 'gaming', parts: ['headrest', 'recline', 'legrest'] };
+  assert.deepEqual(fromHash(toHash(answers, skipped, shape), item), { answers, skipped, shape });
+  assert.deepEqual(fromHash(encodeURI(toHash(answers, skipped, shape)).replaceAll(',', '%2C').replaceAll(':', '%3A'), item)?.shape, shape);
+  assert.deepEqual(fromHash('#mine=chair.check.lumbar:2,type:sofa,part:wheel', item), {
+    answers,
+    skipped: {},
+    shape: { type: 'office', parts: [] },
+  });
+  assert.deepEqual(fromHash('#mine=chair.check.lumbar:2,chair.part.recline:1,chair.part.headrest:0', item)?.shape, {
+    type: 'gaming',
+    parts: ['headrest', 'recline'],
+  });
 });

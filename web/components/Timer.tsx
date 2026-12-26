@@ -1,11 +1,12 @@
 'use client';
 
 import { AlarmClock } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 interface TimerProps {
   minutes: number;
   startedAt: number | null;
+  audio: RefObject<AudioContext | null>;
   onChange: (startedAt: number | null) => void;
 }
 
@@ -20,9 +21,53 @@ function beep(context: AudioContext) {
   tone.stop(context.currentTime + 0.9);
 }
 
-export function Timer({ minutes, startedAt, onChange }: TimerProps) {
+/** 재는 동안 화면을 켜 두고, 시간이 되면 소리와 진동으로 알린다. 이미 지난 시각이면 울리지 않는다. */
+export function Alarm({ endsAt, audio }: { endsAt: number; audio: RefObject<AudioContext | null> }) {
+  useEffect(() => {
+    if (Date.now() >= endsAt) return;
+    let lock: WakeLockSentinel | null = null;
+    let active = true;
+    const keepAwake = async () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+      try {
+        const next = await navigator.wakeLock.request('screen');
+        if (active) lock = next;
+        else await next.release();
+      } catch {
+        // 배터리 절약 모드 등에서 거절될 수 있다. 남은 시간은 시작 시각으로 계산하므로 그대로 이어 간다.
+      }
+    };
+    // 새로고침하면 소리 장치가 없어지므로, 다음에 화면을 누를 때 다시 만든다.
+    const arm = () => {
+      if ('AudioContext' in window) audio.current ??= new AudioContext();
+    };
+    const stop = () => {
+      active = false;
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+      document.removeEventListener('visibilitychange', keepAwake);
+      document.removeEventListener('click', arm);
+      void lock?.release();
+    };
+    const tick = () => {
+      if (Date.now() < endsAt) return;
+      stop();
+      navigator.vibrate?.([300, 150, 300]);
+      if (audio.current) beep(audio.current);
+      audio.current = null;
+    };
+    const id = setInterval(tick, 500);
+    document.addEventListener('visibilitychange', tick);
+    document.addEventListener('visibilitychange', keepAwake);
+    document.addEventListener('click', arm);
+    void keepAwake();
+    return stop;
+  }, [endsAt, audio]);
+  return null;
+}
+
+export function Timer({ minutes, startedAt, audio, onChange }: TimerProps) {
   const [now, setNow] = useState(0);
-  const audio = useRef<AudioContext | null>(null);
   const left = startedAt === null ? null : Math.max(0, Math.ceil((startedAt + minutes * 60_000 - now) / 1000));
   const running = left !== null && left > 0;
 
@@ -37,49 +82,6 @@ export function Timer({ minutes, startedAt, onChange }: TimerProps) {
       document.removeEventListener('visibilitychange', tick);
     };
   }, [startedAt]);
-
-  useEffect(() => {
-    if (!running) return;
-    let lock: WakeLockSentinel | null = null;
-    let active = true;
-    const keepAwake = async () => {
-      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
-      try {
-        const next = await navigator.wakeLock.request('screen');
-        if (active) lock = next;
-        else await next.release();
-      } catch {
-        // 배터리 절약 모드 등에서 거절될 수 있다. 남은 시간은 시작 시각으로 계산하므로 그대로 이어 간다.
-      }
-    };
-    void keepAwake();
-    document.addEventListener('visibilitychange', keepAwake);
-    return () => {
-      active = false;
-      document.removeEventListener('visibilitychange', keepAwake);
-      void lock?.release();
-    };
-  }, [running]);
-
-  // 새로고침하면 소리 장치가 없어지므로, 다음에 화면을 누를 때 다시 만든다.
-  useEffect(() => {
-    if (!running || audio.current || !('AudioContext' in window)) return;
-    const arm = () => (audio.current ??= new AudioContext());
-    document.addEventListener('click', arm, { once: true });
-    return () => document.removeEventListener('click', arm);
-  }, [running]);
-
-  const counting = useRef(false);
-  useEffect(() => {
-    // 시각을 읽기 전(now 0)에는 이미 끝난 타이머도 도는 것처럼 보인다.
-    if (now === 0) return;
-    if (running) counting.current = true;
-    if (left !== 0 || !counting.current) return;
-    counting.current = false;
-    navigator.vibrate?.([300, 150, 300]);
-    if (audio.current) beep(audio.current);
-    audio.current = null;
-  }, [left, running, now]);
 
   return (
     <div className="timer">

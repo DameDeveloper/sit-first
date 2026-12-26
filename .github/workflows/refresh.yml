@@ -1,9 +1,7 @@
 name: 새 측정 주 반영
 
+# 평소 갱신은 PC의 예약 작업이 한다. 여기서는 필요할 때 손으로만 실행한다.
 on:
-  schedule:
-    # 한국 시간 월~토 오전 10시 17분. 새 측정 주는 일요일 새벽에 나오고, 일요일에는 API 한도가 줄어 쉰다.
-    - cron: '17 1 * * 1-6'
   workflow_dispatch:
     inputs:
       accept:
@@ -30,8 +28,7 @@ jobs:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
           PYTHONUNBUFFERED: '1'
         run: >-
-          python3 pipeline/refresh.py
-          ${{ github.event_name == 'workflow_dispatch' && '--record' || '' }}
+          python3 pipeline/refresh.py --record
           ${{ inputs.accept && '--accept' || '' }}
 
       - name: 자료가 바뀌었는지 보기

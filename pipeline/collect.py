@@ -31,6 +31,10 @@ def load_key() -> str:
     return key
 
 
+class NotMeasured(Exception):
+    """GenRank.com이 그 주에 재지 않은 질문"""
+
+
 class Client:
     def __init__(self, key: str) -> None:
         self.key = key
@@ -46,6 +50,8 @@ class Client:
                     return json.load(response)
             except HTTPError as error:
                 code, message = read_error(error)
+                if code == "WEEK_NOT_MEASURED":
+                    raise NotMeasured(path) from error
                 wait = int(error.headers.get("Retry-After") or 5)
                 retryable = code == "RATE_LIMITED" or error.code == 503
                 if not retryable or attempt == MAX_TRIES:
@@ -118,17 +124,23 @@ def main() -> None:
     for start in range(0, len(needed), 50):
         bulk = client.get("/questions/results", slugs=",".join(needed[start : start + 50]))
         for result in bulk["results"]:
-            save(result["week_start"], result)
+            if result["week_start"] == week:  # 아직 재고 있는 주가 섞이지 않게 한다.
+                save(week, result)
         if bulk["missing"]:
             print(f"찾지 못한 질문: {', '.join(bulk['missing'])}")
 
     for item in items:
-        for back in range(1, item["weeks"]):
+        for back in range(item["weeks"]):
             past = (latest - timedelta(weeks=back)).isoformat()
             for question in chosen[item["key"]]:
                 if not (RAW / past / f"{question['slug']}.json").exists():
                     slug = quote(question["slug"], safe="")
-                    save(past, client.get(f"/questions/{slug}/results", week=past))
+                    try:
+                        save(past, client.get(f"/questions/{slug}/results", week=past))
+                    except NotMeasured:
+                        # 재지 않은 주는 답변이 없는 것으로 남긴다. 새 주라면 refresh.py가 사람에게 묻는다.
+                        print(f"{past} 주에 재지 않은 질문: {question['slug']}")
+                        save(past, {"question": question, "week_start": past, "responses": []})
 
     print(f"끝났습니다. 오늘 남은 요청: {client.quota_left}")
 
