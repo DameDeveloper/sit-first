@@ -703,8 +703,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     soles.visible = view.activeId === 'chair.check.feet';
     if (soles.visible) soles.position.z = spotsOf(view, 'chair.check.feet')[0]![2];
     const spots = view.activeId && !WHOLE.test(view.activeId) ? spotsOf(view, view.activeId) : [];
-    // 의자는 잘리지 않게 전체를 보여 준다. 그림이 아주 낮은 휴대폰에서만 알아볼 수 있게 다가간다.
-    nearing = spots.length > 0 && (item === 'mattress' || canvas.clientHeight < 200) ? 1 : 0;
+    // 잘리지 않게 전체를 보여 준다. 그림이 아주 낮은 휴대폰에서만 알아볼 수 있게 다가간다.
+    nearing = spots.length > 0 && canvas.clientHeight < 200 ? 1 : 0;
     if (spots.length > 0) {
       looking.set(0, 0, 0);
       for (const spot of spots) looking.add(new Vector3(...place(spot, view)).divideScalar(spots.length));
@@ -724,7 +724,11 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
         child.position.set(0, 0, 0);
         child.rotation.set(0, 0, 0);
       }
-    } else bounds.center.y = bedOf(view) === 'fold' ? 0.15 : 0.3;
+    } else {
+      bounds.center.y = bedOf(view) === 'fold' ? 0.15 : 0.3;
+      // 테스트에서는 침대 끝이 화면 가장자리에 붙지 않게 조금 물러난다.
+      bounds.radius = view.activeId ? 1.24 : 1.14;
+    }
     for (const child of marks.children) (child as Sprite).material.dispose();
     marks.clear();
     arrows.clear();
