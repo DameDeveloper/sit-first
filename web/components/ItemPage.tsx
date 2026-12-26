@@ -69,7 +69,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         </div>
       </section>
       {top && (
-        <section className="tale" aria-labelledby="why">
+        <section id="intro" className="tale" aria-labelledby="why">
           <h2 id="why">
             {words.act} 보라고는 하는데, <span>무엇을 볼지는 흩어져 있어요</span>
           </h2>
@@ -100,12 +100,11 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
       )}
       {item.steps.length > 0 ? (
         <>
-          <section className="tale" aria-labelledby="how">
+          <section id="steps" className="tale" aria-labelledby="how">
             <div>
               <h2 id="how">{steps} 단계로 재 보세요</h2>
               <p>
-                {words.mine}로 먼저 재면 그게 내 기준이 돼요. {words.store}도 같은 순서로 재면 어디가 더 편한지 견줄 수
-                있어요.
+                한 화면에 질문 하나씩 나와요. 중간에 닫아도 답은 이 기기에 남아서 이어서 할 수 있어요.
               </p>
               <Go start="테스트 시작하기" arrow />
             </div>
@@ -119,6 +118,34 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   </div>
                 </li>
               ))}
+            </ol>
+          </section>
+          <section id="compare" className="tale" aria-labelledby="versus">
+            <h2 id="versus">
+              집과 매장을 <span>한곳씩 견줘요</span>
+            </h2>
+            <ol className="course">
+              <li>
+                <span aria-hidden="true">1</span>
+                <div>
+                  <h3>{words.mine}로 내 기준을 만들어요</h3>
+                  <p>불편한 곳은 매장에서 찾거나 눈여겨볼 것으로 남아요.</p>
+                </div>
+              </li>
+              <li>
+                <span aria-hidden="true">2</span>
+                <div>
+                  <h3>{words.store}도 같은 순서로 재요</h3>
+                  <p>질문과 답이 같아서 기억에 기대지 않고 견줄 수 있어요.</p>
+                </div>
+              </li>
+              <li>
+                <span aria-hidden="true">3</span>
+                <div>
+                  <h3>더 편함, 비슷함, 더 불편으로 갈려요</h3>
+                  <p>한쪽이라도 답이 없으면 미확인으로 두고, 점수를 매기거나 어림하지 않아요.</p>
+                </div>
+              </li>
             </ol>
           </section>
           <TestFlow key={itemKey} item={item} />
@@ -144,7 +171,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </div>
         </div>
       )}
-      <section className="report" aria-labelledby="proof-title">
+      <section id="data" className="report" aria-labelledby="proof-title">
         <div className="opening">
           <h2 id="proof-title" className="report-title">
             AI가 해 보라고 한 것
@@ -211,8 +238,8 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </div>
         </section>
       )}
-      <section className="asked" aria-labelledby="sources">
-        <h2 id="sources" className="section-title">
+      <section id="sources" className="asked" aria-labelledby="origin">
+        <h2 id="origin" className="section-title">
           어디서 왔고, 어떻게 골랐나요
         </h2>
         <div className="method">

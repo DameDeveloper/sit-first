@@ -1,13 +1,13 @@
 'use client';
 
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'framer-motion';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, Check, X } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps, plainShape, shapeOf, stepsFor, TYPES } from '@/lib/shapes';
 import { EMPTY, FIRST_RUN, load, save, type Run, type Saved } from '@/lib/storage';
-import { mark, status, type Status } from '@/lib/status';
+import { mark, nextStep, status, type Status } from '@/lib/status';
 import type { Answer, Answers, Shape, Skip, Skips, TestItem, Trial } from '@/lib/types';
 import { Mark } from './Figure';
 import { Stage } from './Stage';
@@ -16,14 +16,15 @@ import { Timer } from './Timer';
 type Action =
   | { type: 'load'; saved: Saved }
   | { type: 'start'; name: string | null }
-  | { type: 'answer'; id: string; answer: Answer; isLast: boolean; canFix: boolean }
+  | { type: 'answer'; id: string; answer: Answer; ids: string[]; canFix: boolean }
   | { type: 'fixed'; id: string }
-  | { type: 'skip'; isLast: boolean }
-  | { type: 'pass'; id: string; reason: Skip; isLast: boolean }
+  | { type: 'skip'; ids: string[] }
+  | { type: 'pass'; id: string; reason: Skip; ids: string[] }
   | { type: 'revise'; trial: number | null; id: string; value: Answer | Skip | undefined }
   | { type: 'remove'; trial: number }
   | { type: 'time'; startedAt: number | null }
   | { type: 'back' }
+  | { type: 'go'; index: number }
   | { type: 'quit' }
   | { type: 'import'; answers: Answers; skipped: Skips; shape: Shape }
   | { type: 'shape'; shape: Shape; ids: string[] };
@@ -38,10 +39,11 @@ const OPEN = '#test';
 const started = (run: Run) =>
   Object.keys(run.answers).length > 0 || Object.keys(run.skipped ?? {}).length > 0 || run.before !== undefined || run.startedAt !== null;
 
-/** 다음 단계로 넘기거나, 마지막 단계였으면 결과로 남긴다. */
-function advance(state: Saved, run: Run, answers: Answers, isLast: boolean): Saved {
-  if (!isLast) {
-    return { ...state, run: { ...run, index: run.index + 1, answers, startedAt: null, fixing: false } };
+/** 답하지 않은 다음 단계로 넘기거나, 다 답했으면 결과로 남긴다. ids는 지금 구성의 단계다. */
+function advance(state: Saved, run: Run, answers: Answers, ids: string[]): Saved {
+  const next = nextStep(ids, run.index, answers, run.skipped);
+  if (next !== -1) {
+    return { ...state, run: { ...run, index: next, answers, startedAt: null, fixing: false } };
   }
   const { name, before, shape, skipped } = run;
   if (name === null) return { ...state, mine: answers, before, shape, skipped, run: null };
@@ -80,6 +82,8 @@ function reduce(state: Saved, action: Action): Saved {
       // 고치는 법에서 돌아가면 같은 단계의 질문으로 간다.
       if (run.fixing) return { ...state, run: { ...run, fixing: false } };
       return { ...state, run: { ...run, index: Math.max(0, run.index - 1), startedAt: null } };
+    case 'go':
+      return run ? { ...state, run: { ...run, index: action.index, startedAt: null, fixing: false } } : state;
     case 'answer': {
       if (!run) return state;
       const { answers, skipped } = mark(run.answers, run.skipped, action.id, action.answer);
@@ -87,7 +91,7 @@ function reduce(state: Saved, action: Action): Saved {
       if (action.canFix && action.answer < 2 && run.before?.[action.id] === undefined) {
         return { ...state, run: { ...run, answers, skipped, fixing: true } };
       }
-      return advance(state, { ...run, skipped }, answers, action.isLast);
+      return advance(state, { ...run, skipped }, answers, action.ids);
     }
     case 'fixed': {
       const first = run?.answers[action.id];
@@ -97,12 +101,12 @@ function reduce(state: Saved, action: Action): Saved {
       return { ...state, run: { ...run, answers, before: { ...run.before, [action.id]: first }, fixing: false } };
     }
     case 'skip':
-      return run ? advance(state, run, run.answers, action.isLast) : state;
+      return run ? advance(state, run, run.answers, action.ids) : state;
     case 'pass': {
       if (!run) return state;
       const before = mark(run.before ?? {}, undefined, action.id, undefined).answers;
       const { answers, skipped } = mark(run.answers, run.skipped, action.id, action.reason);
-      return advance(state, { ...run, before, skipped }, answers, action.isLast);
+      return advance(state, { ...run, before, skipped }, answers, action.ids);
     }
     case 'revise': {
       const { trial, id, value } = action;
@@ -244,7 +248,7 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   const act = (action: Action) => {
     moved.current = refocus.current = true;
-    setWay(action.type === 'back' ? -1 : 1);
+    setWay(action.type === 'back' || (action.type === 'go' && run && action.index < run.index) ? -1 : 1);
     dispatch(action);
     if (action.type === 'start') {
       setAsked(true);
@@ -334,7 +338,9 @@ export function TestFlow({ item }: { item: TestItem }) {
     if (!step || !prompt) {
       return <p className="panel">지금은 AI 답변에서 찾은 단계가 없어요. 다음 측정 주에 다시 확인해 주세요.</p>;
     }
-    const isLast = index === steps.length - 1;
+    const ids = steps.map(({ id }) => id);
+    const left = (id: string) => run.answers[id] === undefined && run.skipped?.[id] === undefined;
+    const missed = ids.slice(0, index).filter(left).length;
     const fix = run.fixing && step.fix ? prompt.fix : undefined;
     const first = run.before?.[step.id];
     const retrying = first !== undefined && run.answers[step.id] === undefined;
@@ -350,6 +356,7 @@ export function TestFlow({ item }: { item: TestItem }) {
     const minutes = steps.find(({ minMinutes }) => minMinutes !== null)?.minMinutes;
     const timing = () =>
       step.minMinutes !== null && run.startedAt !== null && Date.now() < run.startedAt + step.minMinutes * 60_000;
+    const mayLeave = () => fix !== undefined || !timing() || window.confirm('시간 재기를 멈추고 다른 단계로 갈까요?');
     return (
       <MotionConfig reducedMotion="user">
         <div className="target">
@@ -391,10 +398,23 @@ export function TestFlow({ item }: { item: TestItem }) {
                 <li
                   key={id}
                   aria-current={position === index ? 'step' : undefined}
-                  data-state={position < index ? 'done' : position === index ? 'now' : undefined}
+                  data-state={position === index ? 'now' : left(id) ? undefined : 'done'}
                 >
-                  {String(position + 1).padStart(2, '0')}
-                  <span>{PROMPTS[id]?.short}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if ((position !== index || fix) && mayLeave()) act({ type: 'go', index: position });
+                    }}
+                  >
+                    <b>
+                      {String(position + 1).padStart(2, '0')}
+                      {!left(id) && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+                    </b>
+                    <span>{PROMPTS[id]?.short}</span>
+                    <small className="sr">
+                      {run.answers[id] !== undefined ? '답함' : left(id) ? '아직 답하지 않음' : '건너뜀'}
+                    </small>
+                  </button>
                   {position === index && <motion.i layoutId="step" />}
                 </li>
               ))}
@@ -424,7 +444,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                       <button type="button" className="button" onClick={() => act({ type: 'fixed', id: step.id })}>
                         고쳤어요
                       </button>
-                      <button type="button" className="button quiet" onClick={() => act({ type: 'skip', isLast })}>
+                      <button type="button" className="button quiet" onClick={() => act({ type: 'skip', ids })}>
                         못 고쳐요
                       </button>
                     </div>
@@ -461,7 +481,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                           // 나가는 질문은 다시 그려지지 않으므로, 고른 답을 직접 표시해 두고 넘긴다.
                           event.currentTarget.dataset.picked = '';
                           navigator.vibrate?.(10);
-                          act({ type: 'answer', id: step.id, answer, isLast, canFix: step.fix !== null });
+                          act({ type: 'answer', id: step.id, answer, ids, canFix: step.fix !== null });
                         }}
                         >
                           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -476,7 +496,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                         <button
                           type="button"
                           className="link"
-                          onClick={() => act({ type: 'pass', id: step.id, reason: 'absent', isLast })}
+                          onClick={() => act({ type: 'pass', id: step.id, reason: 'absent', ids })}
                         >
                           {prompt.absent}
                         </button>
@@ -484,7 +504,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                       <button
                         type="button"
                         className="link pass"
-                        onClick={() => act({ type: 'pass', id: step.id, reason: 'untested', isLast })}
+                        onClick={() => act({ type: 'pass', id: step.id, reason: 'untested', ids })}
                       >
                         못 해 봤거나 모르겠어요
                       </button>
@@ -506,13 +526,13 @@ export function TestFlow({ item }: { item: TestItem }) {
               </Pane>
             </AnimatePresence>
             <div className="moves">
+              {missed > 0 && <p className="basis">앞에 답하지 않은 단계가 {missed}개 있어요. 마저 답하면 결과가 나와요.</p>}
               {(fix || index > 0) && (
                 <button
                   type="button"
                   className="link"
                   onClick={() => {
-                    if (!fix && timing() && !window.confirm('시간 재기를 멈추고 이전 단계로 갈까요?')) return;
-                    act({ type: 'back' });
+                    if (mayLeave()) act({ type: 'back' });
                   }}
                 >
                   <ArrowLeft size={16} aria-hidden="true" />
@@ -551,7 +571,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         {run && started(run) ? '하던 테스트가 있어요' : '아직 내 기준이 없어요'}
       </h2>
       <div>
-        <p>테스트를 끝내면 여기에 내 기준이 남아요. {words.store}도 재면 어디가 더 편한지 한곳씩 견줘 드려요.</p>
+        <p>테스트를 끝내면 여기에 내 기준과 비교 결과가 남아요.</p>
         {run && (run.name !== null || started(run)) && resume}
         {incomingPrompt}
         {!open && noticeLine}

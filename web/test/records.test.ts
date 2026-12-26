@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compare, counted, fromHash, toHash } from '../lib/compare.ts';
-import { mark, status } from '../lib/status.ts';
+import { mark, nextStep, status } from '../lib/status.ts';
 import { load } from '../lib/storage.ts';
 
 const stored = new Map<string, string>();
@@ -23,6 +23,16 @@ test('답과 까닭은 함께 남지 않는다', () => {
   assert.deepEqual(passed, { answers: {}, skipped: { a: 'untested' } });
   assert.deepEqual(mark(passed.answers, passed.skipped, 'a', 0), { answers: { a: 0 }, skipped: {} });
   assert.deepEqual(mark({ a: 0 }, undefined, 'a', undefined), { answers: {}, skipped: {} });
+});
+
+test('다음 단계는 뒤에서 먼저 찾고, 빠뜨린 단계가 있으면 끝내지 않는다', () => {
+  const ids = ['a', 'b', 'c', 'd'];
+  assert.equal(nextStep(ids, 0, { a: 2 }), 1);
+  // 앞으로 돌아가 고쳐도 이미 답한 단계는 다시 묻지 않는다.
+  assert.equal(nextStep(ids, 0, { a: 0, b: 1 }, { c: 'untested' }), 3);
+  // 건너뛰어 마지막에 답하면 빠뜨린 곳으로 돌아간다.
+  assert.equal(nextStep(ids, 3, { a: 0, d: 1 }), 1);
+  assert.equal(nextStep(ids, 3, { a: 0, b: 1, d: 1 }, { c: 'absent' }), -1);
 });
 
 test('까닭 칸이 없던 때의 기록을 그대로 읽고, 새 칸도 다시 읽는다', () => {

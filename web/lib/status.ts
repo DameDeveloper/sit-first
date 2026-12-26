@@ -9,6 +9,13 @@ export function status(mine: Answer | undefined, other: Answer | undefined, abse
   return other > mine ? 'better' : other < mine ? 'worse' : 'same';
 }
 
+/** 다음에 답할 단계. 뒤에서 먼저 찾고, 없으면 앞에 빠뜨린 단계로 간다. 다 답했으면 -1이다. */
+export function nextStep(ids: string[], from: number, answers: Answers, skipped: Skips = {}): number {
+  const left = (id: string) => answers[id] === undefined && skipped[id] === undefined;
+  const after = ids.findIndex((id, index) => index > from && left(id));
+  return after === -1 ? ids.findIndex(left) : after;
+}
+
 /** 답 하나를 남기거나 지운다. 답과 '답하지 않은 까닭'은 함께 남지 않는다. */
 export function mark(
   answers: Answers,

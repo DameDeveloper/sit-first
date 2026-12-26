@@ -20,7 +20,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 3rem;
 }
 
@@ -76,7 +75,7 @@ a {
   outline-offset: 3px;
 }
 
-h2[tabindex='-1']:focus {
+[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -91,14 +90,14 @@ h2[tabindex='-1']:focus {
 
 /* 머리말 */
 
-/* 자리는 늘 4rem이다. 다시 나타날 때는 위 1rem을 화면 밖에 두어 얇아 보이게 한다. */
+/* 자리는 늘 4rem이다. 내리면 위 1rem을 화면 밖에 두어 얇아 보이게 한다. */
 .top {
   position: sticky;
   z-index: 10;
   top: 0;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: clamp(0.75rem, 2vw, 2rem);
   height: 4rem;
   padding-inline: var(--gutter);
   border-bottom: 1px solid var(--hair);
@@ -106,19 +105,32 @@ h2[tabindex='-1']:focus {
   transition: translate 0.35s var(--out), padding 0.35s var(--out);
 }
 
-.top[data-bar='thin'],
-.top[data-bar='away']:focus-within {
+.top[data-thin] {
   padding-top: 1rem;
   translate: 0 -1rem;
 }
 
-.top[data-bar='away']:not(:focus-within) {
-  translate: 0 -100%;
+.skip {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.25rem;
+  left: var(--gutter);
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
 }
 
 .brand {
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+
+.brand {
+  flex: none;
 }
 
 .brand a,
@@ -131,8 +143,63 @@ h2[tabindex='-1']:focus {
 
 .top nav {
   display: flex;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+
+.menu-toggle {
+  display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 3.5vw, 1.5rem);
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.menu-toggle[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+@media (max-width: 59.99rem) {
+  .menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 4rem);
+    padding: 0.5rem var(--gutter) 1rem;
+    border-block: 1px solid var(--hair);
+    background: var(--bg);
+    overflow-y: auto;
+  }
+
+  .menu:not([data-open]) {
+    display: none;
+  }
+
+  .menu .items {
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .menu .sections {
+    flex-direction: column;
+    gap: 0;
+    padding-top: 0.5rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .menu {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+  }
 }
 
 .top .button {
@@ -950,6 +1017,35 @@ h2[tabindex='-1']:focus {
   white-space: nowrap;
 }
 
+.stepper button {
+  display: flex;
+  align-items: end;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: -0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.stepper b {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-weight: inherit;
+}
+
+.moves .basis {
+  order: 1;
+}
+
+.stepper button:hover {
+  color: var(--ink);
+}
+
 .stepper li[data-state] {
   border-color: var(--ink);
   color: var(--ink);
@@ -975,10 +1071,15 @@ h2[tabindex='-1']:focus {
   .stepper li,
   .stepper li[data-state='now'] {
     flex: 1;
-    flex-direction: column;
-    gap: 0;
     line-height: 1.35;
     white-space: normal;
+  }
+
+  .stepper button {
+    flex-direction: column;
+    align-items: start;
+    justify-content: end;
+    gap: 0;
   }
 }
 
@@ -1098,6 +1199,7 @@ h2[tabindex='-1']:focus {
 .moves {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 1.5rem;
 }
 
@@ -1963,10 +2065,6 @@ h2[tabindex='-1']:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
