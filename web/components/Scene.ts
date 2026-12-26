@@ -31,6 +31,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { LEGREST_LINKS, legrestPose } from '@/lib/legrest';
 import type { ItemKey, Answer, Answers } from '@/lib/types';
 
 export interface View {
@@ -85,6 +86,8 @@ interface Motion {
   tilt?: { pivot: Spot; angle: number };
   /** 기울이면서 앞(+Z)으로 밀려 나오는 거리(m)와, 다 나오는 각(rad). 받침대는 밀리기만 한다. */
   slide?: { out: number; until: number; rail: string };
+  /** 링크로 접고 펴는 리클라이너 발판. 부품마다 도는 각이 다르다. */
+  linked?: boolean;
   /** 고치는 동안 표시를 둘 곳. 지금 확인하는 자리가 움직이는 부품 밖일 때만 적는다. */
   mark?: Spot;
   /** 정면에서는 움직임이 안 보일 때 의자를 돌릴 각(rad) */
@@ -125,13 +128,17 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
     spots: {
       'chair.check.lumbar': [[0, 0.64, -0.18]],
       'chair.check.knee-back': [[-0.11, 0.46, 0.26]],
-      'chair.part.headrest': [[0, 1.16, -0.27]],
+      'chair.check.armrest': [
+        [-0.32, 0.67, 0.015],
+        [0.32, 0.67, 0.015],
+      ],
+      'chair.part.headrest': [[0, 1.145, -0.26]],
       'chair.part.recline': [[0, 0.9, -0.23]],
     },
     motions: {
       'chair.check.lumbar': { parts: ['lumbar'], tilt: { pivot: [0, 0.613, -0.746], angle: rad(-4.4) } },
       'chair.check.knee-back': null,
-      'chair.part.recline': { ...MOTIONS['chair.part.recline']!, tilt: { pivot: [0, 0.418, -0.205], angle: rad(-30) } },
+      'chair.part.recline': { ...MOTIONS['chair.part.recline']!, tilt: { pivot: [0, 0.418, -0.205], angle: rad(-40) } },
       // 좌판이 더 앞으로 나와 있어 받침도 더 나와야 닿지 않는다.
       'chair.part.legrest': {
         ...MOTIONS['chair.part.legrest']!,
@@ -141,29 +148,26 @@ const VARIANTS: Record<string, { spots: Record<string, Spot[]>; motions: Record<
   },
   recliner: {
     spots: {
-      'chair.check.lumbar': [[0, 0.56, -0.18]],
+      'chair.check.lumbar': [[0, 0.55, -0.2]],
       'chair.check.knee-back': [[-0.11, 0.44, 0.31]],
       'chair.check.feet': [[0.1, 0.01, 0.52]],
       'chair.check.armrest': [
-        [-0.348, 0.59, 0.05],
-        [0.348, 0.59, 0.05],
+        [-0.35, 0.615, 0.05],
+        [0.35, 0.615, 0.05],
       ],
       'chair.duration.stay': [[0.09, 0.46, 0]],
-      'chair.part.headrest': [[0, 0.96, -0.33]],
+      'chair.part.headrest': [[0, 0.96, -0.34]],
       'chair.part.recline': [[0, 0.78, -0.28]],
       'chair.part.legrest': [[0, 0.19, 0.33]],
     },
     motions: {
-      'chair.check.lumbar': { parts: ['lumbar'], tilt: { pivot: [0, 0.457, -0.701], angle: rad(-4.7) } },
+      // 앞으로만 나오는 쿠션이라 ‘높이를 맞춰 보세요’에 맞는 움직임이 없다.
+      'chair.check.lumbar': null,
       'chair.check.knee-back': null,
       'chair.check.feet': null,
       'chair.check.armrest': null,
-      'chair.part.recline': { ...MOTIONS['chair.part.recline']!, tilt: { pivot: [0, 0.408, -0.238], angle: rad(-34) } },
-      'chair.part.legrest': {
-        ...MOTIONS['chair.part.legrest']!,
-        tilt: { pivot: [0, 0.318, 0.252], angle: rad(-82) },
-        slide: { out: 0.078, until: rad(34), rail: 'legrest_arm' },
-      },
+      'chair.part.recline': { ...MOTIONS['chair.part.recline']!, tilt: { pivot: [0, 0.408, -0.256], angle: rad(-34) } },
+      'chair.part.legrest': { parts: LEGREST_LINKS, linked: true, turn: 0.95, checking: true },
     },
   },
 };
@@ -226,6 +230,13 @@ function lean(parts: Object3D[], motion: Motion, angle: number) {
     part.position.copy(pivot).sub(pivot.clone().applyEuler(part.rotation));
     part.position.z += slid(motion, angle);
   }
+}
+
+/** 리클라이너 발판의 부품 하나를 open(0~1)만큼 편 자리에 놓는다. */
+function link(part: Object3D, name: string, open: number) {
+  const { from, to, turn } = legrestPose(name, open);
+  part.rotation.x = turn;
+  part.position.set(0, to[1], to[0]).sub(new Vector3(0, from[1], from[0]).applyEuler(part.rotation));
 }
 
 /**
@@ -322,7 +333,9 @@ async function buildChair(view: View): Promise<Group> {
     top.updateWorldMatrix(true, true);
     const nodes = top.children.filter(({ name }) => {
       const part = optional(name);
-      return !part || (view.parts.includes(part) && !have.has(part));
+      // 리클라이너의 머리 쿠션은 등받이의 맨 윗장이라, 빼면 뒤판이 드러난다.
+      const fixed = model === 'recliner' && part === 'headrest';
+      return !part || fixed || (view.parts.includes(part) && !have.has(part));
     });
     for (const node of nodes) {
       const holder = new Group();
@@ -751,6 +764,11 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
       const legrest = motionOf(view, 'chair.part.legrest')!;
       const legs = findParts(model, legrest.parts);
       const shift = (point: Vector3, amount: number) => {
+        if (motion.linked) {
+          const pad = new Object3D();
+          link(pad, 'legrest', amount);
+          return point.clone().applyEuler(pad.rotation).add(pad.position);
+        }
         if (!motion.tilt) return point.clone().addScaledVector(new Vector3(...motion.by!), amount);
         const pivot = new Vector3(...motion.tilt.pivot);
         const angle = motion.tilt.angle * amount;
@@ -772,7 +790,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
         const amount = motion.checking ? (still.matches ? 1 : (1 - swing) / 2) : swing;
         moving.forEach((mark, index) => mark.position.copy(shift(bases[index]!, amount)));
         carried.forEach((mark, index) => mark.position.copy(shift(rests[index]!, amount)));
-        if (motion.tilt) lean(parts, motion, motion.tilt.angle * amount);
+        if (motion.linked) for (const part of parts) link(part, part.userData.part, amount);
+        else if (motion.tilt) lean(parts, motion, motion.tilt.angle * amount);
         else for (const part of parts) part.position.fromArray(motion.by!).multiplyScalar(amount);
         if (view.activeId === 'chair.check.feet' && legs.length > 0) {
           // 접은 다리 받침이 의자 다리에 닿지 않게, 낮춘 만큼(mm) 조금 편다.
