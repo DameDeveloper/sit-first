@@ -1,5 +1,6 @@
 'use client';
 
+import { AlarmClock } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface TimerProps {
@@ -92,6 +93,7 @@ export function Timer({ minutes, startedAt, onChange }: TimerProps) {
             onChange(Date.now());
           }}
         >
+          <AlarmClock size={18} aria-hidden="true" />
           {minutes}분 재기
         </button>
       ) : (

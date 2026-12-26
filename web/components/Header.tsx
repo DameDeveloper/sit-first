@@ -1,5 +1,6 @@
 'use client';
 
+import { animate, motion, MotionConfig } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -19,6 +20,7 @@ export function Header({ label, items, sections, action }: { label: string; item
   const [here, setHere] = useState(sections[0]?.id);
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let last: string | undefined;
@@ -51,6 +53,9 @@ export function Header({ label, items, sections, action }: { label: string; item
   // 단추를 눌러도 초점이 가지 않는 브라우저가 있어 문서에서 듣는다.
   useEffect(() => {
     if (!open) return;
+    if (menu.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animate(menu.current, { opacity: [0, 1], y: [-8, 0] }, { duration: 0.18 });
+    }
     const away = (event: Event) => {
       if (event instanceof KeyboardEvent ? event.key !== 'Escape' : (event.target as Element).closest('.top')) return;
       setOpen(false);
@@ -84,6 +89,7 @@ export function Header({ label, items, sections, action }: { label: string; item
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       <div
+        ref={menu}
         id="menu"
         className="menu"
         data-open={open || undefined}
@@ -95,13 +101,21 @@ export function Header({ label, items, sections, action }: { label: string; item
           {items}
         </nav>
         {sections.length > 0 && (
-          <nav aria-label="이 페이지의 구역" className="sections">
-            {sections.map(({ id, name }) => (
-              <a key={id} href={`#${id}`} aria-current={id === here ? 'location' : undefined}>
-                {name}
-              </a>
-            ))}
-          </nav>
+          <MotionConfig reducedMotion="user">
+            {/* layoutRoot: 머리말은 붙어 있으므로, 스크롤한 만큼 밑줄이 날아오지 않게 한다. */}
+            <motion.nav layoutRoot aria-label="이 페이지의 구역" className="sections">
+              {sections.map(({ id, name }) => (
+                <a key={id} href={`#${id}`} aria-current={id === here ? 'location' : undefined}>
+                  <span>
+                    {name}
+                    {id === here && (
+                      <motion.i layoutId="here" layoutDependency={here} transition={{ type: 'spring', stiffness: 420, damping: 38 }} />
+                    )}
+                  </span>
+                </a>
+              ))}
+            </motion.nav>
+          </MotionConfig>
         )}
       </div>
       {action}

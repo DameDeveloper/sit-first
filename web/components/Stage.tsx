@@ -1,11 +1,13 @@
 'use client';
 
+import { DraftingCompass, Rotate3d, Square, SquareCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { PARTS } from '@/lib/shapes';
 import type { Answers, ItemKey } from '@/lib/types';
 import { Figure } from './Figure';
 import type { createScene } from './Scene';
+import { Segments } from './Segments';
 
 export const KINDS: Record<ItemKey, [string, string][]> = {
   chair: [
@@ -20,6 +22,10 @@ export const KINDS: Record<ItemKey, [string, string][]> = {
   ],
 };
 
+const VIEWS = [
+  { key: '3d', name: '3D', icon: Rotate3d },
+  { key: 'drawing', name: '도면', icon: DraftingCompass },
+];
 const NO_PARTS: string[] = [];
 /** 모형이 하나뿐이라 모양을 고를 수 없는 종류 */
 const SINGLE = ['gaming', 'recliner', 'fold', 'adjust'];
@@ -103,14 +109,13 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
       )}
       {show3d && state === 'loading' && <p className="loading">모형을 불러오는 중이에요</p>}
       {activeId !== null && state !== 'failed' && (
-        <div className="segments view" role="group" aria-label="보기 방식">
-          <button type="button" aria-pressed={want3d} onClick={() => setWant3d(true)}>
-            3D
-          </button>
-          <button type="button" aria-pressed={!want3d} onClick={() => setWant3d(false)}>
-            도면
-          </button>
-        </div>
+        <Segments
+          label="보기 방식"
+          className="view"
+          options={VIEWS}
+          value={want3d ? '3d' : 'drawing'}
+          onChange={(key) => setWant3d(key === '3d')}
+        />
       )}
       {onParts && (
         <div className="segments kinds parts" role="group" aria-label={`${WORDS[item].mine}에 있는 것`}>
@@ -124,6 +129,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
                 aria-checked={on}
                 onClick={() => onParts(on ? parts.filter((part) => part !== key) : [...parts, key])}
               >
+                {on ? <SquareCheck size={16} aria-hidden="true" /> : <Square size={16} aria-hidden="true" />}
                 {name}
               </button>
             );
@@ -131,14 +137,15 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
         </div>
       )}
       {choosing && (
-        <div className="segments kinds" role="group" aria-label="모형 모양">
+        <Segments
+          label="모형 모양"
+          className="kinds"
+          options={KINDS[item].map(([key, name]) => ({ key, name }))}
+          value={kind}
+          onChange={setKind}
+        >
           <span aria-hidden="true">모형 모양</span>
-          {KINDS[item].map(([key, name]) => (
-            <button key={key} type="button" aria-pressed={key === kind} onClick={() => setKind(key)}>
-              {name}
-            </button>
-          ))}
-        </div>
+        </Segments>
       )}
     </div>
   );

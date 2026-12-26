@@ -1,7 +1,7 @@
 'use client';
 
-import { AnimatePresence, motion, MotionConfig, useIsPresent } from 'framer-motion';
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { animate, AnimatePresence, motion, MotionConfig, useIsPresent } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Check, Pencil, RotateCcw, Share2, Smartphone, Trash2, X } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
@@ -10,6 +10,7 @@ import { EMPTY, FIRST_RUN, load, save, type Run, type Saved } from '@/lib/storag
 import { mark, nextStep, status, type Status } from '@/lib/status';
 import type { Answer, Answers, Shape, Skip, Skips, TestItem, Trial } from '@/lib/types';
 import { Mark } from './Figure';
+import { Segments } from './Segments';
 import { Stage } from './Stage';
 import { Timer } from './Timer';
 
@@ -218,6 +219,17 @@ export function TestFlow({ item }: { item: TestItem }) {
     }
   }, [open]);
 
+  // 숫자 키로 답한다. 나가는 중인 질문(inert)은 빼서, 빨리 눌러도 한 단계만 넘어간다.
+  useEffect(() => {
+    if (!open) return;
+    const press = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || !/^[1-9]$/.test(event.key)) return;
+      dialog.current?.querySelectorAll<HTMLElement>('.step:not([inert]) .answer')[Number(event.key) - 1]?.click();
+    };
+    document.addEventListener('keydown', press);
+    return () => document.removeEventListener('keydown', press);
+  }, [open]);
+
   // 테스트가 끝났거나, 할 것 없이 결과만 있으면 결과로 간다.
   useEffect(() => {
     if (!ready || !asked || run) return;
@@ -366,9 +378,9 @@ export function TestFlow({ item }: { item: TestItem }) {
               매장이면 {words.store}부터
             </button>
           )}
-          <button type="button" className="link" aria-label="닫기. 답한 것은 남아 있어요" onClick={close}>
+          <button type="button" className="link close" aria-label="닫기. 답한 것은 남아 있어요" onClick={close}>
             닫기
-            <X size={18} aria-hidden="true" />
+            <X size={26} aria-hidden="true" />
           </button>
         </div>
         <div className="stage">
@@ -383,13 +395,16 @@ export function TestFlow({ item }: { item: TestItem }) {
               onParts={choosing && item.key === 'chair' ? (parts) => reshape({ ...shape, parts }) : undefined}
             />
             {choosing && (
-              <div className="segments types" role="group" aria-label={words.type}>
-                {TYPES[item.key].map(({ type, name, parts }) => (
-                  <button key={type} type="button" aria-pressed={type === shape.type} onClick={() => reshape({ type, parts })}>
-                    {name}
-                  </button>
-                ))}
-              </div>
+              <Segments
+                label={words.type}
+                className="types"
+                options={TYPES[item.key].map(({ type, name }) => ({ key: type, name }))}
+                value={shape.type}
+                onChange={(key) => {
+                  const next = TYPES[item.key].find(({ type }) => type === key);
+                  if (next) reshape({ type: next.type, parts: next.parts });
+                }}
+              />
             )}
           </div>
           <section className="panel" aria-label={`${run.name ?? words.mine} 테스트`}>
@@ -442,6 +457,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                     <p className="how">{fix.fit}</p>
                     <div className="fixes">
                       <button type="button" className="button" onClick={() => act({ type: 'fixed', id: step.id })}>
+                        <Check size={18} aria-hidden="true" />
                         고쳤어요
                       </button>
                       <button type="button" className="button quiet" onClick={() => act({ type: 'skip', ids })}>
@@ -472,15 +488,21 @@ export function TestFlow({ item }: { item: TestItem }) {
                     )}
                     <div className="answers">
                       {CHOICES.map((answer, position) => (
-                        <button
+                        <motion.button
                           key={answer}
                           type="button"
                           className="answer"
+                          whileTap={{ scale: 0.985 }}
                           aria-pressed={run.answers[step.id] === answer}
+                          aria-keyshortcuts={String(position + 1)}
                           onClick={(event) => {
                           // 나가는 질문은 다시 그려지지 않으므로, 고른 답을 직접 표시해 두고 넘긴다.
                           event.currentTarget.dataset.picked = '';
                           navigator.vibrate?.(10);
+                          const tick = event.currentTarget.querySelector('.tick path');
+                          if (tick && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            animate(tick, { pathLength: [0, 1] }, { duration: 0.2 });
+                          }
                           act({ type: 'answer', id: step.id, answer, ids, canFix: step.fix !== null });
                         }}
                         >
@@ -488,7 +510,9 @@ export function TestFlow({ item }: { item: TestItem }) {
                             <Mark answer={answer} />
                           </svg>
                           {prompt.labels[position]}
-                        </button>
+                          <kbd aria-hidden="true">{position + 1}</kbd>
+                          <Check className="tick" size={24} strokeWidth={2.5} aria-hidden="true" />
+                        </motion.button>
                       ))}
                     </div>
                     <div className="passes">
@@ -562,6 +586,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   const resume = run && (
     <a href={OPEN} className="button">
       {run.name ?? words.mine} 이어서 하기
+      <ArrowRight size={18} aria-hidden="true" />
     </a>
   );
 
@@ -725,6 +750,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         </table>
         <div className="moves">
           <button type="button" className="link" onClick={() => setEditing(!editing)}>
+            {editing ? <Check size={16} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}
             {editing ? '고치기 끝' : '답 고치기'}
           </button>
           {trial && shown !== null && (
@@ -737,6 +763,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                 act({ type: 'remove', trial: shown });
               }}
             >
+              <Trash2 size={16} aria-hidden="true" />
               이 기록 지우기
             </button>
           )}
@@ -753,6 +780,7 @@ export function TestFlow({ item }: { item: TestItem }) {
               )
             }
           >
+            <Share2 size={18} aria-hidden="true" />
             결과 문장 보내기
           </button>
         )}
@@ -801,6 +829,7 @@ export function TestFlow({ item }: { item: TestItem }) {
               )
             }
           >
+            <Share2 size={18} aria-hidden="true" />
             결과 문장 보내기
           </button>
         )}
@@ -849,11 +878,13 @@ export function TestFlow({ item }: { item: TestItem }) {
               )
             }
           >
+            <Smartphone size={16} aria-hidden="true" />
             내 기준을 휴대폰으로 보내기
           </button>
           )}
           {!run && (
             <button type="button" className="link" onClick={() => act({ type: 'start', name: null })}>
+              <RotateCcw size={16} aria-hidden="true" />
               {words.mine} 다시 재기
             </button>
           )}
