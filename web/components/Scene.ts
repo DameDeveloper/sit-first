@@ -454,6 +454,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
   if (item === 'chair') shadow.scale.set(1, 1, 1);
   else shadow.scale.set(2.5, 1.6, 1);
   turntable.add(shadow);
+  // 모형을 받는 동안 그림자만 떠 있지 않게 한다.
+  turntable.visible = false;
 
   const ground = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: light ? 0.2 : 0.45 }));
   ground.rotation.x = -Math.PI / 2;
@@ -677,6 +679,7 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
       if (current !== token) return;
       if (model) turntable.remove(model);
       turntable.add((model = next));
+      turntable.visible = true;
       paint(model);
       // 처음 나오거나 종류를 바꿀 때만 돌며 들어온다.
       if (modelKey.split('|')[0] !== modelOf(view)) {
