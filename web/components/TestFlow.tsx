@@ -383,7 +383,7 @@ export function TestFlow({ item }: { item: TestItem }) {
               onParts={choosing && item.key === 'chair' ? (parts) => reshape({ ...shape, parts }) : undefined}
             />
             {choosing && (
-              <div className="types" role="group" aria-label={words.type}>
+              <div className="segments types" role="group" aria-label={words.type}>
                 {TYPES[item.key].map(({ type, name, parts }) => (
                   <button key={type} type="button" aria-pressed={type === shape.type} onClick={() => reshape({ type, parts })}>
                     {name}

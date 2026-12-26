@@ -1,6 +1,5 @@
 'use client';
 
-import { DraftingCompass, Rotate3d } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import { PARTS } from '@/lib/shapes';
@@ -104,13 +103,17 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
       )}
       {show3d && state === 'loading' && <p className="loading">모형을 불러오는 중이에요</p>}
       {activeId !== null && state !== 'failed' && (
-        <button type="button" className="view" onClick={() => setWant3d(!want3d)}>
-          {want3d ? <DraftingCompass size={16} aria-hidden="true" /> : <Rotate3d size={16} aria-hidden="true" />}
-          {want3d ? '도면으로 보기' : '3D로 보기'}
-        </button>
+        <div className="segments view" role="group" aria-label="보기 방식">
+          <button type="button" aria-pressed={want3d} onClick={() => setWant3d(true)}>
+            3D
+          </button>
+          <button type="button" aria-pressed={!want3d} onClick={() => setWant3d(false)}>
+            도면
+          </button>
+        </div>
       )}
       {onParts && (
-        <div className="kinds parts" role="group" aria-label={`${WORDS[item].mine}에 있는 것`}>
+        <div className="segments kinds parts" role="group" aria-label={`${WORDS[item].mine}에 있는 것`}>
           {PARTS[item].map(({ key, name }) => {
             const on = parts.includes(key);
             return (
@@ -128,7 +131,7 @@ export function Stage({ item, activeId, answers, fixing = false, type, parts = N
         </div>
       )}
       {choosing && (
-        <div className="kinds" role="group" aria-label="모형 모양">
+        <div className="segments kinds" role="group" aria-label="모형 모양">
           <span aria-hidden="true">모형 모양</span>
           {KINDS[item].map(([key, name]) => (
             <button key={key} type="button" aria-pressed={key === kind} onClick={() => setKind(key)}>

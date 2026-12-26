@@ -12,6 +12,20 @@
   --text: 'IBM Plex Sans KR', system-ui, sans-serif;
   --quote: 'Noto Serif KR', 'Nanum Myeongjo', serif;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 누르고 고르고 적는 것 */
+  --control: #292a25;
+  --control-hover: #3d3e37;
+  --on-control: #f7f4ec;
+  --control-line: #8a8984; /* 바탕과 3:1이 넘는 가장 옅은 테두리 */
+  --control-accent: #e8784d; /* 어두운 면 위에서만. 밝은 바탕에서는 대비가 모자란다. */
+  --control-focus: #c4501f; /* 밝은 바탕과 어두운 면 모두에서 3:1이 넘는 주황 */
+  --text-hover: #b2461a;
+  --control-radius: 10px;
+  --segment-radius: 5px;
+  --control-height: 3.5rem;
+  --touch: 2.75rem;
+  --quick: 0.18s ease-out;
 }
 
 * {
@@ -71,7 +85,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--control-focus);
   outline-offset: 3px;
 }
 
@@ -147,6 +161,7 @@ a {
 }
 
 .menu-toggle {
+  transition: color var(--quick);
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -202,8 +217,9 @@ a {
   }
 }
 
+/* 얇아진 머리말(3rem)에 들어가야 해서 주요 단추보다 낮다. */
 .top .button {
-  min-height: 2.25rem;
+  min-height: var(--touch);
   padding: 0 clamp(0.625rem, 3vw, 1.125rem);
   font-size: 0.875rem;
 }
@@ -240,32 +256,113 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  min-height: 3.5rem;
+  min-height: var(--control-height);
   padding: 0.5rem 1.75rem;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--control-radius);
+  background: var(--control);
+  color: var(--on-control);
   font-weight: 700;
   text-decoration: none;
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--quick), border-color var(--quick), color var(--quick);
 }
 
-.button:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--ink);
+/* 고르는 단추. 고르기 전에는 테두리만 있다. */
+.button.quiet,
+.answer {
+  border: 1px solid var(--control-line);
+  background: transparent;
+  color: var(--control);
 }
 
-.button.quiet {
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--control-hover);
+    background: var(--control-hover);
+  }
+
+  .button.quiet:hover,
+  .answer:hover {
+    border-color: var(--control);
+    background: rgb(41 42 37 / 0.07);
+  }
+
+  a:not(.button):hover,
+  .link:hover,
+  .link.pass:hover,
+  .menu-toggle:hover,
+  .stepper button:hover,
+  summary:hover,
+  .top nav a:not(.button):hover,
+  .focus .target .link:last-child:hover {
+    color: var(--text-hover);
+  }
+}
+
+.button:active {
+  background: #000;
+}
+
+.button.quiet:active,
+.answer:active {
+  border-color: var(--control);
+  background: rgb(41 42 37 / 0.16);
+}
+
+:is(.button, .answer, .link, .segments button, input, select):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+a,
+summary,
+.link {
+  transition: color var(--quick);
+}
+
+/* 여럿 가운데 하나를 고르는 어두운 띠. 3D 화면과 종류 고르기에 쓴다. */
+.segments {
+  display: flex;
+  align-items: center;
+  padding: 0.125rem;
+  border-radius: calc(var(--segment-radius) + 0.125rem);
+  background: var(--control);
+  color: var(--on-control);
+  white-space: nowrap;
+}
+
+.segments button {
+  min-height: var(--touch);
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: var(--segment-radius);
   background: none;
-  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background var(--quick), color var(--quick);
 }
 
-.button.quiet:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
+.segments button[aria-pressed='true'] {
+  background: var(--control-accent);
+  color: var(--control);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .segments button:not([aria-pressed='true']):hover {
+    background: rgb(247 244 236 / 0.12);
+  }
+}
+
+.segments button:not([aria-pressed='true']):active {
+  background: rgb(247 244 236 / 0.22);
+}
+
+/* 띠 안에서는 바탕이 주황일 때도 있어 글자색으로 두른다. */
+.segments :focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
 }
 
 .link {
@@ -401,6 +498,7 @@ a {
 }
 
 .how-counted p {
+  --text-hover: var(--control-accent);
   padding: 1rem;
   background: var(--ink);
   color: var(--bg);
@@ -522,32 +620,11 @@ a {
   color: var(--muted);
 }
 
-.view,
-.kinds button {
-  min-height: 2.75rem;
-  padding: 0 0.875rem;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
 .view {
   position: absolute;
   z-index: 1;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.model:not(.drawing) .view {
-  background: var(--bg);
-  color: var(--ink);
+  top: 0.25rem;
+  left: 0.25rem;
 }
 
 .caption {
@@ -560,28 +637,13 @@ a {
 
 .kinds {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  background: var(--ink);
-  color: var(--bg);
-  white-space: nowrap;
+  bottom: 0.25rem;
+  left: 0.25rem;
 }
 
 .kinds span {
   padding-inline: 0.875rem;
   font-size: 0.75rem;
-}
-
-.kinds button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.kinds :focus-visible {
-  outline-offset: -3px;
 }
 
 /* 의자에 달린 부분. 켜면 모형에도 생긴다. */
@@ -599,8 +661,8 @@ a {
 }
 
 .parts button[aria-checked='true']::before {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--control-accent);
+  background: var(--control-accent);
 }
 
 .draw-edge,
@@ -900,7 +962,7 @@ a {
   }
 
   .focus .stage .model:has(.parts) {
-    min-height: 8.25rem;
+    min-height: 9rem;
   }
 
   .focus .panel {
@@ -936,6 +998,10 @@ a {
 
   .focus .timer-left {
     font-size: 3.25rem;
+  }
+
+  .focus .answers {
+    margin-top: 1rem;
   }
 
   .focus .answer {
@@ -977,26 +1043,13 @@ a {
   padding: 0.75rem var(--gutter) 1.5rem;
 }
 
+/* 모형 아래에 화면 폭만큼 붙는다. */
 .types {
-  display: flex;
-  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
 }
 
 .types button {
   flex: 1;
-  min-height: 2.75rem;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.types button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--ink);
-  font-weight: 700;
 }
 
 .stepper {
@@ -1042,10 +1095,6 @@ a {
   order: 1;
 }
 
-.stepper button:hover {
-  color: var(--ink);
-}
-
 .stepper li[data-state] {
   border-color: var(--ink);
   color: var(--ink);
@@ -1087,7 +1136,7 @@ a {
   position: absolute;
   inset: auto 0 -2px;
   height: 3px;
-  background: var(--accent);
+  background: var(--control-accent);
 }
 
 .target {
@@ -1122,8 +1171,9 @@ a {
 }
 
 .answers {
+  display: grid;
+  gap: 0.375rem;
   margin-top: 0.75rem;
-  border-top: 1px solid var(--ink);
 }
 
 .answer {
@@ -1132,16 +1182,13 @@ a {
   gap: 1rem;
   width: 100%;
   min-height: 3.25rem;
-  padding: 0.25rem 0.25rem;
-  border: 0;
-  border-bottom: 1px solid var(--ink);
-  border-radius: 0;
-  background: none;
+  padding: 0.25rem 1rem;
+  border-radius: var(--control-radius);
   text-align: left;
   font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  transition: background 0.2s, color 0.2s, padding 0.3s var(--out);
+  transition: background var(--quick), border-color var(--quick), color var(--quick);
 }
 
 .answer svg {
@@ -1149,31 +1196,23 @@ a {
   width: 1.5rem;
 }
 
-@media (hover: hover) {
-  .answer:hover {
-    padding-inline: 1.25rem;
-    background: var(--ink);
-    color: var(--bg);
-  }
-}
-
-.answer:active,
 .answer[data-picked],
 .answer[aria-pressed='true'] {
-  padding-inline: 1.25rem;
-  background: var(--accent);
-  color: var(--ink);
+  border-color: var(--control);
+  background: var(--control);
+  color: var(--on-control);
 }
 
 /* 고른 것은 색만으로 알리지 않는다. */
 .answer[data-picked]::after,
 .answer[aria-pressed='true']::after {
   content: '✓';
+  color: var(--control-accent);
   margin-left: auto;
 }
 
 .types button[aria-pressed='true']::before,
-.kinds:not(.parts) button[aria-pressed='true']::before {
+.kinds button[aria-pressed='true']::before {
   content: '✓';
   margin-right: 0.25rem;
 }
@@ -1251,7 +1290,7 @@ a {
 /* 좁은 화면에서 의자는 세로로 길어, 부분 단추를 옆에 세워 그림에 높이를 다 준다. */
 @media (max-width: 51.99rem) {
   .model[data-word='앉아'] .parts {
-    inset: 0 0 auto auto;
+    inset: 0.25rem 0.25rem auto auto;
     flex-direction: column;
     align-items: stretch;
   }
@@ -1265,7 +1304,7 @@ a {
   }
 
   .model.picker:not(:has(.parts)) canvas {
-    height: calc(100% - 2.75rem);
+    height: calc(100% - 3.25rem);
   }
 
   .stage.done .model {
@@ -1321,14 +1360,6 @@ a {
     flex: 1;
     height: auto;
     min-height: 0;
-  }
-
-  .scene .types {
-    background: var(--bg);
-  }
-
-  .scene .types button {
-    min-height: 3.5rem;
   }
 
   .panel {
@@ -1454,10 +1485,23 @@ a {
 .results select,
 .next input {
   width: 100%;
-  min-height: 2.75rem;
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  min-height: var(--touch);
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
   background: var(--bg);
+  transition: border-color var(--quick);
+}
+
+.results select {
+  padding-inline: 0.5rem;
+}
+
+:is(.results select, .next input):is(:hover, :focus-visible) {
+  border-color: var(--control);
+}
+
+:is(.results select, .next input):focus-visible {
+  outline-offset: 1px;
 }
 
 .panel > .button {
@@ -1493,7 +1537,7 @@ a {
 .next input {
   flex: 1;
   min-width: 0;
-  min-height: 3.5rem;
+  min-height: var(--control-height);
   padding: 0.5rem 1rem;
 }
 
@@ -1516,8 +1560,9 @@ a {
 
 .others .link[aria-pressed='true'] {
   padding-inline: 0.75rem;
-  background: var(--ink);
-  color: var(--bg);
+  border-radius: var(--control-radius);
+  background: var(--control);
+  color: var(--on-control);
   text-decoration: none;
 }
 
@@ -1565,6 +1610,7 @@ a {
 /* 검은 리포트 */
 
 .report {
+  --text-hover: var(--control-accent);
   --muted: #a8a7a1;
   --hair: rgb(255 255 255 / 0.18);
   padding: clamp(3.5rem, 6vw, 5rem) var(--gutter);
