@@ -78,7 +78,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </p>
         </div>
       </section>
-      {top && (
+      {top && most && least && (
         <section id="intro" className="tale" aria-labelledby="why">
           <h2 id="why">
             {words.act} 보라고는 하는데, <span>무엇을 볼지는 흩어져 있어요</span>
@@ -87,18 +87,30 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
             <ol className="facts">
               <li>
                 <strong>
-                  {item.tried}
-                  <span>/{item.total}</span>
+                  {most.tried}
+                  <span>/{most.total}</span>
                 </strong>
-                <p>{askedAs} 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요.</p>
+                <p>“{most.text}”라고 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요.</p>
               </li>
+              {!only && (
+                <li>
+                  <strong>
+                    {least.tried}
+                    <span>/{least.total}</span>
+                  </strong>
+                  <p>
+                    “{least.text}”라고 물었을 때예요. 같은 {item.name}도 묻는 말에 따라 {words.act} 보라는 말을 못 들을 수
+                    있어요.
+                  </p>
+                </li>
+              )}
               <li>
                 <strong>
                   {top.answerCount}
                   <span>/{top.answerTotal}</span>
                 </strong>
                 <p>
-                  가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
+                  {!only && `질문 ${asked.length}개의 답변을 모두 모으면, `}가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
                   쉬워요.
                 </p>
               </li>
@@ -267,12 +279,6 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           <Freshness weekTo={DATA.weekTo} />
         </div>
         <h3 id="asks">AI에게 물은 말</h3>
-        {most && least && most !== least && (
-          <p className="intro">
-            같은 {item.name}도 묻는 말에 따라 달라요. “{most.text}”에는 {most.total}편 중 {most.tried}편이 {words.act}{' '}
-            보라고 했고, “{least.text}”에는 {least.total}편 중 {least.tried}편이었어요.
-          </p>
-        )}
         <h4>
           직접 {words.act} 보라고 한 {item.name} 답변
         </h4>
