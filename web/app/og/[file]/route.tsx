@@ -54,7 +54,9 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
       `AI 답변 ${item.total}편 중 ${item.tried}편이`,
       `직접 ${act} 보기를 권했어요.`,
     ];
-    picture = <img src={await artUrl(item.key)} width={508} height={460} alt="" />;
+    // 의자는 위아래가 잘리게 크게, 매트리스는 제목에 닿지 않게 통째로 놓는다.
+    const [width, height, top] = item.key === 'chair' ? [660, 630, 0] : [610, 582, 24];
+    picture = <img src={await artUrl(item.key)} width={width} height={height} alt="" style={{ position: 'absolute', top, right: 0 }} />;
   } else if (question) {
     headline = [`“${question.text}”`];
     details = [questionLine(question)];
@@ -69,38 +71,39 @@ async function draw(item: TestItem | undefined, question: AskedQuestion | undefi
         justifyContent: 'space-between',
         width: '100%',
         height: '100%',
-        padding: '56px 72px 48px',
+        padding: '52px 64px 44px',
         background: '#f7f6f2',
-        borderBottom: '24px solid #ff4d00',
         color: '#111111',
         fontFamily: 'SitFirst Share',
         wordBreak: 'keep-all',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: item ? 'row' : 'column',
-          alignItems: item ? 'center' : 'flex-start',
-          justifyContent: 'space-between',
-          flexGrow: 1,
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', width: item ? 540 : 1056 }}>
+      {item && picture}
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flexGrow: 1 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', width: item ? 600 : 1072 }}>
           {headline.map((line) => (
-            <div key={line} style={{ fontSize: item ? 76 : 72, lineHeight: 1.15, textWrap: 'balance' }}>
+            <div key={line} style={{ fontSize: item ? 90 : 72, lineHeight: 1.15, letterSpacing: '-0.03em', textWrap: 'balance' }}>
               {line}
             </div>
           ))}
-          <div style={{ display: 'flex', flexDirection: 'column', fontSize: item ? 36 : 42, lineHeight: 1.35, marginTop: item ? 28 : 20 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: item ? 38 : 42, lineHeight: 1.35, marginTop: item ? 28 : 20 }}>
             {details.map((line) => (
               <div key={line}>{line}</div>
             ))}
           </div>
         </div>
-        {picture}
+        {!item && picture}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, marginTop: 28 }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: item ? 'column' : 'row',
+          justifyContent: 'space-between',
+          fontSize: item ? 23 : 28,
+          lineHeight: 1.4,
+          marginTop: item ? 0 : 28,
+        }}
+      >
         <div>{BRAND}</div>
         <div>{source}</div>
       </div>
