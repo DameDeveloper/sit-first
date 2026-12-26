@@ -1061,8 +1061,14 @@ summary,
   text-decoration: none;
 }
 
-.promise {
+/* 3rem 머리줄 안에 들어가게 띠의 위아래 여백을 뺀다. */
+.whose {
+  padding-block: 0;
+}
+
+.focus .promise {
   margin-bottom: 0.375rem;
+  color: var(--ink);
 }
 
 .stage {

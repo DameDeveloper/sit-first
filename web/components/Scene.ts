@@ -703,7 +703,8 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
     soles.visible = view.activeId === 'chair.check.feet';
     if (soles.visible) soles.position.z = spotsOf(view, 'chair.check.feet')[0]![2];
     const spots = view.activeId && !WHOLE.test(view.activeId) ? spotsOf(view, view.activeId) : [];
-    nearing = spots.length > 0 ? 1 : 0;
+    // 의자는 잘리지 않게 전체를 보여 준다. 그림이 아주 낮은 휴대폰에서만 알아볼 수 있게 다가간다.
+    nearing = spots.length > 0 && (item === 'mattress' || canvas.clientHeight < 200) ? 1 : 0;
     if (spots.length > 0) {
       looking.set(0, 0, 0);
       for (const spot of spots) looking.add(new Vector3(...place(spot, view)).divideScalar(spots.length));
@@ -714,6 +715,11 @@ export function createScene(canvas: HTMLCanvasElement, item: ItemKey, light = fa
       // 목받침이 있거나 등판이 높으면 그만큼 물러나서 본다.
       const tall = view.type === 'gaming' || (view.type !== 'recliner' && view.parts.includes('headrest'));
       bounds.set(new Vector3(0, tall ? 0.61 : light ? 0.52 : 0.55, 0), tall ? 0.76 : light ? 0.62 : 0.72);
+      // 테스트에서는 의자 앞 발자국까지 들어오게 조금 더 물러난다.
+      if (view.activeId) {
+        bounds.center.y -= 0.05;
+        bounds.radius += 0.08;
+      }
       for (const child of model.children) {
         child.position.set(0, 0, 0);
         child.rotation.set(0, 0, 0);

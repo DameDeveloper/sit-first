@@ -356,10 +356,8 @@ export function TestFlow({ item }: { item: TestItem }) {
     const fix = run.fixing && step.fix ? prompt.fix : undefined;
     const first = run.before?.[step.id];
     const retrying = first !== undefined && run.answers[step.id] === undefined;
-    // 첫 화면의 소개는 테스트가 시작되면 접어서, 질문과 답이 화면에 들어오게 한다.
-    const underway =
-      index > 0 || fix !== undefined || first !== undefined || run.name !== null || mine !== null || trials.length > 0;
-    const untouched = !underway && Object.keys(run.answers).length === 0;
+    // 아무것도 남기지 않은 처음에만, 어느 쪽부터 잴지 바꿀 수 있다.
+    const fresh = index === 0 && !started(run) && mine === null && trials.length === 0;
     // 종류는 첫 단계에서만 바꾼다. 중간에 바꾸면 지나온 단계가 달라진다.
     const choosing = index === 0 && !fix;
     const reshape = (next: Shape) => {
@@ -372,11 +370,19 @@ export function TestFlow({ item }: { item: TestItem }) {
     return (
       <MotionConfig reducedMotion="user">
         <div className="target">
-          <span>{run.name ?? words.mine}</span>
-          {untouched && (
-            <button type="button" className="link store-first" onClick={() => act({ type: 'start', name: `${words.store} 1` })}>
-              매장이면 {words.store}부터
-            </button>
+          {fresh ? (
+            <Segments
+              label="무엇부터 잴까요"
+              className="whose"
+              options={[
+                { key: 'mine', name: words.mine },
+                { key: 'store', name: words.store },
+              ]}
+              value={run.name === null ? 'mine' : 'store'}
+              onChange={(key) => dispatch({ type: 'start', name: key === 'mine' ? null : `${words.store} 1` })}
+            />
+          ) : (
+            <span>{run.name ?? words.mine}</span>
           )}
           <button type="button" className="link close" aria-label="닫기. 답한 것은 남아 있어요" onClick={close}>
             닫기
@@ -444,9 +450,14 @@ export function TestFlow({ item }: { item: TestItem }) {
                   title.current?.focus({ preventScroll: true });
                 }}
               >
-                {untouched && (
+                {choosing && !retrying && (
                   <p className="basis promise">
-                    집과 매장에서 같은 {steps.length}단계를 견줘요{minutes ? `. ${minutes}분 재기 포함` : ''}
+                    {run.name === null
+                      ? `이 답이 ${words.store}와 견줄 기준이 돼요.`
+                      : mine
+                        ? `${words.mine}와 같은 질문으로 견줘요.`
+                        : `나중에 ${words.mine}와 견줘요.`}{' '}
+                    모두 {steps.length}단계{minutes ? `, ${minutes}분 재기 포함` : ''}
                   </p>
                 )}
                 <h2 ref={title} tabIndex={-1} className="question">
@@ -563,7 +574,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                   {fix ? '다시 답하기' : '이전 단계'}
                 </button>
               )}
-              {(mine || trials.length > 0 || run.name !== null) && (
+              {(mine || trials.length > 0 || (run.name !== null && !fresh)) && (
                 <button
                   type="button"
                   className="link"
