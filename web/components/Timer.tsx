@@ -2,6 +2,7 @@
 
 import { AlarmClock } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
+import { BRAND } from '@/lib/meta';
 
 interface TimerProps {
   minutes: number;
@@ -10,19 +11,48 @@ interface TimerProps {
   onChange: (startedAt: number | null) => void;
 }
 
-function beep(context: AudioContext) {
-  const tone = context.createOscillator();
-  const volume = context.createGain();
-  tone.frequency.value = 660;
-  volume.gain.setValueAtTime(0.2, context.currentTime);
-  volume.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.9);
-  tone.connect(volume).connect(context.destination);
-  tone.start();
-  tone.stop(context.currentTime + 0.9);
+/** 두 음을 1초 간격으로 세 번 울린다. 작은 스피커에서도 들리게 높고 배음이 있는 소리를 쓴다. */
+function chime(context: AudioContext) {
+  for (const round of [0, 1, 2]) {
+    for (const [pitch, delay, length] of [[988, 0, 0.22], [1319, 0.22, 0.6]] as const) {
+      const tone = context.createOscillator();
+      const volume = context.createGain();
+      const at = context.currentTime + round + delay;
+      tone.type = 'triangle';
+      tone.frequency.value = pitch;
+      volume.gain.setValueAtTime(0.9, at);
+      volume.gain.setValueAtTime(0.9, at + length / 2);
+      volume.gain.exponentialRampToValueAtTime(0.001, at + length);
+      tone.connect(volume).connect(context.destination);
+      tone.start(at);
+      tone.stop(at + length);
+    }
+  }
 }
 
-/** 재는 동안 화면을 켜 두고, 시간이 되면 소리와 진동으로 알린다. 이미 지난 시각이면 울리지 않는다. */
-export function Alarm({ endsAt, audio }: { endsAt: number; audio: RefObject<AudioContext | null> }) {
+interface AlarmProps {
+  endsAt: number;
+  minutes: number;
+  audio: RefObject<AudioContext | null>;
+  /** 테스트 화면을 여는 주소. 이미 열려 있으면 null */
+  href: string | null;
+}
+
+/** 재는 동안 화면을 켜 두고, 시간이 되면 소리와 진동, 탭 제목으로 알린다. 이미 지난 시각이면 울리지 않는다. */
+export function Alarm({ endsAt, minutes, audio, href }: AlarmProps) {
+  const [rang, setRang] = useState(false);
+
+  // 다른 탭을 보고 있어도 어느 탭에서 난 소리인지 찾을 수 있게 한다.
+  useEffect(() => {
+    if (!rang) return;
+    const before = document.title;
+    const now = `${minutes}분 지났어요 | ${BRAND}`;
+    document.title = now;
+    return () => {
+      if (document.title === now) document.title = before;
+    };
+  }, [rang, minutes]);
+
   useEffect(() => {
     if (Date.now() >= endsAt) return;
     let lock: WakeLockSentinel | null = null;
@@ -52,9 +82,11 @@ export function Alarm({ endsAt, audio }: { endsAt: number; audio: RefObject<Audi
     const tick = () => {
       if (Date.now() < endsAt) return;
       stop();
-      navigator.vibrate?.([300, 150, 300]);
-      if (audio.current) beep(audio.current);
+      // 세기는 정할 수 없어 길이로 알린다. 소리와 같이 1초 간격으로 세 번이다.
+      navigator.vibrate?.([800, 200, 800, 200, 800]);
+      if (audio.current) chime(audio.current);
       audio.current = null;
+      setRang(true);
     };
     const id = setInterval(tick, 500);
     document.addEventListener('visibilitychange', tick);
@@ -63,7 +95,16 @@ export function Alarm({ endsAt, audio }: { endsAt: number; audio: RefObject<Audi
     void keepAwake();
     return stop;
   }, [endsAt, audio]);
-  return null;
+
+  if (!rang || href === null) return null;
+  return (
+    <div className="rang" role="alert">
+      <p>{minutes}분 지났어요. 이제 답해 주세요.</p>
+      <a href={href} className="button">
+        답하기
+      </a>
+    </div>
+  );
 }
 
 export function Timer({ minutes, startedAt, audio, onChange }: TimerProps) {
@@ -109,7 +150,7 @@ export function Timer({ minutes, startedAt, audio, onChange }: TimerProps) {
         </button>
       )}
       {/* 낭독기가 읽도록 시간이 끝나기 전부터 있어야 한다. */}
-      <p role="status">{left === 0 ? '이제 답해 주세요.' : ''}</p>
+      <p role="status">{running ? '화면을 켜 두면 소리로 알려 드려요.' : left === 0 ? '이제 답해 주세요.' : ''}</p>
     </div>
   );
 }

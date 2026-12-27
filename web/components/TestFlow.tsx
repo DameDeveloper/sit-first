@@ -964,7 +964,15 @@ export function TestFlow({ item }: { item: TestItem }) {
   return (
     <>
       {/* 테스트 화면을 닫아도 울리도록 밖에 둔다. */}
-      {timed && run?.startedAt ? <Alarm endsAt={run.startedAt + timed * 60_000} audio={audio} /> : null}
+      {timed && run?.startedAt ? (
+        <Alarm
+          key={run.startedAt}
+          endsAt={run.startedAt + timed * 60_000}
+          minutes={timed}
+          audio={audio}
+          href={open ? null : OPEN}
+        />
+      ) : null}
       <section id="result" aria-label="내 결과">
         {mine || trial ? board() : nothing}
       </section>
