@@ -1,5 +1,5 @@
 export type ItemKey = 'chair' | 'mattress';
-export type StepKind = 'gear' | 'posture' | 'move' | 'check' | 'part' | 'duration';
+export type StepKind = 'posture' | 'move' | 'check' | 'part' | 'duration';
 
 export interface StepSource {
   questionSlug: string;

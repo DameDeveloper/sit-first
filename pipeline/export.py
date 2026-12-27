@@ -9,7 +9,7 @@ from check import ROOT, load_answers, load_items
 OUT = ROOT / "web" / "data" / "steps.json"
 MIN_ANSWERS = 2  # 답변 몇 편 이상에 나온 단계만 보여 줄지
 MAX_EXCERPTS = 2
-KIND_ORDER = ["gear", "posture", "move", "check", "part", "duration"]
+KIND_ORDER = ["posture", "move", "check", "part", "duration"]
 # 건강 효과를 말한 문장은 발췌문으로 쓰지 않는다.
 HEALTH = re.compile(r"통증|혈액순환|디스크|협착|환자|예방")
 ASKS = re.compile(r"확인|살펴|보세요|누워보|앉아보|체험|중요")

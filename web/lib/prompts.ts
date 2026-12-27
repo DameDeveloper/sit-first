@@ -115,7 +115,7 @@ export const PROMPTS: Record<string, Prompt> = {
   'mattress.posture.usual': {
     short: '평소 자세',
     question: '평소 자는 자세로 편한가요?',
-    how: '걸터앉지 말고 집에서 자듯이 누워 보세요.',
+    how: '걸터앉지 말고, 평소 쓰는 높이의 베개를 베고 자듯이 누워 보세요.',
     labels: ['편해요', '애매해요', '불편해요'],
     points: [{ x: 200, y: 190 }],
   },

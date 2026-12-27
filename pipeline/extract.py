@@ -45,7 +45,6 @@ STEPS: dict[str, dict[str, re.Pattern[str]]] = {
         "part.noise": re.compile(r"(매장|체험)[^\n]*소음[^\n]*(확인|비교)|소음[^\n]{0,40}(느껴지는지|직접 확인)"),
     },
     "mattress": {
-        "gear.pillow": re.compile(r"(평소|쓰던|사용하는)[^\n]{0,12}베개"),
         "posture.usual": re.compile(r"(평소|실제)[^\n]{0,12}자세(로|\([^)]*\)로)"),
         "move.turn-side": re.compile(r"돌아누워|옆으로 (누운 자세|누웠을 때|잘 때)|옆으로도 누"),
         "check.back-gap": re.compile(r"허리가[^\n]{0,18}(뜨|꺼지|가라앉)"),
