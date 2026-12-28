@@ -2,8 +2,8 @@
 
 https://sit-first.vercel.app
 
-AI에게 "허리에 좋은 사무용 의자 추천해 줘"라고 물으면 답변 26편 중 20편이 직접 앉아 보라고 합니다. 노트북은 130편 중 0편입니다(이번 수집 범위 기준. 질문 수와 내용이 달라 같은 조건의 비교는 아닙니다).
-(GenRank.com, 2026년 11월 29일 주부터 12월 20일 주까지 4주. 의자는 질문 1개, 노트북은 질문 5개의 답변입니다. 화면의 숫자는 매주 최근 4주 답변으로 바뀝니다.)
+AI에게 "허리에 좋은 사무용 의자 추천해 줘"라고 물으면 답변 24편 중 19편이 직접 앉아 보라고 합니다. 노트북은 120편 중 0편입니다(이번 수집 범위 기준. 질문 수와 내용이 달라 같은 조건의 비교는 아닙니다).
+(GenRank.com, 2026년 12월 6일 주부터 12월 27일 주까지 4주. 의자는 질문 1개, 노트북은 질문 5개의 답변입니다. 화면의 숫자는 매주 최근 4주 답변으로 바뀝니다.)
 
 이 서비스는 AI가 해 보라고 한 것을 순서대로 안내합니다. 지금 앉은 의자로 먼저 해 보고, 매장 의자와 비교합니다.
 
@@ -69,7 +69,7 @@ Python 3.12 이상이 필요합니다. 따로 설치할 패키지는 없습니�
 
 ### 매주 자동으로 바꾸기
 
-만든 사람의 PC에 걸어 둔 예약 작업이 월·수·금요일에 `pipeline/refresh.py`를 실행합니다. 새 측정 주가 끝났으면 답변을 받아 `web/data/steps.json`을 다시 만들고, 테스트와 빌드가 되면 커밋해 올립니다.
+Claude Code의 클라우드 예약 작업이 월·수·금요일 오전 10시 30분에 `pipeline/refresh.py`를 실행합니다. 새 측정 주가 끝났으면 답변을 받아 `web/data/steps.json`을 다시 만들고, 테스트와 빌드가 되면 커밋해 올립니다.
 
 다음 가운데 하나라도 있으면 자료를 바꾸지 않고 사람이 확인할 때까지 멈춥니다.
 
@@ -121,7 +121,7 @@ npx @gltf-transform/cli@4 optimize 원본.glb web/public/models/이름.glb --com
 - 노트북(비교용): [대학생 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general), [가성비 좋은 고성능 노트북은?](https://www.genrank.com/ko-kr/q/budget-laptops-strong-performance-ko), [게이밍 노트북 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-computers-best-general-2), [일상 업무에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-everyday-productivity-ko), [소프트웨어 개발에 가장 좋은 노트북은?](https://www.genrank.com/ko-kr/q/laptops-software-development-ko)
 - 매트리스: [가장 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/mattresses-overall-ko), [가성비 좋은 매트리스는?](https://www.genrank.com/ko-kr/q/affordable-mattresses-ko), [허리가 안 좋은 사람에게 좋은 매트리스 브랜드는?](https://www.genrank.com/ko-kr/q/mattress-brands-back-pain), [라텍스 매트리스 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-latex), [50만원 이하 퀸사이즈 매트리스 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam), [스프링 매트리스 좋은 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/home-mattresses-best-spring)
 
-각도 조절 침대를 뺀 질문 12개는 `/q/{질문 이름}` 주소에 페이지가 하나씩 있습니다. 주별 답변 수, 그 질문의 답변이 확인하라고 한 것, 다르게 물었을 때의 차이를 보여 줍니다. 같은 매트리스라도 허리를 물으면 25편 중 24편이, 50만원 이하를 물으면 26편 중 3편이 누워 보라고 했습니다.
+각도 조절 침대를 뺀 질문 12개는 `/q/{질문 이름}` 주소에 페이지가 하나씩 있습니다. 주별 답변 수, 그 질문의 답변이 확인하라고 한 것, 다르게 물었을 때의 차이를 보여 줍니다. 같은 매트리스라도 허리를 물으면 24편 중 23편이, 50만원 이하를 물으면 24편 중 3편이 누워 보라고 했습니다.
 
 공유 그림(`/og/*.png`)은 빌드할 때 같은 자료로 그립니다.
 
