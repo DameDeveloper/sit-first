@@ -24,6 +24,8 @@ export interface Saved {
   skipped?: Skips;
   trials: Trial[];
   run: Run | null;
+  /** 다음 테스트에 쓸, 마지막으로 고른 질문. 이미 끝낸 기록의 질문(shape.ask)은 바꾸지 않는다. */
+  ask?: string;
 }
 
 export const FIRST_RUN: Run = { name: null, index: 0, answers: {}, startedAt: null };
@@ -51,7 +53,8 @@ function isShape(value: unknown): value is Shape {
     isRecord(value) &&
     typeof value.type === 'string' &&
     Array.isArray(value.parts) &&
-    value.parts.every((part) => typeof part === 'string')
+    value.parts.every((part) => typeof part === 'string') &&
+    (value.ask === undefined || typeof value.ask === 'string')
   );
 }
 
@@ -84,9 +87,10 @@ export function load(item: ItemKey): Saved | null {
     const shape = isShape(value.shape) ? value.shape : undefined;
     const skipped = mine && isSkips(value.skipped) ? value.skipped : undefined;
     const trials = Array.isArray(value.trials) ? value.trials.filter(isTrial) : [];
+    const ask = typeof value.ask === 'string' ? value.ask : undefined;
     const run = isRun(value.run) ? value.run : null;
     // 내 기준도 진행 중인 테스트도 없으면 처음부터 시작한다.
-    return { mine, before, shape, skipped, trials, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
+    return { mine, before, shape, skipped, trials, ask, run: run ?? (mine || trials.length > 0 ? null : FIRST_RUN) };
   } catch {
     return null;
   }

@@ -6,6 +6,16 @@ export interface StepSource {
   weekStart: string;
   url: string;
   excerpt: string;
+  /** 이 문장을 말한 AI */
+  model: string;
+  /** 그 답변이 인용한 곳. 문장마다의 출처는 아니다. */
+  cites: string[];
+}
+
+/** AI 하나가 말한 답변 수 */
+export interface ModelCount {
+  name: string;
+  count: number;
 }
 
 export interface TestStep {
@@ -15,6 +25,7 @@ export interface TestStep {
   maxMinutes: number | null;
   answerCount: number;
   answerTotal: number;
+  models: ModelCount[];
   sources: StepSource[];
   /** 맞지 않을 때 고치는 법. 근거 답변이 모자라면 없다. */
   fix: { answerCount: number; sources: StepSource[] } | null;
@@ -44,8 +55,12 @@ export interface AskedQuestion {
   itemName: string;
   tried: number;
   total: number;
+  /** 직접 해 보라고 한 AI */
+  models: ModelCount[];
+  /** 답변한 AI의 수 */
+  modelTotal: number;
   weeks: { weekStart: string; tried: number; total: number }[];
-  steps: (Pick<TestStep, 'id' | 'minMinutes' | 'maxMinutes' | 'answerCount'> & { source: StepSource })[];
+  steps: (Pick<TestStep, 'id' | 'minMinutes' | 'maxMinutes' | 'answerCount' | 'models'> & { source: StepSource })[];
   /** 해 보라고만 하고 무엇을 확인할지는 말하지 않은 질문에 보여 줄 문장 */
   tryExcerpt: StepSource | null;
 }
@@ -81,6 +96,8 @@ export type Skips = Record<string, Skip>;
 export interface Shape {
   type: string;
   parts: string[];
+  /** AI에게 물어볼 말로 고른 질문(slug). 묻는 순서만 정하고, 확인하는 곳은 어느 질문이나 같다. */
+  ask?: string;
 }
 
 export interface Trial {

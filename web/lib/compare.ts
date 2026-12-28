@@ -106,6 +106,7 @@ export function toHash(answers: Answers, skipped: Skips, shape: Shape): string {
     ...Object.entries(skipped).map(([id, reason]) => `${id}:${MARKS[reason]}`),
     `type:${shape.type}`,
     ...shape.parts.map((part) => `part:${part}`),
+    ...(shape.ask ? [`ask:${shape.ask}`] : []),
   ];
   return `#mine=${pairs.join(',')}`;
 }
@@ -114,6 +115,7 @@ export function fromHash(hash: string, item: TestItem): { answers: Answers; skip
   if (!hash.startsWith('#mine=')) return null;
   const known = new Set(allSteps(item).map((step) => step.id));
   let type: string | undefined;
+  let ask: string | undefined;
   const parts: string[] = [];
   const answers: Answers = {};
   const skipped: Skips = {};
@@ -126,8 +128,9 @@ export function fromHash(hash: string, item: TestItem): { answers: Answers; skip
     else if (known.has(id) && value === MARKS.untested) skipped[id] = 'untested';
     else if (id === 'type' && TYPES[item.key].some((one) => one.type === value)) type = value;
     else if (id === 'part' && PARTS[item.key].some(({ key }) => key === value)) parts.push(value);
+    else if (id === 'ask' && /^[\w-]+$/.test(value)) ask = value;
   }
   if (Object.keys(answers).length === 0) return null;
   // 예전 링크에는 구성이 없어 답을 보고 짐작한다.
-  return { answers, skipped, shape: type ? { type, parts } : shapeOf(item.key, answers) };
+  return { answers, skipped, shape: { ...(type ? { type, parts } : shapeOf(item.key, answers)), ...(ask && { ask }) } };
 }

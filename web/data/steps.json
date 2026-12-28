@@ -21,18 +21,52 @@
           "maxMinutes": null,
           "answerCount": 10,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 4
+            },
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 2
+            },
+            {
+              "name": "Claude",
+              "count": 1
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-20",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "실제 구매 전에는 가능하면 매장에서 직접 앉아 보고, 요추받침 높이가 본인 허리에 맞는지 확인하세요."
+              "excerpt": "실제 구매 전에는 가능하면 매장에서 직접 앉아 보고, 요추받침 높이가 본인 허리에 맞는지 확인하세요.",
+              "model": "Claude",
+              "cites": [
+                "ranking-place.com",
+                "news.jkn.co.kr",
+                "kingguide.co.kr"
+              ]
             },
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-27",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "다만 럼버서포트 면적이 넓지 않고 다소 단단하게 느껴질 수 있어 체형과 맞는지 착석 확인이 필요합니다."
+              "excerpt": "다만 럼버서포트 면적이 넓지 않고 다소 단단하게 느껴질 수 있어 체형과 맞는지 착석 확인이 필요합니다.",
+              "model": "구글 AI 개요",
+              "cites": [
+                "kr.sidiz.com",
+                "youtube.com",
+                "m.ruliweb.com"
+              ]
             }
           ],
           "fix": {
@@ -42,7 +76,11 @@
                 "questionSlug": "home-furniture-best-office-chair",
                 "weekStart": "2026-12-27",
                 "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-                "excerpt": "요추 지지대 높이 조절은 허리의 오목한 부분에 받침을 맞추는 데 도움이 되고, 좌판 앞뒤 조절은 허리받침을 유지하면서 앉는 깊이를 바꾸고 싶을 때 유용합니다."
+                "excerpt": "요추 지지대 높이 조절은 허리의 오목한 부분에 받침을 맞추는 데 도움이 되고, 좌판 앞뒤 조절은 허리받침을 유지하면서 앉는 깊이를 바꾸고 싶을 때 유용합니다.",
+                "model": "네이버 AI 탭",
+                "cites": [
+                  "product.shopping.naver.com"
+                ]
               }
             ]
           }
@@ -54,18 +92,52 @@
           "maxMinutes": null,
           "answerCount": 9,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 3
+            },
+            {
+              "name": "Claude",
+              "count": 1
+            },
+            {
+              "name": "Gemini",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "좌판이 무릎 뒤를 누르지 않는지도 중요합니다."
+              "excerpt": "좌판이 무릎 뒤를 누르지 않는지도 중요합니다.",
+              "model": "GPT",
+              "cites": [
+                "kr.sidiz.com",
+                "duoback.co.kr",
+                "krgaming.hermanmiller.com"
+              ]
             },
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "좌판 깊이가 내 다리 길이에 맞는지 확인하세요."
+              "excerpt": "좌판 깊이가 내 다리 길이에 맞는지 확인하세요.",
+              "model": "Claude",
+              "cites": [
+                "lefttable.com",
+                "ranking-place.com",
+                "news.jkn.co.kr"
+              ]
             }
           ],
           "fix": {
@@ -75,7 +147,13 @@
                 "questionSlug": "home-furniture-best-office-chair",
                 "weekStart": "2026-12-13",
                 "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-                "excerpt": "좌판과 팔걸이: 발바닥이 바닥에 편하게 닿는 높이와 무릎 뒤쪽이 눌리지 않는 좌판 깊이, 키보드 작업 시 어깨가 들썩이지 않는 팔걸이 높이가 중요합니다."
+                "excerpt": "좌판과 팔걸이: 발바닥이 바닥에 편하게 닿는 높이와 무릎 뒤쪽이 눌리지 않는 좌판 깊이, 키보드 작업 시 어깨가 들썩이지 않는 팔걸이 높이가 중요합니다.",
+                "model": "구글 AI 개요",
+                "cites": [
+                  "reddit.com",
+                  "youtube.com",
+                  "m.ruliweb.com"
+                ]
               }
             ]
           }
@@ -87,18 +165,44 @@
           "maxMinutes": null,
           "answerCount": 7,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 3
+            },
+            {
+              "name": "Gemini",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "발바닥이 바닥이나 발받침에 편히 닿고, 허리 받침이 허리의 오목한 부분을 자연스럽게 받치는지 확인하세요."
+              "excerpt": "발바닥이 바닥이나 발받침에 편히 닿고, 허리 받침이 허리의 오목한 부분을 자연스럽게 받치는지 확인하세요.",
+              "model": "GPT",
+              "cites": [
+                "kr.sidiz.com",
+                "duoback.co.kr",
+                "krgaming.hermanmiller.com"
+              ]
             },
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "엉덩이를 의자 깊숙이 넣고 발바닥이 바닥에 완전히 닿은 상태(또는 발받침대 사용)를 유지하는 것이 중요합니다."
+              "excerpt": "엉덩이를 의자 깊숙이 넣고 발바닥이 바닥에 완전히 닿은 상태(또는 발받침대 사용)를 유지하는 것이 중요합니다.",
+              "model": "Gemini",
+              "cites": [
+                "juda9.tistory.com",
+                "youtube.com",
+                "zelpio.com"
+              ]
             }
           ],
           "fix": {
@@ -108,7 +212,13 @@
                 "questionSlug": "home-furniture-best-office-chair",
                 "weekStart": "2026-12-20",
                 "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-                "excerpt": "기본 세팅: 발바닥이 바닥에 고루 닿게 높이를 맞추고, 무릎 뒤쪽과 좌판 끝 사이에 여유를 두며, 팔걸이는 어깨가 들썩이지 않을 높이로 맞춥니다."
+                "excerpt": "기본 세팅: 발바닥이 바닥에 고루 닿게 높이를 맞추고, 무릎 뒤쪽과 좌판 끝 사이에 여유를 두며, 팔걸이는 어깨가 들썩이지 않을 높이로 맞춥니다.",
+                "model": "구글 AI 개요",
+                "cites": [
+                  "reddit.com",
+                  "kr.sidiz.com",
+                  "youtube.com"
+                ]
               }
             ]
           }
@@ -120,18 +230,38 @@
           "maxMinutes": null,
           "answerCount": 3,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "구글 AI 개요",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "팔걸이 높이를 조절할 수 있는 모델이라면, 어깨가 들리지 않고 팔꿈치가 편하게 놓이는지 살펴보세요."
+              "excerpt": "팔걸이 높이를 조절할 수 있는 모델이라면, 어깨가 들리지 않고 팔꿈치가 편하게 놓이는지 살펴보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com"
+              ]
             },
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-13",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "좌판과 팔걸이: 발바닥이 바닥에 편하게 닿는 높이와 무릎 뒤쪽이 눌리지 않는 좌판 깊이, 키보드 작업 시 어깨가 들썩이지 않는 팔걸이 높이가 중요합니다."
+              "excerpt": "좌판과 팔걸이: 발바닥이 바닥에 편하게 닿는 높이와 무릎 뒤쪽이 눌리지 않는 좌판 깊이, 키보드 작업 시 어깨가 들썩이지 않는 팔걸이 높이가 중요합니다.",
+              "model": "구글 AI 개요",
+              "cites": [
+                "reddit.com",
+                "youtube.com",
+                "m.ruliweb.com"
+              ]
             }
           ],
           "fix": {
@@ -141,7 +271,13 @@
                 "questionSlug": "home-furniture-best-office-chair",
                 "weekStart": "2026-12-20",
                 "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-                "excerpt": "기본 세팅: 발바닥이 바닥에 고루 닿게 높이를 맞추고, 무릎 뒤쪽과 좌판 끝 사이에 여유를 두며, 팔걸이는 어깨가 들썩이지 않을 높이로 맞춥니다."
+                "excerpt": "기본 세팅: 발바닥이 바닥에 고루 닿게 높이를 맞추고, 무릎 뒤쪽과 좌판 끝 사이에 여유를 두며, 팔걸이는 어깨가 들썩이지 않을 높이로 맞춥니다.",
+                "model": "구글 AI 개요",
+                "cites": [
+                  "reddit.com",
+                  "kr.sidiz.com",
+                  "youtube.com"
+                ]
               }
             ]
           }
@@ -153,18 +289,44 @@
           "maxMinutes": 30,
           "answerCount": 4,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 2
+            },
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-27",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "가능하면 시디즈 플래그십 스토어나 오프라인 쇼룸에 방문해 최소 10~15분 이상 앉아보고 결정하시는 것을 강력히 권장합니다."
+              "excerpt": "가능하면 시디즈 플래그십 스토어나 오프라인 쇼룸에 방문해 최소 10~15분 이상 앉아보고 결정하시는 것을 강력히 권장합니다.",
+              "model": "Gemini",
+              "cites": [
+                "youtube.com",
+                "note.com",
+                "reddit.com"
+              ]
             },
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "가능하다면 근처 매장(시디즈 플래그십 스토어, 백화점 등)에 방문해 직접 20~30분 이상 앉아보고 구매하시는 것을 강력히 권장합니다."
+              "excerpt": "가능하다면 근처 매장(시디즈 플래그십 스토어, 백화점 등)에 방문해 직접 20~30분 이상 앉아보고 구매하시는 것을 강력히 권장합니다.",
+              "model": "Gemini",
+              "cites": [
+                "juda9.tistory.com",
+                "youtube.com",
+                "zelpio.com"
+              ]
             }
           ],
           "fix": null
@@ -178,18 +340,32 @@
           "maxMinutes": null,
           "answerCount": 2,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "네이버 AI 탭",
+              "count": 2
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-13",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "기울임 강도를 조절하고 고정할 수 있어, 앉은 자세에서 등판을 움직이는 게 편한지 먼저 확인해 보세요."
+              "excerpt": "기울임 강도를 조절하고 고정할 수 있어, 앉은 자세에서 등판을 움직이는 게 편한지 먼저 확인해 보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com"
+              ]
             },
             {
               "questionSlug": "home-furniture-best-office-chair",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-              "excerpt": "등판 기울기를 조절할 수 있는 모델이라면, 뒤로 기댔을 때 허리받침대가 여전히 허리를 받치는지 확인해 보세요."
+              "excerpt": "등판 기울기를 조절할 수 있는 모델이라면, 뒤로 기댔을 때 허리받침대가 여전히 허리를 받치는지 확인해 보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com"
+              ]
             }
           ],
           "fix": null
@@ -209,18 +385,48 @@
           "maxMinutes": null,
           "answerCount": 25,
           "answerTotal": 144,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 11
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 5
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 4
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 3
+            },
+            {
+              "name": "Gemini",
+              "count": 2
+            }
+          ],
           "sources": [
             {
               "questionSlug": "mattress-brands-back-pain",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-              "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+              "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com"
+              ]
             },
             {
               "questionSlug": "mattresses-overall-ko",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-              "excerpt": "가능하면 매장에서 평소 자는 자세로 직접 누워보고, 교환·반품 조건도 확인하세요."
+              "excerpt": "가능하면 매장에서 평소 자는 자세로 직접 누워보고, 교환·반품 조건도 확인하세요.",
+              "model": "GPT",
+              "cites": [
+                "ikea.com"
+              ]
             }
           ],
           "fix": null
@@ -232,18 +438,51 @@
           "maxMinutes": null,
           "answerCount": 8,
           "answerTotal": 144,
+          "models": [
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 3
+            },
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "Gemini",
+              "count": 1
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "mattress-brands-back-pain",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-              "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
+              "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다.",
+              "model": "네이버 AI 브리핑",
+              "cites": [
+                "a-ha.io",
+                "kin.naver.com",
+                "blog.naver.com"
+              ]
             },
             {
               "questionSlug": "mattress-brands-back-pain",
               "weekStart": "2026-12-27",
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-              "excerpt": "똑바로 누웠을 때 허리가 뜨거나 골반이 깊게 가라앉지 않는지, 옆으로 누웠을 때 어깨와 골반이 눌리지 않는지 살펴보세요."
+              "excerpt": "똑바로 누웠을 때 허리가 뜨거나 골반이 깊게 가라앉지 않는지, 옆으로 누웠을 때 어깨와 골반이 눌리지 않는지 살펴보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com",
+                "blog.naver.com"
+              ]
             }
           ],
           "fix": null
@@ -255,18 +494,44 @@
           "maxMinutes": null,
           "answerCount": 18,
           "answerTotal": 144,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 11
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 4
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 3
+            }
+          ],
           "sources": [
             {
               "questionSlug": "mattress-brands-back-pain",
               "weekStart": "2026-12-20",
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-              "excerpt": "특히 옆으로 자면 어깨와 골반이 과하게 눌리지 않는지도 확인하는 게 좋아요."
+              "excerpt": "특히 옆으로 자면 어깨와 골반이 과하게 눌리지 않는지도 확인하는 게 좋아요.",
+              "model": "GPT",
+              "cites": [
+                "pubmed.ncbi.nlm.nih.gov",
+                "sealy.co.kr",
+                "simmons.co.kr"
+              ]
             },
             {
               "questionSlug": "mattress-brands-back-pain",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-              "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
+              "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다.",
+              "model": "네이버 AI 브리핑",
+              "cites": [
+                "a-ha.io",
+                "kin.naver.com",
+                "blog.naver.com"
+              ]
             }
           ],
           "fix": null
@@ -278,18 +543,44 @@
           "maxMinutes": null,
           "answerCount": 14,
           "answerTotal": 144,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 7
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 5
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "mattress-brands-back-pain",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-              "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+              "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com"
+              ]
             },
             {
               "questionSlug": "mattresses-overall-ko",
               "weekStart": "2026-12-13",
               "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-              "excerpt": "구매 전에는 평소 쓰는 자세로 누워보고, 허리가 뜨거나 과하게 눌리지 않는지 확인해 보세요."
+              "excerpt": "구매 전에는 평소 쓰는 자세로 누워보고, 허리가 뜨거나 과하게 눌리지 않는지 확인해 보세요.",
+              "model": "네이버 AI 탭",
+              "cites": [
+                "product.shopping.naver.com"
+              ]
             }
           ],
           "fix": null
@@ -301,18 +592,51 @@
           "maxMinutes": 20,
           "answerCount": 27,
           "answerTotal": 144,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 11
+            },
+            {
+              "name": "GPT",
+              "count": 8
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 5
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-mattresses-best-latex",
               "weekStart": "2026-12-20",
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
-              "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요."
+              "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요.",
+              "model": "GPT",
+              "cites": [
+                "luxninemall.co.kr",
+                "getha.co.kr",
+                "nclmall.co.kr"
+              ]
             },
             {
               "questionSlug": "home-mattresses-best-latex",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
-              "excerpt": "라텍스는 같은 제품도 단단함과 체형에 따라 느낌이 다르니, 가능하면 10분 이상 누워보는 게 중요해요."
+              "excerpt": "라텍스는 같은 제품도 단단함과 체형에 따라 느낌이 다르니, 가능하면 10분 이상 누워보는 게 중요해요.",
+              "model": "GPT",
+              "cites": [
+                "navid.kr",
+                "kca.go.kr"
+              ]
             }
           ],
           "fix": null
@@ -326,18 +650,43 @@
           "maxMinutes": null,
           "answerCount": 3,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "Claude",
+              "count": 1
+            },
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-mattresses-best-motion-bed",
               "weekStart": "2026-12-20",
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-motion-bed",
-              "excerpt": "소음과 진동이 느껴지는지, 모터 A/S 기간, 설정 가능한 자세 등을 확인하는 것이 좋습니다."
+              "excerpt": "소음과 진동이 느껴지는지, 모터 A/S 기간, 설정 가능한 자세 등을 확인하는 것이 좋습니다.",
+              "model": "Claude",
+              "cites": [
+                "productrank.kr",
+                "newsmeta.kr",
+                "pi.anicube.net"
+              ]
             },
             {
               "questionSlug": "home-mattresses-best-motion-bed",
               "weekStart": "2026-12-13",
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-motion-bed",
-              "excerpt": "프레임의 내구성이나 작동 소음, 모션 기능의 부드러움 등 세부적인 부분도 직접 확인하는 것이 좋습니다."
+              "excerpt": "프레임의 내구성이나 작동 소음, 모션 기능의 부드러움 등 세부적인 부분도 직접 확인하는 것이 좋습니다.",
+              "model": "네이버 AI 브리핑",
+              "cites": [
+                "blog.naver.com",
+                "rscoffee.co.kr"
+              ]
             }
           ],
           "fix": null
@@ -349,18 +698,38 @@
           "maxMinutes": null,
           "answerCount": 3,
           "answerTotal": 24,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "sources": [
             {
               "questionSlug": "home-mattresses-best-motion-bed",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-motion-bed",
-              "excerpt": "매장에서는 평소처럼 10분 이상 누워서 상체를 올렸을 때 허리가 뜨거나 목이 불편하지 않은지 확인하는 게 중요해요."
+              "excerpt": "매장에서는 평소처럼 10분 이상 누워서 상체를 올렸을 때 허리가 뜨거나 목이 불편하지 않은지 확인하는 게 중요해요.",
+              "model": "GPT",
+              "cites": [
+                "iloom.com",
+                "kr.tempur.com",
+                "bodyfriend.co.kr"
+              ]
             },
             {
               "questionSlug": "home-mattresses-best-motion-bed",
               "weekStart": "2026-12-06",
               "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-motion-bed",
-              "excerpt": "사용 목적에 따라 상체와 하체의 각도 조절 기능의 필요성을 판단하고, 자주 사용할 동작이 자연스러운지 직접 체험해보는 것이 좋습니다."
+              "excerpt": "사용 목적에 따라 상체와 하체의 각도 조절 기능의 필요성을 판단하고, 자주 사용할 동작이 자연스러운지 직접 체험해보는 것이 좋습니다.",
+              "model": "네이버 AI 브리핑",
+              "cites": [
+                "blog.naver.com"
+              ]
             }
           ],
           "fix": null
@@ -377,6 +746,33 @@
       "itemName": "의자",
       "tried": 19,
       "total": 24,
+      "models": [
+        {
+          "name": "Claude",
+          "count": 4
+        },
+        {
+          "name": "GPT",
+          "count": 4
+        },
+        {
+          "name": "Gemini",
+          "count": 4
+        },
+        {
+          "name": "구글 AI 개요",
+          "count": 3
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 3
+        },
+        {
+          "name": "네이버 AI 탭",
+          "count": 1
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -405,11 +801,39 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 10,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 4
+            },
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 2
+            },
+            {
+              "name": "Claude",
+              "count": 1
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-furniture-best-office-chair",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-            "excerpt": "실제 구매 전에는 가능하면 매장에서 직접 앉아 보고, 요추받침 높이가 본인 허리에 맞는지 확인하세요."
+            "excerpt": "실제 구매 전에는 가능하면 매장에서 직접 앉아 보고, 요추받침 높이가 본인 허리에 맞는지 확인하세요.",
+            "model": "Claude",
+            "cites": [
+              "ranking-place.com",
+              "news.jkn.co.kr",
+              "kingguide.co.kr"
+            ]
           }
         },
         {
@@ -417,11 +841,39 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 9,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 3
+            },
+            {
+              "name": "Claude",
+              "count": 1
+            },
+            {
+              "name": "Gemini",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-furniture-best-office-chair",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-            "excerpt": "좌판이 무릎 뒤를 누르지 않는지도 중요합니다."
+            "excerpt": "좌판이 무릎 뒤를 누르지 않는지도 중요합니다.",
+            "model": "GPT",
+            "cites": [
+              "kr.sidiz.com",
+              "duoback.co.kr",
+              "krgaming.hermanmiller.com"
+            ]
           }
         },
         {
@@ -429,11 +881,31 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 7,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 3
+            },
+            {
+              "name": "Gemini",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-furniture-best-office-chair",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-            "excerpt": "발바닥이 바닥이나 발받침에 편히 닿고, 허리 받침이 허리의 오목한 부분을 자연스럽게 받치는지 확인하세요."
+            "excerpt": "발바닥이 바닥이나 발받침에 편히 닿고, 허리 받침이 허리의 오목한 부분을 자연스럽게 받치는지 확인하세요.",
+            "model": "GPT",
+            "cites": [
+              "kr.sidiz.com",
+              "duoback.co.kr",
+              "krgaming.hermanmiller.com"
+            ]
           }
         },
         {
@@ -441,11 +913,25 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 3,
+          "models": [
+            {
+              "name": "구글 AI 개요",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-furniture-best-office-chair",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-            "excerpt": "팔걸이 높이를 조절할 수 있는 모델이라면, 어깨가 들리지 않고 팔꿈치가 편하게 놓이는지 살펴보세요."
+            "excerpt": "팔걸이 높이를 조절할 수 있는 모델이라면, 어깨가 들리지 않고 팔꿈치가 편하게 놓이는지 살펴보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -453,11 +939,21 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 2,
+          "models": [
+            {
+              "name": "네이버 AI 탭",
+              "count": 2
+            }
+          ],
           "source": {
             "questionSlug": "home-furniture-best-office-chair",
             "weekStart": "2026-12-13",
             "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-            "excerpt": "기울임 강도를 조절하고 고정할 수 있어, 앉은 자세에서 등판을 움직이는 게 편한지 먼저 확인해 보세요."
+            "excerpt": "기울임 강도를 조절하고 고정할 수 있어, 앉은 자세에서 등판을 움직이는 게 편한지 먼저 확인해 보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -465,11 +961,31 @@
           "minMinutes": 10,
           "maxMinutes": 30,
           "answerCount": 4,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 2
+            },
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-furniture-best-office-chair",
             "weekStart": "2026-12-27",
             "url": "https://www.genrank.com/ko-kr/q/home-furniture-best-office-chair",
-            "excerpt": "가능하면 시디즈 플래그십 스토어나 오프라인 쇼룸에 방문해 최소 10~15분 이상 앉아보고 결정하시는 것을 강력히 권장합니다."
+            "excerpt": "가능하면 시디즈 플래그십 스토어나 오프라인 쇼룸에 방문해 최소 10~15분 이상 앉아보고 결정하시는 것을 강력히 권장합니다.",
+            "model": "Gemini",
+            "cites": [
+              "youtube.com",
+              "note.com",
+              "reddit.com"
+            ]
           }
         }
       ],
@@ -483,6 +999,33 @@
       "itemName": "매트리스",
       "tried": 19,
       "total": 24,
+      "models": [
+        {
+          "name": "GPT",
+          "count": 4
+        },
+        {
+          "name": "Gemini",
+          "count": 4
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 4
+        },
+        {
+          "name": "네이버 AI 탭",
+          "count": 3
+        },
+        {
+          "name": "Claude",
+          "count": 2
+        },
+        {
+          "name": "구글 AI 개요",
+          "count": 2
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -511,11 +1054,33 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 8,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 3
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattresses-overall-ko",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-            "excerpt": "가능하면 매장에서 평소 자는 자세로 직접 누워보고, 교환·반품 조건도 확인하세요."
+            "excerpt": "가능하면 매장에서 평소 자는 자세로 직접 누워보고, 교환·반품 조건도 확인하세요.",
+            "model": "GPT",
+            "cites": [
+              "ikea.com"
+            ]
           }
         },
         {
@@ -523,11 +1088,27 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 3,
+          "models": [
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 2
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattresses-overall-ko",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-            "excerpt": "직접 누워보기: 매장에서 최소 10~15분씩 평소 자는 자세(정자세·옆으로 누운 자세)로 누워 허리가 뜨거나 과하게 꺼지지 않는지 확인하는 게 가장 정확합니다."
+            "excerpt": "직접 누워보기: 매장에서 최소 10~15분씩 평소 자는 자세(정자세·옆으로 누운 자세)로 누워 허리가 뜨거나 과하게 꺼지지 않는지 확인하는 게 가장 정확합니다.",
+            "model": "구글 AI 개요",
+            "cites": [
+              "pinpointnews.co.kr",
+              "te-quiero.tistory.com",
+              "popcornnews.net"
+            ]
           }
         },
         {
@@ -535,11 +1116,29 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 5,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 2
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattresses-overall-ko",
             "weekStart": "2026-12-13",
             "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-            "excerpt": "구매 전에는 평소 쓰는 자세로 누워보고, 허리가 뜨거나 과하게 눌리지 않는지 확인해 보세요."
+            "excerpt": "구매 전에는 평소 쓰는 자세로 누워보고, 허리가 뜨거나 과하게 눌리지 않는지 확인해 보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -547,11 +1146,29 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 4,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattresses-overall-ko",
             "weekStart": "2026-12-27",
             "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-            "excerpt": "평소 자는 자세에서 허리가 편안한지, 누웠을 때 어깨와 골반이 너무 눌리거나 허리가 뜨지 않는지 살펴보세요."
+            "excerpt": "평소 자는 자세에서 허리가 편안한지, 누웠을 때 어깨와 골반이 너무 눌리거나 허리가 뜨지 않는지 살펴보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -559,11 +1176,29 @@
           "minMinutes": 10,
           "maxMinutes": 20,
           "answerCount": 6,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 4
+            },
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattresses-overall-ko",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/mattresses-overall-ko",
-            "excerpt": "매장에서는 평소 자는 자세로 10분 정도 누워보고, 어깨나 엉덩이가 눌리거나 허리가 뜨는 느낌이 없는지 확인하세요."
+            "excerpt": "매장에서는 평소 자는 자세로 10분 정도 누워보고, 어깨나 엉덩이가 눌리거나 허리가 뜨는 느낌이 없는지 확인하세요.",
+            "model": "GPT",
+            "cites": [
+              "youtube.com"
+            ]
           }
         }
       ],
@@ -577,6 +1212,25 @@
       "itemName": "매트리스",
       "tried": 8,
       "total": 24,
+      "models": [
+        {
+          "name": "GPT",
+          "count": 3
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 3
+        },
+        {
+          "name": "Gemini",
+          "count": 1
+        },
+        {
+          "name": "구글 AI 개요",
+          "count": 1
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -604,7 +1258,12 @@
         "questionSlug": "affordable-mattresses-ko",
         "weekStart": "2026-12-13",
         "url": "https://www.genrank.com/ko-kr/q/affordable-mattresses-ko",
-        "excerpt": "매트리스는 단단함 취향이 중요하니 가능하면 매장에서 직접 누워보고 고르는 걸 추천합니다."
+        "excerpt": "매트리스는 단단함 취향이 중요하니 가능하면 매장에서 직접 누워보고 고르는 걸 추천합니다.",
+        "model": "GPT",
+        "cites": [
+          "ikea.com",
+          "zinus.co.kr"
+        ]
       }
     },
     {
@@ -615,6 +1274,33 @@
       "itemName": "매트리스",
       "tried": 23,
       "total": 24,
+      "models": [
+        {
+          "name": "Claude",
+          "count": 4
+        },
+        {
+          "name": "GPT",
+          "count": 4
+        },
+        {
+          "name": "Gemini",
+          "count": 4
+        },
+        {
+          "name": "구글 AI 개요",
+          "count": 4
+        },
+        {
+          "name": "네이버 AI 탭",
+          "count": 4
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 3
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -643,11 +1329,33 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 12,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 4
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 4
+            },
+            {
+              "name": "Gemini",
+              "count": 2
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 2
+            }
+          ],
           "source": {
             "questionSlug": "mattress-brands-back-pain",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-            "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+            "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -655,11 +1363,35 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 4,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "Gemini",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattress-brands-back-pain",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-            "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다."
+            "excerpt": "압박감: 옆으로 누웠을 때 어깨와 엉덩이가 배기지 않는지 살펴보는 것이 중요합니다.",
+            "model": "네이버 AI 브리핑",
+            "cites": [
+              "a-ha.io",
+              "kin.naver.com",
+              "blog.naver.com"
+            ]
           }
         },
         {
@@ -667,11 +1399,29 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 7,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 3
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattress-brands-back-pain",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-            "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요."
+            "excerpt": "평소 자는 자세로 누워 허리가 과하게 뜨거나 푹 꺼지지 않는지 확인해 보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -679,11 +1429,31 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 7,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 4
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattress-brands-back-pain",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-            "excerpt": "특히 옆으로 자면 어깨와 골반이 과하게 눌리지 않는지도 확인하는 게 좋아요."
+            "excerpt": "특히 옆으로 자면 어깨와 골반이 과하게 눌리지 않는지도 확인하는 게 좋아요.",
+            "model": "GPT",
+            "cites": [
+              "pubmed.ncbi.nlm.nih.gov",
+              "sealy.co.kr",
+              "simmons.co.kr"
+            ]
           }
         },
         {
@@ -691,11 +1461,39 @@
           "minMinutes": 10,
           "maxMinutes": 20,
           "answerCount": 12,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 4
+            },
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 2
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "mattress-brands-back-pain",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/mattress-brands-back-pain",
-            "excerpt": "고를 때는 평소 자는 자세로 10~15분 누워 보고, 허리가 꺾이거나 골반이 푹 꺼지지 않는지 확인하세요."
+            "excerpt": "고를 때는 평소 자는 자세로 10~15분 누워 보고, 허리가 꺾이거나 골반이 푹 꺼지지 않는지 확인하세요.",
+            "model": "GPT",
+            "cites": [
+              "pubmed.ncbi.nlm.nih.gov",
+              "sealy.co.kr",
+              "m.acebed.com"
+            ]
           }
         }
       ],
@@ -709,6 +1507,17 @@
       "itemName": "매트리스",
       "tried": 6,
       "total": 24,
+      "models": [
+        {
+          "name": "GPT",
+          "count": 3
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 3
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -737,11 +1546,27 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 2,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-mattresses-best-latex",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
-            "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요."
+            "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요.",
+            "model": "GPT",
+            "cites": [
+              "luxninemall.co.kr",
+              "getha.co.kr",
+              "nclmall.co.kr"
+            ]
           }
         },
         {
@@ -749,11 +1574,25 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 2,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 1
+            },
+            {
+              "name": "네이버 AI 탭",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-mattresses-best-latex",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
-            "excerpt": "쿠션감은 ‘부드러움’만으로 고르기보다 허리나 어깨가 눌리는 느낌이 불편하지 않은지를 기준으로 살펴보세요."
+            "excerpt": "쿠션감은 ‘부드러움’만으로 고르기보다 허리나 어깨가 눌리는 느낌이 불편하지 않은지를 기준으로 살펴보세요.",
+            "model": "네이버 AI 탭",
+            "cites": [
+              "product.shopping.naver.com"
+            ]
           }
         },
         {
@@ -761,11 +1600,23 @@
           "minMinutes": 10,
           "maxMinutes": 10,
           "answerCount": 2,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 2
+            }
+          ],
           "source": {
             "questionSlug": "home-mattresses-best-latex",
             "weekStart": "2026-12-20",
             "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-latex",
-            "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요."
+            "excerpt": "매트리스는 취향 차이가 커서 가능하면 매장에서 평소 자는 자세로 10분 정도 누워보는 걸 권해요.",
+            "model": "GPT",
+            "cites": [
+              "luxninemall.co.kr",
+              "getha.co.kr",
+              "nclmall.co.kr"
+            ]
           }
         }
       ],
@@ -779,6 +1630,17 @@
       "itemName": "매트리스",
       "tried": 3,
       "total": 24,
+      "models": [
+        {
+          "name": "GPT",
+          "count": 2
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 1
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -806,7 +1668,13 @@
         "questionSlug": "home-mattresses-transactional-memory-foam",
         "weekStart": "2026-12-20",
         "url": "https://www.genrank.com/ko-kr/q/home-mattresses-transactional-memory-foam",
-        "excerpt": "실제 사용감은 개인차가 크므로, 가까운 쇼룸을 방문하여 직접 누워보고 결정하는 것이 권장됩니다."
+        "excerpt": "실제 사용감은 개인차가 크므로, 가까운 쇼룸을 방문하여 직접 누워보고 결정하는 것이 권장됩니다.",
+        "model": "네이버 AI 브리핑",
+        "cites": [
+          "pricepick.shop",
+          "blog.naver.com",
+          "genrank.com"
+        ]
       }
     },
     {
@@ -817,6 +1685,33 @@
       "itemName": "매트리스",
       "tried": 19,
       "total": 24,
+      "models": [
+        {
+          "name": "GPT",
+          "count": 4
+        },
+        {
+          "name": "Gemini",
+          "count": 4
+        },
+        {
+          "name": "구글 AI 개요",
+          "count": 4
+        },
+        {
+          "name": "네이버 AI 브리핑",
+          "count": 4
+        },
+        {
+          "name": "Claude",
+          "count": 2
+        },
+        {
+          "name": "네이버 AI 탭",
+          "count": 1
+        }
+      ],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -845,11 +1740,23 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 3,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            }
+          ],
           "source": {
             "questionSlug": "home-mattresses-best-spring",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
-            "excerpt": "매트리스는 브랜드보다 몸에 맞는 경도가 중요하니, 가능하면 평소 자는 자세로 매장에서 충분히 누워보세요."
+            "excerpt": "매트리스는 브랜드보다 몸에 맞는 경도가 중요하니, 가능하면 평소 자는 자세로 매장에서 충분히 누워보세요.",
+            "model": "GPT",
+            "cites": [
+              "simmons.co.kr",
+              "acebed.com",
+              "sealy.co.kr"
+            ]
           }
         },
         {
@@ -857,11 +1764,26 @@
           "minMinutes": null,
           "maxMinutes": null,
           "answerCount": 4,
+          "models": [
+            {
+              "name": "GPT",
+              "count": 3
+            },
+            {
+              "name": "네이버 AI 브리핑",
+              "count": 1
+            }
+          ],
           "source": {
             "questionSlug": "home-mattresses-best-spring",
             "weekStart": "2026-12-27",
             "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
-            "excerpt": "매트리스는 직접 누워보고 어깨와 골반의 압박감, 허리의 지지력 등을 확인하는 것이 가장 정확합니다."
+            "excerpt": "매트리스는 직접 누워보고 어깨와 골반의 압박감, 허리의 지지력 등을 확인하는 것이 가장 정확합니다.",
+            "model": "네이버 AI 브리핑",
+            "cites": [
+              "blog.naver.com",
+              "genrank.com"
+            ]
           }
         },
         {
@@ -869,11 +1791,31 @@
           "minMinutes": 10,
           "maxMinutes": 15,
           "answerCount": 7,
+          "models": [
+            {
+              "name": "Gemini",
+              "count": 3
+            },
+            {
+              "name": "GPT",
+              "count": 2
+            },
+            {
+              "name": "구글 AI 개요",
+              "count": 2
+            }
+          ],
           "source": {
             "questionSlug": "home-mattresses-best-spring",
             "weekStart": "2026-12-06",
             "url": "https://www.genrank.com/ko-kr/q/home-mattresses-best-spring",
-            "excerpt": "가능하면 브랜드 쇼룸이나 체험관에 방문해 최소 10~15분 정도 직접 누워보고 구매하시는 것을 강력히 권장합니다."
+            "excerpt": "가능하면 브랜드 쇼룸이나 체험관에 방문해 최소 10~15분 정도 직접 누워보고 구매하시는 것을 강력히 권장합니다.",
+            "model": "Gemini",
+            "cites": [
+              "te-quiero.tistory.com",
+              "blog.3boon1.com",
+              "slowbloom.tistory.com"
+            ]
           }
         }
       ],
@@ -887,6 +1829,8 @@
       "itemName": "노트북",
       "tried": 0,
       "total": 24,
+      "models": [],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -920,6 +1864,8 @@
       "itemName": "노트북",
       "tried": 0,
       "total": 24,
+      "models": [],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -953,6 +1899,8 @@
       "itemName": "노트북",
       "tried": 0,
       "total": 24,
+      "models": [],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -986,6 +1934,8 @@
       "itemName": "노트북",
       "tried": 0,
       "total": 24,
+      "models": [],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",
@@ -1019,6 +1969,8 @@
       "itemName": "노트북",
       "tried": 0,
       "total": 24,
+      "models": [],
+      "modelTotal": 6,
       "weeks": [
         {
           "weekStart": "2026-12-06",

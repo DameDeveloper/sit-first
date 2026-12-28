@@ -80,7 +80,7 @@ function Said({ question }: { question: AskedQuestion }) {
               count={step.answerCount}
               total={total}
               most={Math.max(...steps.map(({ answerCount }) => answerCount))}
-              note={`${total}편 중 ${step.answerCount}편`}
+              note={`${total}편 중 ${step.answerCount}편. 말한 AI: ${step.models.map(({ name }) => name).join(', ')}`}
               sources={[step.source]}
             />
           ))}
@@ -126,7 +126,7 @@ export default async function QuestionPage(props: Props) {
           <p>AI에게 이렇게 물으면</p>
           <h1 className="question">“{question.text}”</h1>
           <p className="lead">{questionLine(question)}.</p>
-          <a href={`${PATHS[testKey]}#test`} className="button">
+          <a href={`${PATHS[testKey]}${question.item === testKey && DATA.questions.filter(({ item }) => item === testKey).length > 1 ? `#ask=${question.slug}` : '#test'}`} className="button">
             {question.item === 'laptop' && '대신 '}
             {WORDS[testKey].mine}로 해 보기
           </a>

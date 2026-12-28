@@ -46,6 +46,7 @@ function partStep(item: TestItem, id: string): TestStep {
       maxMinutes: null,
       answerCount: 0,
       answerTotal: 0,
+      models: [],
       sources: [],
       fix: null,
     }

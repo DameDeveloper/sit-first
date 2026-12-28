@@ -1013,6 +1013,177 @@ summary,
   }
 }
 
+/* 물어볼 말 고르기 */
+.choices {
+  margin: 2rem 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.choices label {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0 0.75rem;
+  align-items: center;
+  min-height: var(--touch);
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--hair);
+  cursor: pointer;
+}
+
+.choices input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--control);
+}
+
+.choices small {
+  grid-column: 2;
+  color: var(--muted);
+}
+
+.choices label:has(:checked) span {
+  font-weight: 700;
+}
+
+.planned h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.planned h3 + p {
+  margin-top: 0.75rem;
+}
+
+.planned h4 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
+.planned h4 + .basis {
+  margin: -0.25rem 0 0.75rem;
+}
+
+.planned h5 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.planned .fold {
+  margin-top: 0.5rem;
+  border: 0;
+}
+
+.planned .fold summary {
+  justify-content: flex-start;
+  min-height: var(--touch);
+  font-weight: 400;
+}
+
+.added-steps {
+  border-top-style: dashed;
+}
+
+.cites {
+  display: block;
+}
+
+.promise span,
+.extra {
+  display: block;
+}
+
+.extra {
+  margin-bottom: 1rem;
+}
+
+/* 비교 기록 */
+.record {
+  margin-top: 2.5rem;
+}
+
+.record h3 {
+  font-size: 1.25rem;
+}
+
+.record-scroll {
+  overflow-x: auto;
+  margin-block: 1rem 0.5rem;
+}
+
+.record table {
+  min-width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.record :is(th, td) {
+  min-width: 6.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+}
+
+.record tbody th,
+.record thead th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 5.5rem;
+  background: var(--bg);
+}
+
+.record strong {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 30rem) {
+  .swipe {
+    display: none;
+  }
+}
+
+.print-only,
+.record[data-print-only] {
+  display: none;
+}
+
+@media print {
+  :root[data-print] :is(.top, .foot, main > :not(#result), #result .scene, #result .panel > :not(.record)) {
+    display: none !important;
+  }
+
+  :root[data-print] :is(.record, .stage, .panel) {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  :root[data-print] .print-only {
+    display: inline;
+    font-weight: 400;
+  }
+
+  :root[data-print] .record-scroll {
+    overflow: visible;
+  }
+
+  :root[data-print] .swipe {
+    display: none;
+  }
+
+  :root[data-print] .record :is(th, td) {
+    position: static;
+    min-width: 0;
+  }
+}
+
 /* 테스트: 화면 전체를 덮고, 한 화면에 질문 하나 */
 
 .focus {

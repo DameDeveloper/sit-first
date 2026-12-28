@@ -7,6 +7,21 @@ from collections import Counter
 from collect import QUESTIONS, RAW, ROOT
 from extract import read_answer
 
+# 답변한 AI를 화면에 적는 이름. 앞부분이 맞는 첫 줄을 쓴다. 모델 버전이 올라도 이름은 그대로다.
+AI_NAMES = {
+    "anthropic/": "Claude",
+    "google/": "Gemini",
+    "openai/": "GPT",
+    "serpapi/google-ai-overview": "구글 AI 개요",
+    "serpapi/naver-ai-mode": "네이버 AI 탭",
+    "serpapi/naver-ai-overview": "네이버 AI 브리핑",
+}
+
+
+def ai_name(model_id: str) -> str:
+    """모르는 AI가 새로 들어오면 GenRank.com의 이름을 그대로 쓴다."""
+    return next((name for prefix, name in AI_NAMES.items() if model_id.startswith(prefix)), model_id)
+
 
 def load_items() -> list[dict]:
     """품목 설정에 실제로 고른 질문을 붙여 돌려준다."""
@@ -29,7 +44,10 @@ def load_answers(item: dict) -> list[dict]:
             for response in json.loads(path.read_text(encoding="utf-8"))["responses"]:
                 if response["status"] == "ok" and response["response_text"]:
                     read = read_answer(response["response_text"], item["key"])
-                    answers.append({"slug": question["slug"], "week": week, **read})
+                    cites = list(dict.fromkeys(cite["domain"] for cite in response.get("citations") or [] if cite.get("domain")))
+                    answers.append(
+                        {"slug": question["slug"], "week": week, "model": ai_name(response["model_id"]), "cites": cites, **read}
+                    )
     return answers
 
 

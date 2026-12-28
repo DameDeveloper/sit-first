@@ -1,14 +1,15 @@
 'use client';
 
 import { animate, AnimatePresence, motion, MotionConfig, useIsPresent } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Pencil, RotateCcw, Share2, Smartphone, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Pencil, Printer, RotateCcw, Share2, Smartphone, Trash2, X } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { compare, counted, fromHash, headline, improved, needs, shareMine, shareSentence, toHash, watch } from '@/lib/compare';
 import { PROMPTS, WORDS } from '@/lib/prompts';
+import { findAsk, plan } from '@/lib/protocol';
 import { allSteps, plainShape, stepsFor, TYPES } from '@/lib/shapes';
 import { EMPTY, FIRST_RUN, keyOf, load, save, type Run, type Saved } from '@/lib/storage';
 import { mark, nextStep, status, type Status } from '@/lib/status';
-import type { Answer, Answers, Shape, Skip, Skips, TestItem, Trial } from '@/lib/types';
+import type { Answer, Answers, AskedQuestion, Shape, Skip, Skips, TestItem, Trial } from '@/lib/types';
 import { Mark } from './Figure';
 import { Go } from './Go';
 import { Segments } from './Segments';
@@ -18,8 +19,10 @@ import { Alarm, Timer } from './Timer';
 type Action =
   | { type: 'load'; saved: Saved }
   | { type: 'sync'; saved: Saved; testing: boolean }
-  | { type: 'start'; name: string | null }
-  | { type: 'first'; item: TestItem; answer: Answer }
+  | { type: 'start'; item: TestItem; name: string | null }
+  | { type: 'first'; item: TestItem; asks: AskedQuestion[]; answer: Answer }
+  | { type: 'ask'; item: TestItem; asks: AskedQuestion[]; ask: string }
+  | { type: 'finish'; ids: string[] }
   | { type: 'answer'; id: string; answer: Answer; ids: string[]; canFix: boolean }
   | { type: 'fixed'; id: string }
   | { type: 'skip'; ids: string[] }
@@ -40,6 +43,8 @@ const VERDICTS: Partial<Record<Status, string>> = { better: '더 편함', same: 
 const OPEN = '#test';
 /** 첫 화면에서 첫 질문에 바로 답한 주소(First) */
 const ANSWERED = /^#test=([012])$/;
+/** AI에게 물어볼 말을 고르고 들어온 주소(Protocol, 질문 페이지) */
+const ASKED = /^#ask=([\w-]+)$/;
 
 /** 버리면 아까운 것이 있는지 */
 const started = (run: Run) =>
@@ -66,12 +71,12 @@ function reduce(state: Saved, action: Action): Saved {
       const next = action.testing ? { ...action.saved, run } : action.saved;
       return JSON.stringify(next) === JSON.stringify(state) ? state : next;
     }
-    case 'start':
+    case 'start': {
       // 방금 고른 종류나 지난번에 잰 종류로 시작한다. 첫 단계에서 바꿀 수 있다.
-      return {
-        ...state,
-        run: { ...FIRST_RUN, name: action.name, shape: run?.shape ?? state.shape ?? state.trials[0]?.shape },
-      };
+      const last = run?.shape ?? state.shape ?? state.trials[0]?.shape;
+      const shape = state.ask ? { ...(last ?? plainShape(action.item.key)), ask: state.ask } : last;
+      return { ...state, run: { ...FIRST_RUN, name: action.name, shape } };
+    }
     case 'shape': {
       if (!run) return state;
       // 빠진 부분에 남긴 답은 버린다.
@@ -83,7 +88,7 @@ function reduce(state: Saved, action: Action): Saved {
     }
     case 'import':
       // 매장에서 재던 것은 끊지 않는다.
-      return { ...state, mine: action.answers, shape: action.shape, before: undefined, skipped: action.skipped, run: run?.name ? run : null };
+      return { ...state, mine: action.answers, shape: action.shape, ask: undefined, before: undefined, skipped: action.skipped, run: run?.name ? run : null };
     case 'quit':
       return { ...state, run: state.mine || state.trials.length > 0 ? null : FIRST_RUN };
     case 'time':
@@ -98,11 +103,33 @@ function reduce(state: Saved, action: Action): Saved {
     case 'first': {
       // 하던 것이 있거나 결과만 남았으면, 첫 화면에서 누른 답으로 덮지 않는다.
       if (!run || run.name !== null || started(run)) return state;
-      const steps = stepsFor(action.item, (run.shape ?? plainShape(action.item.key)).parts);
-      const first = steps[0];
+      const shape = run.shape ?? plainShape(action.item.key);
+      const ids = plan(action.item, shape.parts, findAsk(action.asks, shape.ask)).map(({ id }) => id);
+      // 첫 화면은 늘 기본 순서의 첫 단계를 묻는다. 고른 질문이 있으면 그 단계가 맨 앞이 아닐 수 있다.
+      const first = stepsFor(action.item, shape.parts)[0];
       if (!first) return state;
-      const ids = steps.map(({ id }) => id);
-      return reduce(state, { type: 'answer', id: first.id, answer: action.answer, ids, canFix: first.fix !== null });
+      const placed = { ...state, run: { ...run, index: ids.indexOf(first.id) } };
+      return reduce(placed, { type: 'answer', id: first.id, answer: action.answer, ids, canFix: first.fix !== null });
+    }
+    case 'ask': {
+      const { ask } = action;
+      // 재는 중이 아니면 다음 테스트부터 이 순서로 묻는다. 끝낸 기록은 그대로다.
+      if (!run) return { ...state, ask };
+      const shape = { ...(run.shape ?? plainShape(action.item.key)), ask };
+      const idsFor = (slug?: string) => plan(action.item, shape.parts, findAsk(action.asks, slug)).map(({ id }) => id);
+      const ids = idsFor(ask);
+      // 시간을 재던 중이면 재던 단계에 머물고, 아니면 아직 답하지 않은 첫 단계로 간다.
+      const index =
+        run.startedAt === null
+          ? Math.max(0, nextStep(ids, -1, run.answers, run.skipped))
+          : ids.indexOf(idsFor(run.shape?.ask)[run.index] ?? '');
+      return { ...state, ask, run: { ...run, shape, index: Math.max(0, index), fixing: false } };
+    }
+    case 'finish': {
+      if (!run) return state;
+      const rest = action.ids.filter((id) => run.answers[id] === undefined && run.skipped?.[id] === undefined);
+      const skipped = { ...run.skipped, ...Object.fromEntries(rest.map((id) => [id, 'untested' as const])) };
+      return advance(state, { ...run, skipped }, run.answers, action.ids);
     }
     case 'answer': {
       if (!run) return state;
@@ -169,7 +196,7 @@ function Pane({ way, onShown, children }: { way: number; onShown: () => void; ch
   );
 }
 
-export function TestFlow({ item }: { item: TestItem }) {
+export function TestFlow({ item, asks, period }: { item: TestItem; asks: AskedQuestion[]; period: string }) {
   const [saved, dispatch] = useReducer(reduce, EMPTY);
   const [ready, setReady] = useState(false);
   const [incoming, setIncoming] = useState<ReturnType<typeof fromHash>>(null);
@@ -203,13 +230,22 @@ export function TestFlow({ item }: { item: TestItem }) {
   };
 
   /** 주소에 맞춰 테스트 화면을 여닫는다. */
-  const enter = () => {
+  const enter = (now: Saved) => {
     const picked = ANSWERED.exec(location.hash);
     if (picked) {
       // 새로고침해도 다시 답하지 않게 답은 주소에서 뺀다.
       history.replaceState(null, '', OPEN);
       setJumped(true);
-      dispatch({ type: 'first', item, answer: Number(picked[1]) as Answer });
+      dispatch({ type: 'first', item, asks, answer: Number(picked[1]) as Answer });
+    }
+    const ask = ASKED.exec(location.hash)?.[1];
+    if (ask) {
+      history.replaceState(null, '', OPEN);
+      if (findAsk(asks, ask)) {
+        dispatch({ type: 'ask', item, asks, ask });
+        // 재는 중이 아니면 테스트가 열리지 않고 결과로 가므로, 무엇이 바뀌었는지 말해 준다.
+        if (!now.run) setNotice('다음 테스트부터 고른 질문의 순서로 물어요. 지금까지 남긴 답은 그대로예요.');
+      }
     }
     setAsked(location.hash === OPEN);
   };
@@ -235,7 +271,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   useEffect(() => {
     const stored = load(item.key);
     if (stored) dispatch({ type: 'load', saved: stored });
-    enter();
+    enter(stored ?? EMPTY);
     receive(stored);
     setReady(true);
   }, [item]);
@@ -243,7 +279,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   // 열어 둔 탭에서 주소의 # 뒤만 바뀌면 페이지가 새로 열리지 않는다.
   useEffect(() => {
     const follow = () => {
-      enter();
+      enter(saved);
       receive(saved);
     };
     addEventListener('hashchange', follow);
@@ -344,11 +380,23 @@ export function TestFlow({ item }: { item: TestItem }) {
     }
   };
 
+  /** 비교 기록만 인쇄 화면으로 보낸다. 거기서 PDF로 저장할 수 있다. */
+  const print = () => {
+    if (typeof window.print !== 'function') {
+      setNotice('이 앱에서는 PDF로 저장할 수 없어요. 크롬이나 사파리에서 열어 주세요.');
+      return;
+    }
+    const root = document.documentElement;
+    root.dataset.print = '';
+    addEventListener('afterprint', () => delete root.dataset.print, { once: true });
+    window.print();
+  };
+
   const submitName = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = String(new FormData(event.currentTarget).get('name') ?? '').trim();
     setPicked(0);
-    act({ type: 'start', name: name || `${words.store} ${trials.length + 1}` });
+    act({ type: 'start', item, name: name || `${words.store} ${trials.length + 1}` });
   };
 
   const incomingPrompt = incoming && (
@@ -402,7 +450,9 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   const test = (run: Run) => {
     const shape = run.shape ?? plainShape(item.key);
-    const steps = stepsFor(item, shape.parts);
+    const question = findAsk(asks, shape.ask);
+    const steps = plan(item, shape.parts, question);
+    const core = steps.filter(({ said }) => said).length;
     const index = Math.min(run.index, steps.length - 1);
     const step = steps[index];
     const prompt = step && PROMPTS[step.id];
@@ -418,9 +468,10 @@ export function TestFlow({ item }: { item: TestItem }) {
     // 아무것도 남기지 않은 처음에만, 어느 쪽부터 잴지 바꿀 수 있다.
     const fresh = index === 0 && !started(run) && mine === null && trials.length === 0;
     // 종류는 첫 단계에서만 바꾼다. 중간에 바꾸면 지나온 단계가 달라진다. 첫 단계는 어느 종류나 같다.
-    const choosing = !fix && (index === 0 || (jumped && index === 1));
+    const passed = Object.keys(run.answers).length + Object.keys(run.skipped ?? {}).length;
+    const choosing = !fix && (index === 0 || (jumped && passed === 1));
     const reshape = (next: Shape) => {
-      dispatch({ type: 'shape', shape: next, ids: stepsFor(item, next.parts).map(({ id }) => id) });
+      dispatch({ type: 'shape', shape: next, ids: plan(item, next.parts, question).map(({ id }) => id) });
     };
     const minutes = steps.find(({ minMinutes }) => minMinutes !== null)?.minMinutes;
     const timing = () =>
@@ -438,7 +489,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                 { key: 'store', name: words.store },
               ]}
               value={run.name === null ? 'mine' : 'store'}
-              onChange={(key) => dispatch({ type: 'start', name: key === 'mine' ? null : `${words.store} 1` })}
+              onChange={(key) => dispatch({ type: 'start', item, name: key === 'mine' ? null : `${words.store} 1` })}
             />
           ) : (
             <span>{run.name ?? words.mine}</span>
@@ -467,7 +518,7 @@ export function TestFlow({ item }: { item: TestItem }) {
                 value={shape.type}
                 onChange={(key) => {
                   const next = TYPES[item.key].find(({ type }) => type === key);
-                  if (next) reshape({ type: next.type, parts: next.parts });
+                  if (next) reshape({ ...shape, type: next.type, parts: next.parts });
                 }}
               />
             )}
@@ -517,7 +568,22 @@ export function TestFlow({ item }: { item: TestItem }) {
                         ? `${words.mine}와 같은 질문으로 비교해요.`
                         : `나중에 ${words.mine}와 비교해요.`}{' '}
                     모두 {steps.length}단계{minutes ? `, ${minutes}분 재기는 선택` : ''}
+                    {question && (
+                      <span>
+                        {core > 0
+                          ? `“${question.text}”의 답변에 나온 ${core}가지부터 물어요.`
+                          : `“${question.text}”의 답변에는 2편 이상이 말한 확인이 없어, 기본 순서로 물어요.`}
+                      </span>
+                    )}
                   </p>
+                )}
+                {!fix && core > 0 && index >= core && !steps.slice(0, core).some(({ id }) => left(id)) && (
+                  <div className="extra">
+                    <p>고른 질문의 답변에 나온 확인은 끝났어요. 여기부터는 더한 확인이에요.</p>
+                    <button type="button" className="link" onClick={() => act({ type: 'finish', ids })}>
+                      여기까지만 하고 결과 보기
+                    </button>
+                  </div>
                 )}
                 <h2 ref={title} tabIndex={-1} className="question">
                   {fix ? fix.action : prompt.question.replace('{min}', String(step.minMinutes ?? ''))}
@@ -605,8 +671,16 @@ export function TestFlow({ item }: { item: TestItem }) {
                       </button>
                     </div>
                     <p className="basis">
-                      {step.sources[0] ? (
+                      {step.said && question ? (
                         <>
+                          <a href={question.url}>
+                            이 질문의 답변 {question.total}편 중 {step.said.answerCount}편
+                          </a>
+                          이 말한 단계. 말한 AI: {step.said.models.map(({ name }) => name).join(', ')}
+                        </>
+                      ) : step.sources[0] ? (
+                        <>
+                          {core > 0 && '이 질문에서는 2편이 안 돼, 다른 질문까지 모아 더했어요. '}
                           <a href={step.sources[0].url}>
                             GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편
                           </a>
@@ -689,8 +763,9 @@ export function TestFlow({ item }: { item: TestItem }) {
   const trialIds = stepsFor(item, trialShape.parts).map(({ id }) => id);
   const rows = every.filter(({ id }) => (mine && mineIds.includes(id)) || (trial && trialIds.includes(id)));
   // 이 구성에 없거나, 없다고 답한 기능은 견주지 않는다.
+  const idsOf = (one: Trial) => stepsFor(item, (one.shape ?? plainShape(item.key)).parts).map(({ id }) => id);
   const absentIn = (other: Trial) => {
-    const ids = stepsFor(item, (other.shape ?? plainShape(item.key)).parts).map(({ id }) => id);
+    const ids = idsOf(other);
     return new Set(
       every
         .map(({ id }) => id)
@@ -843,7 +918,7 @@ export function TestFlow({ item }: { item: TestItem }) {
         {!run && !mine && (
           <>
             <p className="how">{words.mine}도 같은 순서로 확인하면 어디가 나은지 비교해 드려요.</p>
-            <button type="button" className="button" onClick={() => act({ type: 'start', name: null })}>
+            <button type="button" className="button" onClick={() => act({ type: 'start', item, name: null })}>
               {words.mine} 확인하고 비교하기
             </button>
           </>
@@ -955,6 +1030,65 @@ export function TestFlow({ item }: { item: TestItem }) {
           </div>
         )}
 
+        {/* 표가 위와 같은 둘뿐이면 인쇄할 때만 나온다. */}
+        {(mine ? 1 : 0) + trials.length > 1 && (
+          <div className="record" data-print-only={trials.length < 2 || undefined}>
+            <h3>
+              {item.name} 비교 기록 <span className="print-only">{new Date().toLocaleDateString('ko-KR')}</span>
+            </h3>
+            {trials.length > 1 && <p className="basis swipe">옆으로 밀면 나머지 {item.name}도 보여요.</p>}
+            <div className="record-scroll" role="region" aria-label={`${item.name} 비교 기록`} tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">확인한 곳</th>
+                    {mine && <th scope="col">{words.mine}</th>}
+                    {trials.map((one, position) => (
+                      <th key={trials.length - position} scope="col">
+                        {one.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[saved, ...trials].some(({ shape }) => findAsk(asks, shape?.ask)) && (
+                    <tr>
+                      <th scope="row">고른 질문</th>
+                      {(mine ? [saved, ...trials] : trials).map(({ shape }, position) => (
+                        <td key={position}>{findAsk(asks, shape?.ask)?.text ?? '고르지 않음'}</td>
+                      ))}
+                    </tr>
+                  )}
+                  {every
+                    .filter(({ id }) => (mine && mineIds.includes(id)) || trials.some((one) => idsOf(one).includes(id)))
+                    .map(({ id }) => (
+                      <tr key={id}>
+                        <th scope="row">{PROMPTS[id]?.short}</th>
+                        {mine && <td>{mineIds.includes(id) ? label(id, mine, saved.skipped) : '없는 부분'}</td>}
+                        {trials.map((one, position) => {
+                          const found = mine && status(mine[id], one.answers[id], absentIn(one).has(id));
+                          return (
+                            <td key={trials.length - position} className={found || undefined}>
+                              {idsOf(one).includes(id) ? label(id, one.answers, one.skipped) : '없는 부분'}
+                              {found && VERDICTS[found] && <strong>{VERDICTS[found]}</strong>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="basis">직접 답한 체감 기록이에요. 제품의 점수나 품질 평가가 아니에요. 확인할 곳의 근거는 GenRank.com {period}의 AI 답변이에요.</p>
+          </div>
+        )}
+        {(mine ? 1 : 0) + trials.length > 1 && (
+          <button type="button" className="button quiet" onClick={print}>
+            <Printer size={18} aria-hidden="true" />
+            비교 기록 PDF로 저장
+          </button>
+        )}
+
         {mine && (
         <div className="moves">
           {answered && (
@@ -973,7 +1107,7 @@ export function TestFlow({ item }: { item: TestItem }) {
           </button>
           )}
           {!run && (
-            <button type="button" className="link" onClick={() => act({ type: 'start', name: null })}>
+            <button type="button" className="link" onClick={() => act({ type: 'start', item, name: null })}>
               <RotateCcw size={16} aria-hidden="true" />
               {words.mine} 다시 확인하기
             </button>

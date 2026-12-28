@@ -9,6 +9,7 @@ import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
 import { First } from './First';
 import { Go } from './Go';
+import { Protocol } from './Protocol';
 import { QuestionList } from './QuestionList';
 import { Row } from './Report';
 import { PATHS, Shell } from './Shell';
@@ -19,6 +20,9 @@ import { TestFlow } from './TestFlow';
 const NO_ANSWERS = {};
 const COUNTS = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 const byRate = (a: AskedQuestion, b: AskedQuestion) => b.tried / b.total - a.tried / a.total;
+
+/** 질문이 하나뿐이면 고를 것이 없다. */
+const NO_ASKS: AskedQuestion[] = [];
 
 export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const item = getItem(itemKey);
@@ -119,7 +123,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   <p>
                     묻는 말에 따라 이 말을 못 들을 수도 있어요. {other.name}는 “<a href={others[0]!.url}>{others[0]!.text}</a>”라고 물으면{' '}
                     {others[0]!.tried}편, “<a href={others.at(-1)!.url}>{others.at(-1)!.text}</a>”라고 물으면 {others.at(-1)!.tried}편이{' '}
-                    {WORDS[other.key].act} 보라고 했어요. <Link href={`${PATHS[other.key]}#asks`}>{other.name} 질문 {others.length}개 보기</Link>
+                    {WORDS[other.key].act} 보라고 했어요. <Link href={`${PATHS[other.key]}#steps`}>물어볼 말을 골라 놓치는 확인 보기</Link>
                   </p>
                 </li>
               )}
@@ -144,26 +148,30 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
       )}
       {item.steps.length > 0 ? (
         <>
-          <section id="steps" className="tale" aria-labelledby="how">
-            <div>
-              <h2 id="how">{steps} 단계로 확인해 보세요</h2>
-              <p>
-                한 화면에 질문 하나씩 나와요. 중간에 닫아도 답은 이 기기에 남아서 이어서 할 수 있어요.
-              </p>
-              <Go start="테스트 시작하기" arrow />
-            </div>
-            <ol className="course">
-              {item.steps.map((step, index) => (
-                <li key={step.id}>
-                  <span aria-hidden="true">{index + 1}</span>
-                  <div>
-                    <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
-                    <p>{PROMPTS[step.id]?.how}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+          {asked.length > 1 ? (
+            <Protocol item={item} asks={asked} period={period} />
+          ) : (
+            <section id="steps" className="tale" aria-labelledby="how">
+              <div>
+                <h2 id="how">{steps} 단계로 확인해 보세요</h2>
+                <p>
+                  한 화면에 질문 하나씩 나와요. 중간에 닫아도 답은 이 기기에 남아서 이어서 할 수 있어요.
+                </p>
+                <Go start="테스트 시작하기" arrow />
+              </div>
+              <ol className="course">
+                {item.steps.map((step, index) => (
+                  <li key={step.id}>
+                    <span aria-hidden="true">{index + 1}</span>
+                    <div>
+                      <h3>{PROMPTS[step.id]?.question.replace('{min}', String(step.minMinutes ?? ''))}</h3>
+                      <p>{PROMPTS[step.id]?.how}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           <section id="compare" className="tale" aria-labelledby="versus">
             <h2 id="versus">
               집과 매장을 <span>한곳씩 비교해요</span>
@@ -192,7 +200,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
               </li>
             </ol>
           </section>
-          <TestFlow key={itemKey} item={item} />
+          <TestFlow key={itemKey} item={item} asks={asked.length > 1 ? asked : NO_ASKS} period={period} />
         </>
       ) : (
         <div className="stage">
@@ -237,7 +245,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
               most={mostSaid}
               note={`${step.answerTotal}편 중 ${step.answerCount}편${
                 step.minMinutes === null ? '' : `, 말한 시간은 ${step.minMinutes}~${step.maxMinutes}분`
-              }`}
+              }. 말한 AI: ${step.models.map(({ name }) => name).join(', ')}`}
               sources={step.sources}
               fix={
                 step.fix
@@ -259,7 +267,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   count={step.answerCount}
                   total={step.answerTotal}
                   most={mostSaid}
-                  note={`${step.answerTotal === item.total ? '' : '모션베드를 물은 답변 '}${step.answerTotal}편 중 ${step.answerCount}편`}
+                  note={`${step.answerTotal === item.total ? '' : '모션베드를 물은 답변 '}${step.answerTotal}편 중 ${step.answerCount}편. 말한 AI: ${step.models.map(({ name }) => name).join(', ')}`}
                   sources={step.sources}
                 />
               ))}

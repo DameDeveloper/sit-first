@@ -3,12 +3,14 @@
 import json
 import re
 import sys
+from collections import Counter
 
 from check import ROOT, load_answers, load_items
 
 OUT = ROOT / "web" / "data" / "steps.json"
 MIN_ANSWERS = 2  # 답변 몇 편 이상에 나온 단계만 보여 줄지
 MAX_EXCERPTS = 2
+MAX_CITES = 3
 KIND_ORDER = ["posture", "move", "check", "part", "duration"]
 # 건강 효과를 말한 문장은 발췌문으로 쓰지 않는다.
 HEALTH = re.compile(r"통증|혈액순환|디스크|협착|환자|예방")
@@ -30,6 +32,9 @@ def excerpts(pairs: list[tuple[dict, str]], wanted: re.Pattern[str]) -> list[dic
             "weekStart": answer["week"],
             "url": f"https://www.genrank.com/ko-kr/q/{answer['slug']}",
             "excerpt": clean(sentence),
+            "model": answer["model"],
+            # 답변 전체가 인용한 곳이다. 이 문장의 출처라는 표시는 답변에 거의 없다.
+            "cites": answer["cites"][:MAX_CITES],
         }
         for answer, sentence in pairs
     ]
@@ -50,6 +55,12 @@ def build_fix(answers: list[dict], key: str, shown: list[dict]) -> dict | None:
     return {"answerCount": len(having), "sources": [best]}
 
 
+def count_models(answers: list[dict]) -> list[dict]:
+    """AI마다 답변 몇 편인지. 많은 순서다."""
+    counts = Counter(answer["model"] for answer in answers)
+    return [{"name": name, "count": count} for name, count in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))]
+
+
 def build_steps(item: dict, answers: list[dict]) -> list[dict]:
     steps: list[dict] = []
     for key in {key for answer in answers for key in answer["steps"]}:
@@ -66,6 +77,7 @@ def build_steps(item: dict, answers: list[dict]) -> list[dict]:
                 "maxMinutes": max((high for _, high in spans), default=None),
                 "answerCount": len(having),
                 "answerTotal": len(answers),
+                "models": count_models(having),
                 "sources": sources,
                 "fix": build_fix(answers, key, sources),
             }
@@ -86,11 +98,13 @@ def build_question(item: dict, question: dict, answers: list[dict]) -> dict:
         "itemName": item["name"],
         "tried": sum(bool(answer["tries"]) for answer in answers),
         "total": len(answers),
+        "models": count_models([answer for answer in answers if answer["tries"]]),
+        "modelTotal": len({answer["model"] for answer in answers}),
         "weeks": [
             {"weekStart": week[0]["week"], "tried": sum(bool(a["tries"]) for a in week), "total": len(week)} for week in weeks
         ],
         "steps": [
-            {key: step[key] for key in ("id", "minMinutes", "maxMinutes", "answerCount")} | {"source": step["sources"][0]}
+            {key: step[key] for key in ("id", "minMinutes", "maxMinutes", "answerCount", "models")} | {"source": step["sources"][0]}
             for step in steps
         ],
         # 무엇을 확인하라는지까지 말한 답변이 모자란 질문에는, 해 보라고 한 문장을 하나 보여 준다.
