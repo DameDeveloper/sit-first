@@ -32,7 +32,7 @@ export function Header({ label, items, sections, action }: { label: string; item
       const now = atEnd ? sections.at(-1)?.id : passed.at(-1)?.id;
       setHere(now ?? sections[0]?.id);
       // 테스트를 여는 주소(#test)와 공유 링크(#mine=)는 건드리지 않는다.
-      if (event && now !== last && !/^#(test$|mine=)/.test(location.hash)) {
+      if (event && now !== last && !/^#(test(=|$)|mine=)/.test(location.hash)) {
         history.replaceState(history.state, '', location.pathname + location.search + (now ? `#${now}` : ''));
       }
       last = now;

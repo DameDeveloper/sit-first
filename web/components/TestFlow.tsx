@@ -19,6 +19,7 @@ type Action =
   | { type: 'load'; saved: Saved }
   | { type: 'sync'; saved: Saved; testing: boolean }
   | { type: 'start'; name: string | null }
+  | { type: 'first'; item: TestItem; answer: Answer }
   | { type: 'answer'; id: string; answer: Answer; ids: string[]; canFix: boolean }
   | { type: 'fixed'; id: string }
   | { type: 'skip'; ids: string[] }
@@ -37,6 +38,8 @@ const VERDICTS: Partial<Record<Status, string>> = { better: '더 편함', same: 
 
 /** 테스트 화면을 여는 주소. 주소로 여닫아 휴대폰의 뒤로 가기로도 닫힌다. */
 const OPEN = '#test';
+/** 첫 화면에서 첫 질문에 바로 답한 주소(First) */
+const ANSWERED = /^#test=([012])$/;
 
 /** 버리면 아까운 것이 있는지 */
 const started = (run: Run) =>
@@ -92,6 +95,15 @@ function reduce(state: Saved, action: Action): Saved {
       return { ...state, run: { ...run, index: Math.max(0, run.index - 1), startedAt: null } };
     case 'go':
       return run ? { ...state, run: { ...run, index: action.index, startedAt: null, fixing: false } } : state;
+    case 'first': {
+      // 하던 것이 있거나 결과만 남았으면, 첫 화면에서 누른 답으로 덮지 않는다.
+      if (!run || run.name !== null || started(run)) return state;
+      const steps = stepsFor(action.item, (run.shape ?? plainShape(action.item.key)).parts);
+      const first = steps[0];
+      if (!first) return state;
+      const ids = steps.map(({ id }) => id);
+      return reduce(state, { type: 'answer', id: first.id, answer: action.answer, ids, canFix: first.fix !== null });
+    }
     case 'answer': {
       if (!run) return state;
       const { answers, skipped } = mark(run.answers, run.skipped, action.id, action.answer);
@@ -165,6 +177,8 @@ export function TestFlow({ item }: { item: TestItem }) {
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
   const [asked, setAsked] = useState(false);
+  /** 첫 화면에서 답하고 들어왔는지. 첫 단계의 종류 고르기를 못 봤으므로 다음 단계에서 보여 준다. */
+  const [jumped, setJumped] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const audio = useRef<AudioContext | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -188,6 +202,18 @@ export function TestFlow({ item }: { item: TestItem }) {
     if (location.hash === OPEN) history.replaceState(null, '', location.pathname + location.search);
   };
 
+  /** 주소에 맞춰 테스트 화면을 여닫는다. */
+  const enter = () => {
+    const picked = ANSWERED.exec(location.hash);
+    if (picked) {
+      // 새로고침해도 다시 답하지 않게 답은 주소에서 뺀다.
+      history.replaceState(null, '', OPEN);
+      setJumped(true);
+      dispatch({ type: 'first', item, answer: Number(picked[1]) as Answer });
+    }
+    setAsked(location.hash === OPEN);
+  };
+
   /** 주소에 내 기준이 담겨 있으면 불러온다. */
   const receive = (now: Saved | null) => {
     const linked = fromHash(location.hash, item);
@@ -208,8 +234,8 @@ export function TestFlow({ item }: { item: TestItem }) {
 
   useEffect(() => {
     const stored = load(item.key);
-    setAsked(location.hash === OPEN);
     if (stored) dispatch({ type: 'load', saved: stored });
+    enter();
     receive(stored);
     setReady(true);
   }, [item]);
@@ -217,7 +243,7 @@ export function TestFlow({ item }: { item: TestItem }) {
   // 열어 둔 탭에서 주소의 # 뒤만 바뀌면 페이지가 새로 열리지 않는다.
   useEffect(() => {
     const follow = () => {
-      setAsked(location.hash === OPEN);
+      enter();
       receive(saved);
     };
     addEventListener('hashchange', follow);
@@ -391,8 +417,8 @@ export function TestFlow({ item }: { item: TestItem }) {
     const retrying = first !== undefined && run.answers[step.id] === undefined;
     // 아무것도 남기지 않은 처음에만, 어느 쪽부터 잴지 바꿀 수 있다.
     const fresh = index === 0 && !started(run) && mine === null && trials.length === 0;
-    // 종류는 첫 단계에서만 바꾼다. 중간에 바꾸면 지나온 단계가 달라진다.
-    const choosing = index === 0 && !fix;
+    // 종류는 첫 단계에서만 바꾼다. 중간에 바꾸면 지나온 단계가 달라진다. 첫 단계는 어느 종류나 같다.
+    const choosing = !fix && (index === 0 || (jumped && index === 1));
     const reshape = (next: Shape) => {
       dispatch({ type: 'shape', shape: next, ids: stepsFor(item, next.parts).map(({ id }) => id) });
     };

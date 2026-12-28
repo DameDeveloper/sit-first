@@ -4,9 +4,10 @@ import { DATA, getItem } from '@/lib/data';
 import { formatDay } from '@/lib/day';
 import { percent } from '@/lib/meta';
 import { PROMPTS, WORDS } from '@/lib/prompts';
-import { allSteps } from '@/lib/shapes';
+import { allSteps, stepsFor } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
+import { First } from './First';
 import { Go } from './Go';
 import { QuestionList } from './QuestionList';
 import { Row } from './Report';
@@ -28,9 +29,13 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
   const contrasted = DATA.questions.filter((question) => question.item === contrast.key);
   const most = asked[0];
   const least = asked.at(-1);
+  // 질문이 하나뿐인 품목은 묻는 말에 따른 차이를 보일 수 없어, 다른 품목의 차이를 빌려 온다.
+  const other = DATA.items.find(({ key }) => key !== itemKey);
+  const others = DATA.questions.filter((question) => question.item === other?.key).sort(byRate);
   const period = `${formatDay(DATA.weekFrom)} 주부터 ${formatDay(DATA.weekTo)} 주까지`;
   const mostSaid = Math.max(...item.steps.map(({ answerCount }) => answerCount));
   const top = item.steps.find(({ answerCount }) => answerCount === mostSaid);
+  const first = stepsFor(item, [])[0];
   const steps = COUNTS[item.steps.length] ?? item.steps.length;
   // 질문이 하나뿐이면 그 말을 그대로 보여 준다. 줄여 말하면 묻지 않은 것까지 답한 것처럼 보인다.
   const only = asked.length === 1 ? asked[0] : undefined;
@@ -55,7 +60,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
         </div>
         <Stage item={itemKey} activeId={null} answers={NO_ANSWERS} light />
         <div className="hero-foot">
-          {item.steps.length > 0 && <Go start={words.start} arrow />}
+          {first && <First step={first} store={words.store} />}
           <details className="how-counted">
             <summary>이 기준은 어떻게 만들었나요?</summary>
             <p>
@@ -104,13 +109,27 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   </p>
                 </li>
               )}
+              {only && other && others.length > 1 && (
+                <li>
+                  <strong>
+                    {others[0]!.tried}
+                    <span>/{others[0]!.total}</span> <span className="sr">대</span> {others.at(-1)!.tried}
+                    <span>/{others.at(-1)!.total}</span>
+                  </strong>
+                  <p>
+                    묻는 말에 따라 이 말을 못 들을 수도 있어요. {other.name}는 “<a href={others[0]!.url}>{others[0]!.text}</a>”라고 물으면{' '}
+                    {others[0]!.tried}편, “<a href={others.at(-1)!.url}>{others.at(-1)!.text}</a>”라고 물으면 {others.at(-1)!.tried}편이{' '}
+                    {WORDS[other.key].act} 보라고 했어요. <Link href={`${PATHS[other.key]}#asks`}>{other.name} 질문 {others.length}개 보기</Link>
+                  </p>
+                </li>
+              )}
               <li>
                 <strong>
                   {top.answerCount}
                   <span>/{top.answerTotal}</span>
                 </strong>
                 <p>
-                  {!only && `질문 ${asked.length}개의 답변을 모두 모으면, `}가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
+                  {only ? `${item.name} 답변에서 ` : `질문 ${asked.length}개의 답변을 모두 모으면, `}가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
                   쉬워요.
                 </p>
               </li>
