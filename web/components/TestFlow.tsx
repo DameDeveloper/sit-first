@@ -602,10 +602,11 @@ export function TestFlow({ item, asks, period }: { item: TestItem; asks: AskedQu
                     </div>
                     {run.name === null && <p className="how">조절이 안 되면 매장에서 찾을 것으로 적어 둘게요.</p>}
                     <p className="basis">
+                      조절하는 기준을 말한 답변은{' '}
                       <a href={step.fix?.sources[0]?.url}>
                         GenRank.com AI 답변 {step.answerTotal}편 중 {step.fix?.answerCount}편
                       </a>
-                      이 말한 기준
+                      이에요. 확인하라고 말한 답변은 {step.answerCount}편이에요.
                     </p>
                   </>
                 ) : (
@@ -676,7 +677,7 @@ export function TestFlow({ item, asks, period }: { item: TestItem; asks: AskedQu
                           <a href={question.url}>
                             이 질문의 답변 {question.total}편 중 {step.said.answerCount}편
                           </a>
-                          이 말한 단계. 말한 AI: {step.said.models.map(({ name }) => name).join(', ')}
+                          이 확인하라고 말했어요. 말한 AI: {step.said.models.map(({ name }) => name).join(', ')}
                         </>
                       ) : step.sources[0] ? (
                         <>
@@ -684,7 +685,7 @@ export function TestFlow({ item, asks, period }: { item: TestItem; asks: AskedQu
                           <a href={step.sources[0].url}>
                             GenRank.com AI 답변 {step.answerTotal}편 중 {step.answerCount}편
                           </a>
-                          이 말한 단계
+                          이 확인하라고 말했어요
                         </>
                       ) : (
                         'AI 답변에는 없는 일반 확인이에요'

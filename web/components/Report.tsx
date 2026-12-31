@@ -51,7 +51,7 @@ export function Row({ id, title, count, total, most, note, sources, fix }: RowPr
               <Plus aria-hidden="true" />
             </summary>
             <p className="count">
-              {total}편 중 {fix.count}편
+              조절하는 기준을 말한 답변 {total}편 중 {fix.count}편
             </p>
             {fix.sources.map((source) => (
               <Quote key={source.excerpt} source={source} />
