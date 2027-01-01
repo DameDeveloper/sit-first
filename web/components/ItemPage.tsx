@@ -7,6 +7,7 @@ import { PROMPTS, WORDS } from '@/lib/prompts';
 import { allSteps, stepsFor } from '@/lib/shapes';
 import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
+import { Firmness } from './Firmness';
 import { First } from './First';
 import { Go } from './Go';
 import { Origin } from './Origin';
@@ -148,6 +149,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           </div>
         </section>
       )}
+      {itemKey === 'mattress' && <Firmness />}
       {item.steps.length > 0 ? (
         <>
           {asked.length > 1 ? (

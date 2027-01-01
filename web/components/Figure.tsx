@@ -177,6 +177,26 @@ function MattressScene({ activeId, parts }: { activeId: string | null; parts: st
   );
 }
 
+const LYING = {
+  hard: { top: 'M 26 214 H 334', body: 'M 112 197 C 134 196 146 187 160 186 C 180 185 192 198 214 199', legs: 'M 214 201 L 262 202 L 308 204' },
+  even: { top: 'M 26 210 H 108 C 130 210 145 202 162 202 C 182 202 196 211 216 211 C 250 210 290 212 334 212', body: 'M 112 197 C 134 196 146 190 160 189 C 180 189 192 198 214 199', legs: 'M 214 201 L 262 202 L 308 204' },
+  soft: { top: 'M 26 203 H 108 C 134 206 150 214 166 221 C 184 230 198 233 214 231 C 232 228 244 217 256 212 C 280 205 300 204 334 203', body: 'M 112 191 C 134 194 150 202 168 210 C 184 218 198 222 212 220', legs: 'M 212 220 L 256 204 L 308 196' },
+};
+
+/** 매트리스의 단단함에 따라 누운 몸의 허리 밑이 어떻게 되는지 나란히 견주는 작은 그림. 뜻은 곁의 글이 말한다. */
+export function Lying({ on }: { on: keyof typeof LYING }) {
+  const { top, body, legs } = LYING[on];
+  return (
+    <svg viewBox="20 128 320 142" className="lying" aria-hidden="true">
+      <path d={`${top} V 254 Q 334 262 326 262 H 34 Q 26 262 26 254 Z`} className="draw-part" />
+      {on === 'hard' && <path d="M 122 213 C 138 210 148 201 160 200 C 176 200 186 210 200 213 Z" className="lying-gap" />}
+      <rect x="40" y={on === 'soft' ? 176 : 184} width="68" height="28" rx="13" className="draw-part" />
+      <circle cx="78" cy={on === 'soft' ? 158 : 166} r="22" className="draw-head" />
+      <Solid kind="body" limbs={[[body, 28], [legs, 20]]} />
+    </svg>
+  );
+}
+
 function Note({ x, y, children, to }: { x: number; y: number; children: string; to?: [number, number][] }) {
   return (
     <>

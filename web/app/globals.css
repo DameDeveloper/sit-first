@@ -1028,6 +1028,110 @@ summary,
   }
 }
 
+/* 단단함: 숫자, 서로 다른 말, 누워서 볼 곳 */
+.firm-count strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: clamp(4.5rem, 9vw, 9rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--accent);
+}
+
+.firm-count strong span {
+  font-size: 0.35em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.firm-study {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hair);
+}
+
+.firm-study p {
+  margin-top: 0.75rem;
+}
+
+.firm-said h3,
+.firm-look h3 {
+  font-size: clamp(1.375rem, 2vw, 2rem);
+  line-height: 1.25;
+}
+
+.firm-pair {
+  display: grid;
+  gap: 1.5rem 2rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink);
+}
+
+.firm-pair .quote {
+  margin-top: 0.5rem;
+}
+
+.firm-pair + .basis {
+  margin-top: 1.5rem;
+}
+
+.firm-look ol {
+  display: grid;
+  gap: 1rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.firm-look li {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.firm-look li strong {
+  display: block;
+}
+
+.lying {
+  display: block;
+  width: 100%;
+  background: var(--wall);
+}
+
+.lying-gap {
+  fill: var(--accent);
+}
+
+.firm-look .basis {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .firm-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .firm-look ol {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .firm-look li {
+    grid-template-columns: 1fr;
+  }
+
+  .firm-look li strong {
+    display: inline;
+  }
+}
+
+@media (min-width: 52rem) {
+  .firm-look {
+    grid-column: 1 / -1;
+  }
+}
+
 /* 물어볼 말 고르기 */
 .choices {
   margin: 2rem 0 0;
