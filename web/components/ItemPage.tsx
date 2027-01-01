@@ -9,6 +9,7 @@ import type { AskedQuestion, ItemKey } from '@/lib/types';
 import { Freshness } from './Freshness';
 import { First } from './First';
 import { Go } from './Go';
+import { Origin } from './Origin';
 import { Protocol } from './Protocol';
 import { QuestionList } from './QuestionList';
 import { Row } from './Report';
@@ -99,7 +100,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   {most.tried}
                   <span>/{most.total}</span>
                 </strong>
-                <p>“{most.text}”라고 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요.</p>
+                <p>“{most.text}”라고 물었을 때, 직접 {words.act} 보라고 한 AI 답변이에요. <Origin url={most.url} /></p>
               </li>
               {!only && (
                 <li>
@@ -109,7 +110,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   </strong>
                   <p>
                     “{least.text}”라고 물었을 때예요. 같은 {item.name}도 묻는 말에 따라 {words.act} 보라는 말을 못 들을 수
-                    있어요.
+                    있어요. <Origin url={least.url} />
                   </p>
                 </li>
               )}
@@ -121,9 +122,10 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                     <span>/{others.at(-1)!.total}</span>
                   </strong>
                   <p>
-                    묻는 말에 따라 이 말을 못 들을 수도 있어요. {other.name}는 “<a href={others[0]!.url}>{others[0]!.text}</a>”라고 물으면{' '}
-                    {others[0]!.tried}편, “<a href={others.at(-1)!.url}>{others.at(-1)!.text}</a>”라고 물으면 {others.at(-1)!.tried}편이{' '}
-                    {WORDS[other.key].act} 보라고 했어요. <Link href={`${PATHS[other.key]}#steps`}>물어볼 말을 골라 놓치는 확인 보기</Link>
+                    묻는 말에 따라 이 말을 못 들을 수도 있어요. {other.name}는 “{others[0]!.text}”라고 물으면 {others[0]!.tried}편이{' '}
+                    {WORDS[other.key].act} 보라고 했어요. <Origin url={others[0]!.url} /> “{others.at(-1)!.text}”라고 물으면{' '}
+                    {others.at(-1)!.tried}편이에요. <Origin url={others.at(-1)!.url} />{' '}
+                    <Link href={`${PATHS[other.key]}#steps`}>물어볼 말을 골라 놓치는 확인 보기</Link>
                   </p>
                 </li>
               )}
@@ -134,7 +136,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                 </strong>
                 <p>
                   {only ? `${item.name} 답변에서 ` : `질문 ${asked.length}개의 답변을 모두 모으면, `}가장 많이 나온 확인인 ‘{PROMPTS[top.id]?.short}’도 이만큼만 말했어요. 답변 하나만 읽으면 나머지를 놓치기
-                  쉬워요.
+                  쉬워요. <Origin url={only?.url} />
                 </p>
               </li>
               <li>
@@ -246,6 +248,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
               note={`${step.answerTotal}편 중 ${step.answerCount}편${
                 step.minMinutes === null ? '' : `, 말한 시간은 ${step.minMinutes}~${step.maxMinutes}분`
               }. 말한 AI: ${step.models.map(({ name }) => name).join(', ')}`}
+              url={only?.url}
               sources={step.sources}
               fix={
                 step.fix
@@ -268,6 +271,7 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                   total={step.answerTotal}
                   most={mostSaid}
                   note={`${step.answerTotal === item.total ? '' : '모션베드를 물은 답변 '}${step.answerTotal}편 중 ${step.answerCount}편. 말한 AI: ${step.models.map(({ name }) => name).join(', ')}`}
+                  url={step.answerTotal === item.total ? only?.url : step.sources[0]?.url}
                   sources={step.sources}
                 />
               ))}
@@ -315,9 +319,9 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
           <p>질문 수와 내용이 서로 달라요. 같은 조건으로 비교한 실험이 아니니 참고로만 봐 주세요.</p>
           <ul>
             {[
-              { ...item, count: asked.length },
-              { ...contrast, count: contrasted.length },
-            ].map(({ name, tried, total, count }) => (
+              { ...item, questions: asked },
+              { ...contrast, questions: contrasted },
+            ].map(({ name, tried, total, questions }) => (
               <li key={name}>
                 <strong>{name}</strong>
                 <span className="meter" aria-hidden="true">
@@ -326,7 +330,9 @@ export function ItemPage({ itemKey }: { itemKey: ItemKey }) {
                 <span>
                   {total}편 중 {tried}편 ({percent(tried, total)})
                 </span>
-                <small>질문 {count}개</small>
+                <small>
+                  질문 {questions.length}개의 답변{questions.length === 1 && <>. <Origin url={questions[0]!.url} /></>}
+                </small>
               </li>
             ))}
           </ul>

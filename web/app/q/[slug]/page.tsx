@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Freshness } from '@/components/Freshness';
 import { Mark } from '@/components/Figure';
+import { Origin } from '@/components/Origin';
 import { QuestionList } from '@/components/QuestionList';
 import { Row } from '@/components/Report';
 import { Quote } from '@/components/Quote';
@@ -81,6 +82,7 @@ function Said({ question }: { question: AskedQuestion }) {
               total={total}
               most={Math.max(...steps.map(({ answerCount }) => answerCount))}
               note={`${total}편 중 ${step.answerCount}편. 말한 AI: ${step.models.map(({ name }) => name).join(', ')}`}
+              url={question.url}
               sources={[step.source]}
             />
           ))}
@@ -105,7 +107,8 @@ function Said({ question }: { question: AskedQuestion }) {
       <h2 className="report-title">직접 해 보라는 답변은 확인되지 않았어요</h2>
       <p className="intro">
         이번 수집 범위에서는 써 보거나 들어 보라는 답변도 확인되지 않았어요. 참고로 의자 답변은 {chair.total}편 중{' '}
-        {chair.tried}편이 앉아 보라고 했지만, 질문이 달라 같은 조건의 비교는 아니에요.
+        {chair.tried}편이 앉아 보라고 했지만, 질문이 달라 같은 조건의 비교는 아니에요.{' '}
+        <Origin url={DATA.questions.find(({ item }) => item === 'chair')?.url} />
       </p>
     </>
   );
@@ -125,14 +128,13 @@ export default async function QuestionPage(props: Props) {
         <div>
           <p>AI에게 이렇게 물으면</p>
           <h1 className="question">“{question.text}”</h1>
-          <p className="lead">{questionLine(question)}.</p>
+          <p className="lead">
+            {questionLine(question)}. <Origin url={question.url} />
+          </p>
           <a href={`${PATHS[testKey]}${question.item === testKey && DATA.questions.filter(({ item }) => item === testKey).length > 1 ? `#ask=${question.slug}` : '#test'}`} className="button">
             {question.item === 'laptop' && '대신 '}
             {WORDS[testKey].mine}로 해 보기
           </a>
-          <p className="basis">
-            <a href={question.url}>GenRank.com에서 이 질문의 답변 보기</a>
-          </p>
         </div>
         <Tally weeks={question.weeks} item={question.item} />
       </div>

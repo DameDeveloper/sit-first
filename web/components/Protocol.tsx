@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { plan } from '@/lib/protocol';
 import { PROMPTS, WORDS } from '@/lib/prompts';
 import type { AskedQuestion, TestItem } from '@/lib/types';
+import { Origin } from './Origin';
 import { Quote } from './Quote';
 
 /** 처음에는 확인을 몇 가지만 말한 질문을 골라 둔다. 나온 것과 놓치는 것이 함께 보인다. */
@@ -55,7 +56,8 @@ export function Protocol({ item, asks, period }: { item: TestItem; asks: AskedQu
             {question.models.length > 0 &&
               (question.models.length === question.modelTotal
                 ? ` AI ${question.modelTotal}종이 모두 한 번은 그렇게 말했어요.`
-                : ` AI ${question.modelTotal}종 중 ${question.models.length}종(${question.models.map(({ name }) => name).join(', ')})이 그렇게 말했어요.`)}
+                : ` AI ${question.modelTotal}종 중 ${question.models.length}종(${question.models.map(({ name }) => name).join(', ')})이 그렇게 말했어요.`)}{' '}
+            <Origin url={question.url} />
           </p>
         </div>
         {said.length > 0 && (
@@ -69,7 +71,8 @@ export function Protocol({ item, asks, period }: { item: TestItem; asks: AskedQu
                   <div>
                     <h5>{title(step.id, step.minMinutes)}</h5>
                     <p>
-                      {question.total}편 중 {step.said!.answerCount}편. 말한 AI: {step.said!.models.map(({ name }) => name).join(', ')}
+                      {question.total}편 중 {step.said!.answerCount}편. 말한 AI: {step.said!.models.map(({ name }) => name).join(', ')}.{' '}
+                      <Origin url={question.url} />
                     </p>
                     <details className="fold">
                       <summary>
@@ -97,7 +100,7 @@ export function Protocol({ item, asks, period }: { item: TestItem; asks: AskedQu
                   <div>
                     <h5>{title(step.id, step.minMinutes)}</h5>
                     <p>
-                      모두 모은 {step.answerTotal}편 중 {step.answerCount}편
+                      모두 모은 {step.answerTotal}편 중 {step.answerCount}편. <Origin />
                     </p>
                   </div>
                 </li>

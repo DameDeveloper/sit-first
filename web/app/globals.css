@@ -37,6 +37,11 @@ html {
   scroll-padding-top: 3rem;
 }
 
+/* 숫자 옆 출처에서 내려올 때 제목이 머리말에 가리지 않게 한다. */
+#asks {
+  scroll-margin-top: 1.5rem;
+}
+
 /* 테스트 화면 뒤의 본문은 멈춰 둔다. */
 html:has(.focus[open]) {
   overflow: hidden;
@@ -426,6 +431,16 @@ summary,
   color: var(--muted);
 }
 
+/* 누르는 자리는 넓히되 줄 간격은 벌리지 않는다. */
+.origin {
+  margin-block: -0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.origin,
 .basis a,
 .evidence small a,
 .quote footer a {
@@ -2437,10 +2452,6 @@ summary,
 .lead {
   margin-block: 2rem;
   font-size: clamp(1.125rem, 1.8vw, 1.5rem);
-}
-
-.ask .basis {
-  margin-top: 0.75rem;
 }
 
 .tally li {

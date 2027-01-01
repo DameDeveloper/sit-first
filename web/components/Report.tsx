@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { StepSource } from '@/lib/types';
 import { Dots } from './Dots';
+import { Origin } from './Origin';
 import { Quote } from './Quote';
 
 interface RowProps {
@@ -13,12 +14,14 @@ interface RowProps {
   /** 이 목록에서 가장 많이 말한 편수. 숫자 크기를 여기에 맞춘다. */
   most: number;
   note: string;
+  /** 숫자를 센 GenRank 질문. 여러 질문을 모아 셌으면 없다. */
+  url?: string;
   sources: StepSource[];
   fix?: { action: string; count: number; sources: StepSource[] };
 }
 
 /** 단계 하나를 큰 숫자, 점, 답변에서 옮긴 문장으로 보여 준다. */
-export function Row({ id, title, count, total, most, note, sources, fix }: RowProps) {
+export function Row({ id, title, count, total, most, note, url, sources, fix }: RowProps) {
   const [lead, ...others] = sources;
   return (
     <li id={id} className="row" style={{ '--weight': count / most } as CSSProperties}>
@@ -28,7 +31,9 @@ export function Row({ id, title, count, total, most, note, sources, fix }: RowPr
           <span>/{total}</span>
         </p>
         <Dots tried={count} total={total} />
-        <p className="count">{note}</p>
+        <p className="count">
+          {note}. <Origin url={url} />
+        </p>
       </div>
       <div>
         <h3>{title}</h3>
@@ -51,7 +56,7 @@ export function Row({ id, title, count, total, most, note, sources, fix }: RowPr
               <Plus aria-hidden="true" />
             </summary>
             <p className="count">
-              조절하는 기준을 말한 답변 {total}편 중 {fix.count}편
+              조절하는 기준을 말한 답변 {total}편 중 {fix.count}편. <Origin url={url} />
             </p>
             {fix.sources.map((source) => (
               <Quote key={source.excerpt} source={source} />
